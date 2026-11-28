@@ -56,6 +56,21 @@ public class RuntimeProcessLauncherTest {
         }
     }
 
+    @Test public void readsOnlyAValidOwnedSupervisorPid() throws Exception {
+        File dir = Files.createTempDirectory("buddy-pid-test").toFile();
+        File pid = new File(dir, "buddy-supervisor.pid");
+        try {
+            assertEquals(-1L, RuntimeProcessLauncher.readSupervisorPid(dir));
+            Files.write(pid.toPath(), "12345\\n".getBytes(StandardCharsets.UTF_8));
+            assertEquals(12345L, RuntimeProcessLauncher.readSupervisorPid(dir));
+            Files.write(pid.toPath(), "not-a-pid\\n".getBytes(StandardCharsets.UTF_8));
+            assertEquals(-1L, RuntimeProcessLauncher.readSupervisorPid(dir));
+        } finally {
+            pid.delete();
+            dir.delete();
+        }
+    }
+
     @Test public void preservesExistingHelperTunnelIdentities() {
         assertEquals("tunnel_6ae28b8f01788191b42901f090964502", RuntimeProcessLauncher.BRIDGE_TUNNEL_ID);
         assertEquals("tunnel_6af1637e86788191aa429d5518d41938", RuntimeProcessLauncher.DROIDMCP_TUNNEL_ID);
