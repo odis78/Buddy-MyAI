@@ -155,7 +155,7 @@ final class RuntimeProcessLauncher {
         }
         ProcessBuilder builder = new ProcessBuilder(Arrays.asList(
                 "/system/bin/sh", "-c",
-                "umask 077; printf '%s\\n' \"$\" > \"$1\"; shift; exec \"$@\"", 
+                "umask 077; pidvar=$(printf '\044'); eval 'pid=$pidvar$pidvar'; printf '%s\\n' \"$pid\" > \"$1\"; shift; exec \"$@\"",
                 "buddy-runtime", supervisorPid.getAbsolutePath(),
                 binary.getAbsolutePath(), "run", "--config", config.getAbsolutePath()));
         builder.directory(runtimeDir);
