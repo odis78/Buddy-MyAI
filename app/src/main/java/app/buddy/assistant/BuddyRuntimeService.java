@@ -365,7 +365,7 @@ public final class BuddyRuntimeService extends Service {
                 scheduleAttempt(TimeUnit.SECONDS.toMillis(30));
                 return;
             }
-            if (supervisor.isReady() && supervisor.isMcpDiscovered(0) && mainRemoteVerified && supervisor.isRemoteConnected(0)) return;
+            if (supervisor.isReady() && supervisor.isMcpDiscovered(0) && mainRemoteVerified && supervisor.isControlPlanePolling(0)) return;
             String message = supervisor.lastError();
             setPersistentState("DEGRADED", supervisor.diagnosticsSummary() + " · reconnectAttempt=" + recovery.failures() + " · lastError=" + message);
             long delay = recovery.nextDelayMillis();
