@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
 }
@@ -85,7 +87,7 @@ dependencies {
 }
 
 private fun sha256(file: File): String {
-    val digest = java.security.MessageDigest.getInstance("SHA-256")
+    val digest = MessageDigest.getInstance("SHA-256")
     file.inputStream().use { input ->
         val buffer = ByteArray(64 * 1024)
         while (true) {
@@ -94,7 +96,11 @@ private fun sha256(file: File): String {
             digest.update(buffer, 0, count)
         }
     }
-    return digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
+    val result = StringBuilder()
+    for (value in digest.digest()) {
+        result.append("%02x".format(value.toInt() and 0xff))
+    }
+    return result.toString()
 }
 
 val pinnedRuntimePayloads = mapOf(
