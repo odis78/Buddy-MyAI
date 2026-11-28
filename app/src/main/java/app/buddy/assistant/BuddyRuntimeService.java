@@ -246,7 +246,7 @@ public final class BuddyRuntimeService extends Service {
                         bridgeReady = false;
                     }
                 }
-                if (bridgeReady && bridgeRemoteVerified && !bridgeSupervisor.isControlPlanePolling(6)) {
+                if (bridgeReady && bridgeRemoteVerified && !bridgeSupervisor.isRemoteConnected(6)) {
                     setBridgePersistentState("DEGRADED", bridgeSupervisor.diagnosticsSummary() + " · control-plane polling is not fresh");
                     bridgeReady = false;
                 }
@@ -275,7 +275,7 @@ public final class BuddyRuntimeService extends Service {
                         droidReady = false;
                     }
                 }
-                if (droidReady && droidRemoteVerified && !droidMcpSupervisor.isControlPlanePolling(5)) {
+                if (droidReady && droidRemoteVerified && !droidMcpSupervisor.isRemoteConnected(5)) {
                     setDroidPersistentState("DEGRADED", droidMcpSupervisor.diagnosticsSummary() + " · control-plane polling is not fresh");
                     droidReady = false;
                 }
@@ -365,7 +365,7 @@ public final class BuddyRuntimeService extends Service {
                 scheduleAttempt(TimeUnit.SECONDS.toMillis(30));
                 return;
             }
-            if (supervisor.isReady() && supervisor.isMcpDiscovered(0) && mainRemoteVerified && supervisor.isControlPlanePolling(0)) return;
+            if (supervisor.isReady() && supervisor.isMcpDiscovered(0) && mainRemoteVerified && supervisor.isRemoteConnected(0)) return;
             String message = supervisor.lastError();
             setPersistentState("DEGRADED", supervisor.diagnosticsSummary() + " · reconnectAttempt=" + recovery.failures() + " · lastError=" + message);
             long delay = recovery.nextDelayMillis();
