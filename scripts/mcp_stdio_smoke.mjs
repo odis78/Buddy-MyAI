@@ -10,7 +10,7 @@ assert.ok(script && root, "script and root paths are required");
 const env = { ...process.env };
 if (mode === "bridge") {
   env.BUDDY_BRIDGE_REA_ROOT = root;
-  env.BUDDY_ANDROID_PACKAGE = "app.buddy.myai.gt.test225";
+  env.BUDDY_ANDROID_PACKAGE = "app.buddy.myai";
 } else {
   env.DROIDMCP_ROOT = root;
 }
@@ -54,7 +54,7 @@ try {
   const initialized = await request(1, "initialize", {
     protocolVersion: "2025-11-25",
     capabilities: {},
-    clientInfo: { name: "buddy-test225-smoke", version: "1.0.0" }
+    clientInfo: { name: "buddy-217-smoke", version: "1.0.0" }
   });
   assert.equal(initialized.jsonrpc, "2.0");
   notify("notifications/initialized");
