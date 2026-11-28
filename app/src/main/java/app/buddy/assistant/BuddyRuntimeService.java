@@ -246,7 +246,7 @@ public final class BuddyRuntimeService extends Service {
                         bridgeReady = false;
                     }
                 }
-                if (bridgeReady && bridgeRemoteVerified && !bridgeSupervisor.isRemoteConnected(6)) {
+                if (bridgeReady && bridgeRemoteVerified && !bridgeSupervisor.isControlPlanePolling(6)) {
                     setBridgePersistentState("DEGRADED", bridgeSupervisor.diagnosticsSummary() + " · control-plane polling is not fresh");
                     bridgeReady = false;
                 }
@@ -275,7 +275,7 @@ public final class BuddyRuntimeService extends Service {
                         droidReady = false;
                     }
                 }
-                if (droidReady && droidRemoteVerified && !droidMcpSupervisor.isRemoteConnected(5)) {
+                if (droidReady && droidRemoteVerified && !droidMcpSupervisor.isControlPlanePolling(5)) {
                     setDroidPersistentState("DEGRADED", droidMcpSupervisor.diagnosticsSummary() + " · control-plane polling is not fresh");
                     droidReady = false;
                 }
