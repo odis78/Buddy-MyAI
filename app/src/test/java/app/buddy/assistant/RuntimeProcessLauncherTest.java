@@ -61,9 +61,9 @@ public class RuntimeProcessLauncherTest {
         File pid = new File(dir, "buddy-supervisor.pid");
         try {
             assertEquals(-1L, RuntimeProcessLauncher.readSupervisorPid(dir));
-            Files.write(pid.toPath(), "12345\\n".getBytes(StandardCharsets.UTF_8));
+            Files.write(pid.toPath(), "12345\n".getBytes(StandardCharsets.UTF_8));
             assertEquals(12345L, RuntimeProcessLauncher.readSupervisorPid(dir));
-            Files.write(pid.toPath(), "not-a-pid\\n".getBytes(StandardCharsets.UTF_8));
+            Files.write(pid.toPath(), "not-a-pid\n".getBytes(StandardCharsets.UTF_8));
             assertEquals(-1L, RuntimeProcessLauncher.readSupervisorPid(dir));
         } finally {
             pid.delete();
