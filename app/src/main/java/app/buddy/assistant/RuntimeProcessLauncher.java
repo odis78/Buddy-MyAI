@@ -149,7 +149,14 @@ final class RuntimeProcessLauncher {
         if (binary == null || config == null || runtimeDir == null) {
             throw new IllegalArgumentException("Runtime launch inputs are incomplete");
         }
+        File supervisorPid = new File(runtimeDir, "buddy-supervisor.pid");
+        if (supervisorPid.exists() && !supervisorPid.delete()) {
+            throw new IllegalStateException("Stale Buddy supervisor PID file could not be cleared");
+        }
         ProcessBuilder builder = new ProcessBuilder(Arrays.asList(
+                "/system/bin/sh", "-c",
+                "umask 077; printf '%s\\n' \"$\" > \"$1\"; shift; exec \"$@\"", 
+                "buddy-runtime", supervisorPid.getAbsolutePath(),
                 binary.getAbsolutePath(), "run", "--config", config.getAbsolutePath()));
         builder.directory(runtimeDir);
         Map<String, String> env = builder.environment();
@@ -172,6 +179,19 @@ final class RuntimeProcessLauncher {
         builder.redirectErrorStream(true);
         builder.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(runtimeDir, "launcher.log")));
         return builder;
+    }
+
+    static long readSupervisorPid(File runtimeDir) {
+        if (runtimeDir == null) return -1;
+        File pidFile = new File(runtimeDir, "buddy-supervisor.pid");
+        if (!pidFile.isFile()) return -1;
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(pidFile))) {
+            String value = reader.readLine();
+            long pid = value == null ? -1 : Long.parseLong(value.trim());
+            return pid > 0 ? pid : -1;
+        } catch (Exception ignored) {
+            return -1;
+        }
     }
 
     private static void createSecretFifo(File fifo) throws IOException {
