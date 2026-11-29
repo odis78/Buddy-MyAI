@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: buddy-test227-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   source-contract:
@@ -282,7 +282,7 @@ jobs:
     name: Install APK and boot Buddy Linux on Android ARM64 emulator
     needs: [android-apk]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
@@ -311,13 +311,25 @@ jobs:
           set -euo pipefail
           "$AVDMANAGER" create avd --force --name buddy-test227 --package "system-images;android-35;google_apis;arm64-v8a" --device pixel_2
           nohup emulator -avd buddy-test227 -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -accel off > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          adb wait-for-device
+          timeout 180 adb wait-for-device
+          boot_ready=0
           for i in $(seq 1 240); do
-            boot="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
-            [ "$boot" = "1" ] && break
+            boot="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+            if [ "$boot" = "1" ]; then boot_ready=1; break; fi
+            if [ $((i % 20)) -eq 0 ]; then
+              echo "ANDROID_BOOT_WAIT_SECONDS=$((i * 3))"
+              adb devices -l || true
+              tail -n 80 "$RUNNER_TEMP/emulator.log" || true
+            fi
             sleep 3
           done
-          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
+          if [ "$boot_ready" -ne 1 ]; then
+            echo "ANDROID_ARM64_BOOT=TIMEOUT"
+            adb devices -l || true
+            cat "$RUNNER_TEMP/emulator.log" || true
+            exit 1
+          fi
+          echo "ANDROID_ARM64_BOOT=READY"
           adb shell settings put global window_animation_scale 0
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
@@ -327,6 +339,8 @@ jobs:
           APK=dist/buddy-test227.apk
           test -s "$APK"
           adb install "$APK"
+          adb shell settings put secure enabled_accessibility_services app.buddy.myai.gt.test227/app.buddy.assistant.BuddyService
+          adb shell settings put secure accessibility_enabled 1
           adb shell monkey -p app.buddy.myai.gt.test227 -c android.intent.category.LAUNCHER 1
           for i in $(seq 1 60); do
             adb shell pidof app.buddy.myai.gt.test227 >/dev/null 2>&1 && break
@@ -342,6 +356,50 @@ jobs:
             sleep 3
           done
           adb shell ps -A | grep -E 'libproot\.so|proot'
+          # Exercise the app-owned MCP endpoint with a real harmless tool call.
+          adb forward tcp:18770 tcp:18770
+          TOKEN=""
+          for i in $(seq 1 60); do
+            TOKEN="$(adb exec-out run-as app.buddy.myai.gt.test227 cat shared_prefs/buddy.xml 2>/dev/null | python3 -c 'import sys,xml.etree.ElementTree as E; r=E.parse(sys.stdin).getroot(); e=r.find("./string[@name=\"token\"]"); print(e.text if e is not None else "")' 2>/dev/null || true)"
+            [ -n "$TOKEN" ] && break
+            sleep 2
+          done
+          test -n "$TOKEN"
+          curl --fail --silent --show-error --max-time 10 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"buddy-ci","version":"1"}}}' http://127.0.0.1:18770/mcp > "$RUNNER_TEMP/mcp-initialize.json"
+          python3 - "$RUNNER_TEMP/mcp-initialize.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          s=r.get("result",{}).get("serverInfo",{})
+          assert r.get("jsonrpc")=="2.0" and r.get("id")==1
+          assert s.get("name")=="buddy-phone" and s.get("version")=="2.3.27-JITI",s
+          print("BUDDY_MCP_INITIALIZE=PASS",s)
+          PY
+          curl --fail --silent --show-error --max-time 10 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' http://127.0.0.1:18770/mcp > "$RUNNER_TEMP/mcp-tools.json"
+          python3 - "$RUNNER_TEMP/mcp-tools.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          names={x.get("name") for x in r.get("result",{}).get("tools",[])}
+          required={"read_screen","tap","phone_shell","list_apps"}
+          assert r.get("jsonrpc")=="2.0" and r.get("id")==2 and required <= names,(required-names)
+          print("BUDDY_MCP_TOOLS_LIST=PASS",len(names),"tools")
+          PY
+          curl --fail --silent --show-error --max-time 10 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_apps","arguments":{}}}' http://127.0.0.1:18770/mcp > "$RUNNER_TEMP/mcp-tool-call.json"
+          python3 - "$RUNNER_TEMP/mcp-tool-call.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          result=r.get("result",{})
+          assert r.get("jsonrpc")=="2.0" and r.get("id")==3 and result and not result.get("isError",False),r
+          print("BUDDY_MCP_REAL_TOOL_CALL=PASS")
+          PY
+          curl --fail --silent --show-error --max-time 10 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":4,"method":"ping","params":{}}' http://127.0.0.1:18770/mcp > "$RUNNER_TEMP/mcp-ping.json"
+          python3 - "$RUNNER_TEMP/mcp-ping.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          assert r.get("jsonrpc")=="2.0" and r.get("id")==4 and isinstance(r.get("result"),dict),r
+          print("BUDDY_MCP_PING=PASS")
+          PY
+          adb forward --remove tcp:18770
+          unset TOKEN
           adb logcat -d -t 12000 > "$RUNNER_TEMP/buddy-logcat.txt"
           grep -E 'BuddyRuntimeService|ReaRuntimeInstaller|REA_MCP_RUNTIME_READY|HELPER_SERVERS_READY' "$RUNNER_TEMP/buddy-logcat.txt" | tail -n 120 || true
           adb shell dumpsys activity services app.buddy.myai.gt.test227 | grep -F 'BuddyRuntimeService'
@@ -372,12 +430,12 @@ jobs:
     steps:
       - name: Publish mandatory test report
         env:
-          SOURCE: \${{ needs.source-contract.result }}
-          ARCHITECTURE: \${{ needs.runtime-architecture-audit.result }}
-          TUNNEL_CLIENT: \${{ needs.tunnel-client-runtime.result }}
-          ORIGINAL_REA: \${{ needs.rea-alpine-smoke.result }}
-          APK: \${{ needs.android-apk.result }}
-          EMULATOR: \${{ needs.android-emulator-smoke.result }}
+          SOURCE: ${{ needs.source-contract.result }}
+          ARCHITECTURE: ${{ needs.runtime-architecture-audit.result }}
+          TUNNEL_CLIENT: ${{ needs.tunnel-client-runtime.result }}
+          ORIGINAL_REA: ${{ needs.rea-alpine-smoke.result }}
+          APK: ${{ needs.android-apk.result }}
+          EMULATOR: ${{ needs.android-emulator-smoke.result }}
         run: |
           set -euo pipefail
           {
