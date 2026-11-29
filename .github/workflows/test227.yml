@@ -89,14 +89,19 @@ jobs:
             mkdir -p /root/.agents/skills
             cp -R /root/rea/skills/reverse-engineer-anything /root/.agents/skills/
             test "$(cd /root/rea/skills/reverse-engineer-anything && find . -type f -exec sha256sum {} \\; | sort | sha256sum)" = "$(cd /root/.agents/skills/reverse-engineer-anything && find . -type f -exec sha256sum {} \\; | sort | sha256sum)"
+            git clone --depth 1 --branch rea-agents-6.5.0 https://github.com/morluto/rea.git /root/rea-source
+            test "$(git -C /root/rea-source rev-parse HEAD)" = "3b79af28e80785afce9f5998d8f03289402a1847"
+            git -C /root/rea-source fsck --full
+            test -z "$(git -C /root/rea-source status --porcelain=v1 --untracked-files=all)"
+            test -s /root/rea-source/package-lock.json
+            cp /root/rea-source/package-lock.json /root/rea/package-lock.json
+            sha256sum /root/rea/package-lock.json > /work/dist/rea-package-lock.sha256
             cd /root/rea
-            npm install --omit=dev --no-audit --no-fund
+            npm ci --omit=dev --no-audit --no-fund
             REA_ROOT=/root/rea REA_MCP_INPUT_SCHEMA_PROFILE=compact REA_MCP_OUTPUT_SCHEMA_PROFILE=off REA_MCP_MAX_RESPONSE_BYTES=10485760 node scripts/rea.mjs mcp doctor --format json > /work/dist/rea-mcp-doctor.json
             node /work/scripts/verify_rea_mcp_doctor.mjs /work/dist/rea-mcp-doctor.json
             cp /work/scripts/rea_tools_list_probe.mjs /root/rea/scripts/
             node /root/rea/scripts/rea_tools_list_probe.mjs /root/rea/scripts/rea.mjs > /work/dist/rea-mcp-tools-probe.json
-            git clone --depth 1 --branch rea-agents-6.5.0 https://github.com/morluto/rea.git /root/rea-source
-            test "$(git -C /root/rea-source rev-parse HEAD)" = "3b79af28e80785afce9f5998d8f03289402a1847"
             mkdir -p /tmp/buddy-droidmcp-fixture
             printf "buddy-smoke-ok\\n" > /tmp/buddy-droidmcp-fixture/smoke.txt
             printf "secret=must-not-leak\\n" > /tmp/buddy-droidmcp-fixture/.env
