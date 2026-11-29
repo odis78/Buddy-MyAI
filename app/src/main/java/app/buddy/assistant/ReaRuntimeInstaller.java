@@ -266,11 +266,15 @@ final class ReaRuntimeInstaller {
                 + " || r.inventory.prompts.expected!=="+ EXPECTED_PROMPTS
                 + " || r.inventory.prompts.observed!=="+ EXPECTED_PROMPTS
                 + ") process.exit(2); console.log(\"REA_MCP_READY=207/207;6/6\");'; "
+                + "cp /root/tmp/rea_tools_list_probe.mjs scripts/rea_tools_list_probe.mjs; "
+                + "REA_ROOT=\"$stage/new/rea\" node scripts/rea_tools_list_probe.mjs scripts/rea.mjs > .buddy-rea-tools-probe.json; "
+                + "test -s .buddy-rea-tools-probe.json; "
+                + "printf '%s\\n' 'REA_MCP_TOOLS_READY=207/207'; "
                 + "cp /tmp/termux-bridge-0.1.3.mjs \"$stage/new/bridge/server/index.mjs\"; "
                 + "cp /tmp/droidmcp-filesystem-0.4.0.mjs \"$stage/new/droidmcp/server/index.mjs\"; "
                 + "node --check \"$stage/new/bridge/server/index.mjs\"; "
                 + "node --check \"$stage/new/droidmcp/server/index.mjs\"; "
-                + "printf '%s\\n' 'HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0'; "
+                + "printf '%s\\n' 'HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0;rea-probe'; "
                 + "node --version; npm --version; adb version; "
                 + "mkdir -p \"$backup\"; "
                 + "for name in rea rea-source bridge droidmcp; do "
