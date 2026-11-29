@@ -289,23 +289,32 @@ jobs:
           name: buddy-test227-apk
           path: dist
       - name: Prepare Android ARM64 emulator
+        timeout-minutes: 15
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          cmdline-tools-version: 15859902
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
+          packages: |
+            platform-tools
+            emulator
+            platforms;android-35
+            system-images;android-35;google_apis;arm64-v8a
+      - name: Export Android emulator tool paths
         run: |
           set -euo pipefail
           : "${ANDROID_HOME:?Android SDK is not installed on this runner}"
-          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print | sort | tail -1)"
-          AVDMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name avdmanager -print | sort | tail -1)"
-          test -x "$SDKMANAGER"
+          AVDMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name avdmanager -print | sort -V | tail -1)"
           test -x "$AVDMANAGER"
-          set +o pipefail
-          yes | "$SDKMANAGER" --licenses >/dev/null
-          sdkmanager_status=${PIPESTATUS[1]}
-          set -o pipefail
-          test "$sdkmanager_status" -eq 0
-          "$SDKMANAGER" --install "platform-tools" "emulator" "platforms;android-35" "system-images;android-35;google_apis;arm64-v8a"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          test -x "$ANDROID_HOME/emulator/emulator"
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
           echo "AVDMANAGER=$AVDMANAGER" >> "$GITHUB_ENV"
+          "$ANDROID_HOME/emulator/emulator" -version
+          "$ANDROID_HOME/platform-tools/adb" version
+          "$AVDMANAGER" --version
       - name: Create and boot clean ARM64 AVD
         run: |
           set -euo pipefail
