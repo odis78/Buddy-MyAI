@@ -167,7 +167,7 @@ final class ReaRuntimeInstaller {
     }
 
     private static String runtimeMarkerContents() {
-        return VERSION + "\\n" + NODE_VERSION + "\\n" + PACKAGE_SHA256 + "\\n" + REA_LOCK_SHA256 + "\\n";
+        return VERSION + "\n" + NODE_VERSION + "\n" + PACKAGE_SHA256 + "\n" + REA_LOCK_SHA256 + "\n";
     }
 
     private static void publishRuntimeMarker(Context context) throws IOException {
