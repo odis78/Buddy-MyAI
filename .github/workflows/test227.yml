@@ -94,7 +94,7 @@ jobs:
             npm pack rea-agents@6.5.0 --pack-destination /tmp/rea-package >/dev/null
             PACKED_REA="$(find /tmp/rea-package /work/dist -maxdepth 1 -type f -name 'rea-agents-6.5.0.tgz' -print -quit)"
             test -n "$PACKED_REA"
-            echo "531717a06e92ca651aab52691190f916fac044272c01f875e22c5e293218e699  $PACKED_REA" | sha256sum --check
+            echo "531717a06e92ca651aab52691190f916fac044272c01f875e22c5e293218e699  $PACKED_REA" | sha256sum -c
             tar -xzf "$PACKED_REA" -C /root/rea --strip-components=1
             test -s /root/rea/skills/reverse-engineer-anything/SKILL.md
             grep -F "name: reverse-engineer-anything" /root/rea/skills/reverse-engineer-anything/SKILL.md >/dev/null
