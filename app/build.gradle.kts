@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         applicationId = "app.buddy.myai"
-        buildConfigField("int", "MCP_PORT", "8766")
+        buildConfigField("int", "MCP_PORT", "18770")
         minSdk = 30
         targetSdk = 36
         versionCode = appVersionCode
