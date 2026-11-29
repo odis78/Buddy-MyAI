@@ -1,0 +1,52 @@
+name: Buddy Test226 isolated APK
+
+on:
+  push:
+    branches:
+      - work/buddy-myai-test226-isolated-20261129
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test226:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          submodules: true
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+
+      - name: Build native libraries
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" >/dev/null
+          ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION" native/build.sh
+        env:
+          NDK_VERSION: 27.2.12479018
+
+      - name: Run unit tests and build isolated APK
+        run: ./gradlew --no-daemon testGithubDebugUnitTest assembleGithubDebug
+
+      - name: Verify Test226 APK identity and signature
+        run: |
+          apk=$(find app/build/outputs/apk/github/debug -name '*.apk' | head -1)
+          test -n "$apk"
+          export PATH="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1):$PATH"
+          apksigner verify --verbose "$apk"
+          aapt dump badging "$apk" | grep -F "package: name='app.buddy.myai.gt.test226' versionCode='226' versionName='2.3.26-JITI-test'"
+          sha256sum "$apk"
+          mkdir -p dist
+          cp "$apk" dist/buddy-test226.apk
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: buddy-test226-apk
+          path: dist/buddy-test226.apk
+          if-no-files-found: error
