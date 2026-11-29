@@ -47,9 +47,7 @@ jobs:
           grep -F 'startBridgeConfigured(app), false' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           grep -F 'startDroidMcpConfigured(app), false' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           git diff --exit-code 224850095177ce34e179831d67b23ad1358b6b62 HEAD -- app/src/main/java/app/buddy/assistant/Prefs.java app/src/main/java/app/buddy/assistant/SetupActivity.java
-          test "$(git diff --numstat 224850095177ce34e179831d67b23ad1358b6b62 HEAD -- app/src/main/java/app/buddy/assistant/McpServer.java)" = "1 1 app/src/main/java/app/buddy/assistant/McpServer.java"
-          git diff --unified=0 224850095177ce34e179831d67b23ad1358b6b62 HEAD -- app/src/main/java/app/buddy/assistant/McpServer.java | grep -F -- '-    static final int PORT = 8766;'
-          git diff --unified=0 224850095177ce34e179831d67b23ad1358b6b62 HEAD -- app/src/main/java/app/buddy/assistant/McpServer.java | grep -F -- '+    static final int PORT = 18770;'
+          git show 224850095177ce34e179831d67b23ad1358b6b62:app/src/main/java/app/buddy/assistant/McpServer.java | sed 's/static final int PORT = 8766;/static final int PORT = 18770;/' | diff -u - app/src/main/java/app/buddy/assistant/McpServer.java
       - name: Verify pinned helper payload digests
         run: |
           echo 'de8b033446e82b3e54570d681151cae5a8df2ef16e22f5d9bcc2757ecd0bb292  app/src/main/assets/runtime/termux-bridge-0.1.3.mjs' | sha256sum --check
