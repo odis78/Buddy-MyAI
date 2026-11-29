@@ -287,8 +287,12 @@ final class ReaRuntimeInstaller {
                 + "node --check \"$dst\"; "
                 + "test \"$(sha256sum \"$dst\" | cut -d ' ' -f1)\" = \"$expected\"; "
                 + "echo REA_PROBE_READY=1";
-        String output = Linux.exec(app, command, 30);
-        probe.delete();
+        String output;
+        try {
+            output = Linux.exec(app, command, 30);
+        } finally {
+            probe.delete();
+        }
         if (!output.contains("REA_PROBE_READY=1") || !output.trim().endsWith("[exit 0]")) {
             throw new IOException("Original REA MCP probe installation failed: " + tail(output));
         }
@@ -314,13 +318,17 @@ final class ReaRuntimeInstaller {
                 + "install_helper /root/tmp/termux-bridge-0.1.3.mjs /root/bridge/server/index.mjs " + BRIDGE_SHA256 + "; "
                 + "install_helper /root/tmp/droidmcp-filesystem-0.4.0.mjs /root/droidmcp/server/index.mjs " + DROIDMCP_SHA256 + "; "
                 + "printf '%s\\n' 'HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0'";
-        String output = Linux.exec(app, command, 45);
+        String output;
+        try {
+            output = Linux.exec(app, command, 45);
+        } finally {
+            bridge.delete();
+            droid.delete();
+        }
         if (!output.contains("HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0")
                 || !output.trim().endsWith("[exit 0]")) {
             throw new IOException("Internal MCP helper repair failed: " + tail(output));
         }
-        bridge.delete();
-        droid.delete();
     }
 
     private static void copyVerifiedAsset(AssetManager assets, String assetName, File target,
