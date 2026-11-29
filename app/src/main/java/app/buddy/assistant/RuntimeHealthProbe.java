@@ -87,7 +87,7 @@ final class RuntimeHealthProbe {
         }
     }
 
-    private static boolean hasBuddyControlTools(JSONObject response) {
+    static boolean hasBuddyControlTools(JSONObject response) {
         if (!isMcpRpcSuccess(response, 2)) return false;
         JSONObject result = response.optJSONObject("result");
         JSONArray tools = result == null ? null : result.optJSONArray("tools");
@@ -104,7 +104,7 @@ final class RuntimeHealthProbe {
         return readScreen && tap;
     }
 
-    private static boolean isMcpRpcSuccess(JSONObject response, int expectedId) {
+    static boolean isMcpRpcSuccess(JSONObject response, int expectedId) {
         return response != null
                 && "2.0".equals(response.optString("jsonrpc", ""))
                 && response.optInt("id", -1) == expectedId
