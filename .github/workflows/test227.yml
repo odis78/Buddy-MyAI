@@ -28,8 +28,6 @@ jobs:
           grep -F 'VERSION_CODE = 227' app/src/main/java/app/buddy/assistant/BuildInfo.java
           ! grep -F 'openjdk21-jre-headless' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           ! grep -F 'java -version' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
-          ! grep -F '/root/rea-source/.git' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
-          ! grep -F 'git -C /root/rea-source rev-parse HEAD' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           grep -F 'ensureBundledSkill(app)' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           grep -F '/root/.agents/skills/reverse-engineer-anything' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           grep -F 'Linux.commandAt(app, "/root/rea", guestEnvironment' app/src/main/java/app/buddy/assistant/RuntimeProcessLauncher.java
@@ -37,6 +35,7 @@ jobs:
           cmp -s scripts/rea_tools_list_probe.mjs app/src/main/assets/runtime/rea_tools_list_probe.mjs
           python3 -c 'import json; p=json.load(open("app/src/main/assets/runtime/rea-package-lock.json")); assert p["name"] == "rea-agents" and p["version"] == "6.5.0" and p["lockfileVersion"] == 3'
           sha256sum app/src/main/assets/runtime/rea-package-lock.json
+          echo '0482085372c563c99b32519f51339eb280adc2bd83efdba6a8efd7cd4a49e9f0  app/src/main/assets/runtime/rea-package-lock.json' | sha256sum -c
           echo 'e5c2d2776e6179925da832d7c1176ecd26f0434c3182d9e8686e6bd8f13f469d  app/src/main/assets/runtime/rea_tools_list_probe.mjs' | sha256sum -c
           grep -F 'int[] legacyPorts = {39073, 8766, 18766, 18767, 18768, 18769}' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           grep -F 'int[] legacyPorts = {33395, 38879, 44611}' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
@@ -46,7 +45,7 @@ jobs:
           grep -F 'Original REA 6.5.0 is installed and verified; its main-tunnel channel is disabled by preference.' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           grep -F 'shouldRestartForReaChannelChange(' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           grep -F 'shouldRestartForReaChannelChange(' app/src/main/java/app/buddy/assistant/RuntimeStartupPolicy.java
-          grep -F 'if (verifyReaMcpRuntime(app)) return;' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
+          grep -F 'if (verifyReaMcpRuntime(app)) {' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           grep -F 'private boolean hasLegacyBridgeConflict()' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           grep -F 'if (bridgeConflict && bridgeSupervisor != null && bridgeSupervisor.isProcessAlive())' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           grep -F 'if (droidConflict && droidMcpSupervisor != null && droidMcpSupervisor.isProcessAlive())' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
@@ -82,6 +81,8 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           source = Path("app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java").read_text()
+          ready = source.split("static boolean isReady", 1)[1].split("static synchronized void ensureReady", 1)[0]
+          assert "/root/rea-source" not in ready and "git " not in ready
           install = source.split("private static String buildInstallCommand()", 1)[1].split("private static String tail", 1)[0]
           assert "rea-package-lock.json" in install
           assert "npm ci --omit=dev" in install
