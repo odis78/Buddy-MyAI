@@ -428,6 +428,7 @@ jobs:
           timeout 20 adb shell dumpsys activity services app.buddy.myai.gt.test227 | grep -F 'BuddyRuntimeService'
       - name: Preserve emulator diagnostics on failure
         if: failure()
+        timeout-minutes: 2
         run: |
           timeout 10 adb logcat -d > "$RUNNER_TEMP/emulator-logcat-failure.txt" 2>&1 || true
           timeout 10 adb shell dumpsys activity services > "$RUNNER_TEMP/emulator-services-failure.txt" 2>&1 || true
