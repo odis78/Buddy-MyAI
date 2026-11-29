@@ -428,6 +428,18 @@ jobs:
           grep -Fx buddy-test227 < <("$AVDMANAGER" list avd -c)
           QEMU_BIN="$ANDROID_HOME/emulator/qemu/linux-aarch64/qemu-system-aarch64-headless"
           test -x "$QEMU_BIN"
+          # The ARM64 emulator package ships QEMU support libraries in its SDK tree.
+          # Export their actual locations before invoking QEMU or its CPU probe.
+          mapfile -t QEMU_LIB_DIRS < <(find "$ANDROID_HOME/emulator" -type f -name 'libtcmalloc_minimal.so*' -printf '%h\n' | sort -u)
+          test "${#QEMU_LIB_DIRS[@]}" -gt 0
+          QEMU_LIBRARY_PATH="$(IFS=:; echo "${QEMU_LIB_DIRS[*]}")"
+          export LD_LIBRARY_PATH="$QEMU_LIBRARY_PATH:$ANDROID_HOME/emulator/lib64:$ANDROID_HOME/emulator/lib64/qt/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          echo "QEMU_LIBRARY_PATH=$LD_LIBRARY_PATH"
+          ldd "$QEMU_BIN" | tee "$RUNNER_TEMP/qemu-ldd.txt"
+          if grep -F 'not found' "$RUNNER_TEMP/qemu-ldd.txt"; then
+            echo "QEMU_SHARED_LIBRARY_DEPENDENCY=MISSING"
+            exit 1
+          fi
           echo "========== QEMU TCG CPU MODELS =========="
           CPU_HELP="$("$QEMU_BIN" -cpu help 2>&1 || true)"
           printf '%s\\n' "$CPU_HELP"
