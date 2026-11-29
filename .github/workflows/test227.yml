@@ -311,22 +311,27 @@ jobs:
           EMULATOR_BIN="$(find "$RUNNER_TEMP/arm64-emulator-package" -type f -name emulator -perm -u+x -print -quit)"
           test -n "$EMULATOR_BIN"
           EMULATOR_ROOT="$(dirname "$EMULATOR_BIN")"
-          cp -a "$EMULATOR_ROOT/." "$ANDROID_HOME/emulator/"
-          test -x "$ANDROID_HOME/emulator/emulator"
-          file "$ANDROID_HOME/emulator/emulator" | tee "$RUNNER_TEMP/emulator-host-binary.txt"
-          grep -E 'ARM aarch64|ARM64' "$RUNNER_TEMP/emulator-host-binary.txt"
+          # Keep the community ARM64 runtime aside. First let sdkmanager register
+          # the official SDK package metadata required by the system-image dependency.
+          mkdir -p "$RUNNER_TEMP/arm64-emulator-runtime"
+          cp -a "$EMULATOR_ROOT/." "$RUNNER_TEMP/arm64-emulator-runtime/"
           mkdir -p "$RUNNER_TEMP/native-adb"
           ln -sf /usr/bin/adb "$RUNNER_TEMP/native-adb/adb"
           echo "$RUNNER_TEMP/native-adb" >> "$GITHUB_PATH"
           export PATH="$RUNNER_TEMP/native-adb:$PATH"
           adb version
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print | sort -V | tail -1)"
+          test -x "$SDKMANAGER"
+          # This installs package.xml and dependency metadata from Google's SDK.
+          # The x86_64 emulator binaries are replaced immediately afterwards.
+          yes | "$SDKMANAGER" --install emulator
+          cp -a "$RUNNER_TEMP/arm64-emulator-runtime/." "$ANDROID_HOME/emulator/"
+          test -x "$ANDROID_HOME/emulator/emulator"
+          file "$ANDROID_HOME/emulator/emulator" | tee "$RUNNER_TEMP/emulator-host-binary.txt"
+          grep -E 'ARM aarch64|ARM64' "$RUNNER_TEMP/emulator-host-binary.txt"
           "$ANDROID_HOME/emulator/emulator" -version
           echo "ANDROID_EMULATOR_HOST_ARCH=ARM64"
           echo "ANDROID_EMULATOR_HOST_DEPENDENCIES=READY"
-          # Register the ARM64 host emulator package before installing the ARM64 guest image.
-          # The system-image package declares a dependency on the SDK package named "emulator".
-          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print | sort -V | tail -1)"
-          test -x "$SDKMANAGER"
           "$SDKMANAGER" --list_installed | tee "$RUNNER_TEMP/sdk-installed-before-image.txt"
           "$SDKMANAGER" --install "system-images;android-35;google_apis;arm64-v8a"
       - name: Export Android emulator tool paths
