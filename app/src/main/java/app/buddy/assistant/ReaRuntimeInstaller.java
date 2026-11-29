@@ -135,6 +135,68 @@ final class ReaRuntimeInstaller {
         }
     }
 
+    /** Repairs only the pinned source checkout; it never replaces the installed REA runtime. */
+    static synchronized void ensureSourceCheckout(Context context) throws Exception {
+        String verify = Linux.exec(context,
+                "set -eu; test -d /root/rea-source/.git; "
+                        + "test \"$(git -C /root/rea-source rev-parse HEAD)\" = \"" + REA_SOURCE_COMMIT + "\"; "
+                        + "git -C /root/rea-source fsck --full; "
+                        + "test -z \"$(git -C /root/rea-source status --porcelain=v1 --untracked-files=all)\"; "
+                        + "echo REA_SOURCE_CHECKOUT_READY",
+                45);
+        if (verify.contains("REA_SOURCE_CHECKOUT_READY") && verify.trim().endsWith("[exit 0]")) return;
+
+        String repair = "set -eu; "
+                + "stage=\"$(mktemp -d /root/.buddy-rea-source-stage.XXXXXX)\"; "
+                + "git clone --depth 1 --branch rea-agents-6.5.0 https://github.com/morluto/rea.git \"$stage/rea-source\" "
+                + "> /tmp/buddy-rea-source-recovery.log 2>&1 "
+                + "|| { tail -n 40 /tmp/buddy-rea-source-recovery.log; exit 1; }; "
+                + "test \"$(git -C \"$stage/rea-source\" rev-parse HEAD)\" = \"" + REA_SOURCE_COMMIT + "\"; "
+                + "git -C \"$stage/rea-source\" fsck --full >/tmp/buddy-rea-source-recovery-fsck.log 2>&1 "
+                + "|| { tail -n 40 /tmp/buddy-rea-source-recovery-fsck.log; exit 1; }; "
+                + "test -z \"$(git -C \"$stage/rea-source\" status --porcelain=v1 --untracked-files=all)\"; "
+                + "backup=\"/root/.buddy-rea-source-backup-$(date +%s)-$\"; "
+                + "if [ -e /root/rea-source ]; then mv /root/rea-source \"$backup\"; fi; "
+                + "if ! mv \"$stage/rea-source\" /root/rea-source; then "
+                + "if [ -e \"$backup\" ]; then mv \"$backup\" /root/rea-source; fi; exit 1; fi; "
+                + "rmdir \"$stage\"; echo REA_SOURCE_RECOVERED=" + REA_SOURCE_COMMIT;
+        String output = Linux.exec(context, repair, 180);
+        if (!output.contains("REA_SOURCE_RECOVERED=" + REA_SOURCE_COMMIT)
+                || !output.trim().endsWith("[exit 0]")) {
+            throw new IOException("Pinned REA source checkout recovery failed: " + tail(output));
+        }
+    }
+
+    /** Reinstalls a missing or altered helper payload without reinstalling REA or its dependencies. */
+    static synchronized void ensureHelperServers(Context context) throws Exception {
+        Context app = context.getApplicationContext();
+        File root = Linux.root(app);
+        File bridge = new File(root, "root/tmp/termux-bridge-0.1.3.mjs");
+        File droid = new File(root, "root/tmp/droidmcp-filesystem-0.4.0.mjs");
+        copyVerifiedAsset(app.getAssets(), BRIDGE_ASSET, bridge, BRIDGE_SHA256);
+        copyVerifiedAsset(app.getAssets(), DROIDMCP_ASSET, droid, DROIDMCP_SHA256);
+        String command = "set -eu; "
+                + "mkdir -p /root/bridge/server /root/droidmcp/server; "
+                + "install_helper() { src=\"$1\"; dst=\"$2\"; expected=\"$3\"; "
+                + "if [ -L \"$dst\" ]; then echo 'Refusing helper symlink'; exit 1; fi; "
+                + "if [ -f \"$dst\" ] && [ \"$(sha256sum \"$dst\" | cut -d ' ' -f1)\" = \"$expected\" ]; then return; fi; "
+                + "tmp=\"$dst.installing.$\"; cp \"$src\" \"$tmp\"; node --check \"$tmp\"; "
+                + "echo \"$expected  $tmp\" | sha256sum --check >/dev/null; "
+                + "if [ -e \"$dst\" ]; then cp -p \"$dst\" \"$dst.backup.$(date +%s)-$\"; fi; "
+                + "mv -f \"$tmp\" \"$dst\"; node --check \"$dst\"; "
+                + "test \"$(sha256sum \"$dst\" | cut -d ' ' -f1)\" = \"$expected\"; }; "
+                + "install_helper /root/tmp/termux-bridge-0.1.3.mjs /root/bridge/server/index.mjs " + BRIDGE_SHA256 + "; "
+                + "install_helper /root/tmp/droidmcp-filesystem-0.4.0.mjs /root/droidmcp/server/index.mjs " + DROIDMCP_SHA256 + "; "
+                + "echo HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0";
+        String output = Linux.exec(app, command, 45);
+        if (!output.contains("HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0")
+                || !output.trim().endsWith("[exit 0]")) {
+            throw new IOException("Internal MCP helper repair failed: " + tail(output));
+        }
+        bridge.delete();
+        droid.delete();
+    }
+
     private static void copyVerifiedAsset(AssetManager assets, String assetName, File target,
                                           String expectedSha256) throws Exception {
         File parent = target.getParentFile();
