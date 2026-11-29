@@ -11,6 +11,7 @@ import java.io.FileDescriptor;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
@@ -150,9 +151,7 @@ final class RuntimeProcessLauncher {
             throw new IllegalArgumentException("Runtime launch inputs are incomplete");
         }
         File supervisorPid = new File(runtimeDir, "buddy-supervisor.pid");
-        if (supervisorPid.exists() && !supervisorPid.delete()) {
-            throw new IllegalStateException("Stale Buddy supervisor PID file could not be cleared");
-        }
+        preserveOrRejectExistingSupervisor(supervisorPid, binary, config, new File("/proc"));
         ProcessBuilder builder = new ProcessBuilder(Arrays.asList(
                 "/system/bin/sh", "-c",
                 "umask 077; pidvar=$(printf '\044'); eval \"pid=$pidvar$pidvar\"; printf '%s\\n' \"$pid\" > \"$1\"; shift; exec \"$@\"",
@@ -179,6 +178,46 @@ final class RuntimeProcessLauncher {
         builder.redirectErrorStream(true);
         builder.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(runtimeDir, "launcher.log")));
         return builder;
+    }
+
+    /**
+     * Never discard a supervisor PID marker until its owner has been checked.
+     * A live process with this exact executable/arguments is already the owner;
+     * a dead or unrelated PID marker is retained under a stale name for audit.
+     */
+    static void preserveOrRejectExistingSupervisor(File pidFile, File binary, File config,
+                                                    File procRoot) throws IOException {
+        if (pidFile == null || !pidFile.exists()) return;
+        long pid = -1;
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(pidFile))) {
+            String value = reader.readLine();
+            if (value != null) pid = Long.parseLong(value.trim());
+        } catch (Exception ignored) { }
+
+        if (pid > 0 && procRoot != null) {
+            File processDirectory = new File(procRoot, Long.toString(pid));
+            if (processDirectory.exists()) {
+                File cmdline = new File(processDirectory, "cmdline");
+                if (!cmdline.isFile() || !cmdline.canRead()) {
+                    throw new IOException("Existing supervisor PID cannot be verified; refusing a duplicate runtime launch");
+                }
+                String raw = new String(Files.readAllBytes(cmdline.toPath()), StandardCharsets.UTF_8);
+                String[] args = raw.split("\\u0000", -1);
+                if (args.length >= 4
+                        && binary.getAbsolutePath().equals(args[0])
+                        && "run".equals(args[1])
+                        && "--config".equals(args[2])
+                        && config.getAbsolutePath().equals(args[3])) {
+                    throw new IllegalStateException("Buddy Tunnel Client is already running with this runtime profile (PID " + pid + ")");
+                }
+            }
+        }
+
+        File stale = new File(pidFile.getParentFile(),
+                pidFile.getName() + ".stale." + System.currentTimeMillis());
+        if (!pidFile.renameTo(stale)) {
+            throw new IOException("Stale Buddy supervisor PID marker could not be preserved");
+        }
     }
 
     static long readSupervisorPid(File runtimeDir) {
