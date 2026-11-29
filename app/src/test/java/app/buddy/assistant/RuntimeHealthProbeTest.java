@@ -2,6 +2,7 @@ package app.buddy.assistant;
 
 import org.junit.Test;
 import org.json.JSONObject;
+import org.json.JSONArray;
 import java.io.File;
 import java.io.OutputStream;
 import java.net.InetAddress;
@@ -70,6 +71,32 @@ public class RuntimeHealthProbeTest {
                         new JSONObject().put("name", "buddy-phone").put("version", "2.3.20")));
         assertFalse(RuntimeHealthProbe.isBuddyMcpIdentity(wrongVersion));
         assertFalse(RuntimeHealthProbe.isBuddyMcpIdentity(new JSONObject().put("jsonrpc", "2.0")));
+    }
+
+    @Test public void requiresReadScreenAndTapInBuddyMcpCatalog() throws Exception {
+        JSONObject response = new JSONObject().put("jsonrpc", "2.0").put("id", 2)
+                .put("result", new JSONObject().put("tools", new JSONArray()
+                        .put(new JSONObject().put("name", "read_screen"))
+                        .put(new JSONObject().put("name", "tap"))
+                        .put(new JSONObject().put("name", "list_apps"))));
+        assertTrue(RuntimeHealthProbe.hasBuddyControlTools(response));
+    }
+
+    @Test public void rejectsBuddyCatalogMissingPhoneControlTools() throws Exception {
+        JSONObject response = new JSONObject().put("jsonrpc", "2.0").put("id", 2)
+                .put("result", new JSONObject().put("tools", new JSONArray()
+                        .put(new JSONObject().put("name", "list_apps"))));
+        assertFalse(RuntimeHealthProbe.hasBuddyControlTools(response));
+    }
+
+    @Test public void requiresSuccessfulHarmlessMcpPingAfterCatalogDiscovery() throws Exception {
+        JSONObject ping = new JSONObject().put("jsonrpc", "2.0").put("id", 3)
+                .put("result", new JSONObject());
+        assertTrue(RuntimeHealthProbe.isMcpRpcSuccess(ping, 3));
+        assertFalse(RuntimeHealthProbe.isMcpRpcSuccess(ping, 2));
+        assertFalse(RuntimeHealthProbe.isMcpRpcSuccess(new JSONObject()
+                .put("jsonrpc", "2.0").put("id", 3)
+                .put("error", new JSONObject().put("code", -32000)), 3));
     }
 
     @Test public void rejectsRemoteHealthUrlWithoutConnecting() throws Exception {
