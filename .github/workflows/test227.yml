@@ -29,6 +29,8 @@ jobs:
           ! grep -F 'java -version' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           ! grep -F '/root/rea-source/.git' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           ! grep -F 'git -C /root/rea-source rev-parse HEAD' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
+          grep -F 'ensureBundledSkill(app)' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
+          grep -F '/root/.agents/skills/reverse-engineer-anything' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           grep -F 'node --version && adb version' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           git diff --exit-code 224850095177ce34e179831d67b23ad1358b6b62 HEAD --             app/src/main/java/app/buddy/assistant/McpServer.java             app/src/main/java/app/buddy/assistant/Prefs.java             app/src/main/java/app/buddy/assistant/SetupActivity.java
       - name: Verify pinned helper payload digests
@@ -82,6 +84,9 @@ jobs:
             test -s /root/rea/skills/reverse-engineer-anything/SKILL.md
             grep -F 'name: reverse-engineer-anything' /root/rea/skills/reverse-engineer-anything/SKILL.md >/dev/null
             test -s /root/rea/skills/reverse-engineer-anything/references/connection-and-recovery.md
+            mkdir -p /root/.agents/skills
+            cp -R /root/rea/skills/reverse-engineer-anything /root/.agents/skills/
+            diff -r /root/rea/skills/reverse-engineer-anything /root/.agents/skills/reverse-engineer-anything >/dev/null
             cd /root/rea
             npm install --omit=dev --no-audit --no-fund
             REA_ROOT=/root/rea REA_MCP_INPUT_SCHEMA_PROFILE=compact REA_MCP_OUTPUT_SCHEMA_PROFILE=off REA_MCP_MAX_RESPONSE_BYTES=10485760 node scripts/rea.mjs mcp doctor --format json > /work/dist/rea-mcp-doctor.json
