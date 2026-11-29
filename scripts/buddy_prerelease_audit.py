@@ -60,7 +60,7 @@ require("attemptReaStart" in runtime, "REA recovery path missing")
 require("startBridgeConfigured" in runtime and "startDroidMcpConfigured" in runtime,
         "Bridge/DroidMCP configured launch paths missing")
 require("hasLegacyBridgeConflict" in runtime, "legacy port conflict guard missing")
-legacy_port_arrays = re.findall(r'int\\[\\] legacyPorts = \\{([^}]+)\\}', runtime)
+legacy_port_arrays = re.findall(r'int\[\] legacyPorts = \{([^}]+)\}', runtime)
 require(len(legacy_port_arrays) >= 2, "expected legacy-port conflict registries for helper runtimes")
 for group in legacy_port_arrays:
     ports = {int(value.strip()) for value in group.split(",")}
