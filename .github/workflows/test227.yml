@@ -281,7 +281,7 @@ jobs:
   android-emulator-smoke:
     name: Install APK and boot Buddy Linux on Android ARM64 emulator
     needs: [android-apk]
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
@@ -291,7 +291,7 @@ jobs:
       - name: Prepare Android ARM64 emulator
         run: |
           set -euo pipefail
-          : "\${ANDROID_HOME:?Android SDK is not installed on this runner}"
+          : "${ANDROID_HOME:?Android SDK is not installed on this runner}"
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print | sort | tail -1)"
           AVDMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name avdmanager -print | sort | tail -1)"
           test -x "$SDKMANAGER"
@@ -353,11 +353,11 @@ jobs:
         with:
           name: buddy-test227-emulator-diagnostics
           path: |
-            \${{ runner.temp }}/emulator.log
-            \${{ runner.temp }}/buddy-logcat.txt
-            \${{ runner.temp }}/emulator-logcat-failure.txt
-            \${{ runner.temp }}/emulator-services-failure.txt
-            \${{ runner.temp }}/emulator-processes-failure.txt
+            ${{ runner.temp }}/emulator.log
+            ${{ runner.temp }}/buddy-logcat.txt
+            ${{ runner.temp }}/emulator-logcat-failure.txt
+            ${{ runner.temp }}/emulator-services-failure.txt
+            ${{ runner.temp }}/emulator-processes-failure.txt
           if-no-files-found: ignore
 
   release-gate:
@@ -401,5 +401,5 @@ jobs:
         if: always()
         with:
           name: buddy-pre-release-report
-          path: \${{ runner.temp }}/BUDDY_PRE_RELEASE_REPORT.md
+          path: ${{ runner.temp }}/BUDDY_PRE_RELEASE_REPORT.md
           if-no-files-found: ignore
