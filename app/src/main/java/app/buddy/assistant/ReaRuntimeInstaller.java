@@ -155,10 +155,10 @@ final class ReaRuntimeInstaller {
                 + "git -C \"$stage/rea-source\" fsck --full >/tmp/buddy-rea-source-recovery-fsck.log 2>&1 "
                 + "|| { tail -n 40 /tmp/buddy-rea-source-recovery-fsck.log; exit 1; }; "
                 + "test -z \"$(git -C \"$stage/rea-source\" status --porcelain=v1 --untracked-files=all)\"; "
-                + "backup=\"/root/.buddy-rea-source-backup-$(date +%s)-$\"; "
-                + "if [ -e /root/rea-source ]; then mv /root/rea-source \"$backup\"; fi; "
+                + "backup=\"\"; "
+                + "if [ -e /root/rea-source ]; then backup=\"$(mktemp -d /root/.buddy-rea-source-backup.XXXXXX)\"; mv /root/rea-source \"$backup/rea-source\"; fi; "
                 + "if ! mv \"$stage/rea-source\" /root/rea-source; then "
-                + "if [ -e \"$backup\" ]; then mv \"$backup\" /root/rea-source; fi; exit 1; fi; "
+                + "if [ -n \"$backup\" ] && [ -e \"$backup/rea-source\" ]; then mv \"$backup/rea-source\" /root/rea-source; fi; exit 1; fi; "
                 + "rmdir \"$stage\"; echo REA_SOURCE_RECOVERED=" + REA_SOURCE_COMMIT;
         String output = Linux.exec(context, repair, 180);
         if (!output.contains("REA_SOURCE_RECOVERED=" + REA_SOURCE_COMMIT)
@@ -180,14 +180,14 @@ final class ReaRuntimeInstaller {
                 + "install_helper() { src=\"$1\"; dst=\"$2\"; expected=\"$3\"; "
                 + "if [ -L \"$dst\" ]; then echo 'Refusing helper symlink'; exit 1; fi; "
                 + "if [ -f \"$dst\" ] && [ \"$(sha256sum \"$dst\" | cut -d ' ' -f1)\" = \"$expected\" ]; then return; fi; "
-                + "tmp=\"$dst.installing.$\"; cp \"$src\" \"$tmp\"; node --check \"$tmp\"; "
+                + "tmp=\"$(mktemp \"$dst.installing.XXXXXX\")\"; cp \"$src\" \"$tmp\"; node --check \"$tmp\"; "
                 + "echo \"$expected  $tmp\" | sha256sum --check >/dev/null; "
-                + "if [ -e \"$dst\" ]; then cp -p \"$dst\" \"$dst.backup.$(date +%s)-$\"; fi; "
+                + "if [ -e \"$dst\" ]; then backup=\"$(mktemp \"$dst.backup.XXXXXX\")\"; cp -p \"$dst\" \"$backup\"; fi; "
                 + "mv -f \"$tmp\" \"$dst\"; node --check \"$dst\"; "
                 + "test \"$(sha256sum \"$dst\" | cut -d ' ' -f1)\" = \"$expected\"; }; "
                 + "install_helper /root/tmp/termux-bridge-0.1.3.mjs /root/bridge/server/index.mjs " + BRIDGE_SHA256 + "; "
                 + "install_helper /root/tmp/droidmcp-filesystem-0.4.0.mjs /root/droidmcp/server/index.mjs " + DROIDMCP_SHA256 + "; "
-                + "echo HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0";
+                + "printf '%s\\n' 'HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0'";
         String output = Linux.exec(app, command, 45);
         if (!output.contains("HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0")
                 || !output.trim().endsWith("[exit 0]")) {
