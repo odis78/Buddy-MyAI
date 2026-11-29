@@ -126,8 +126,7 @@ final class ReaRuntimeInstaller {
             // Core runtime readiness must not depend on Android storage grants or optional adb diagnostics.
             // A revoked DroidMCP storage grant must never reinstall REA or create another 183 MB backup.
             String output = Linux.exec(context,
-                    "node --version && test -f /root/rea/scripts/rea.mjs && test -d /root/rea/node_modules "
-                            ,
+                    "node --version && test -f /root/rea/scripts/rea.mjs && test -d /root/rea/node_modules",
                     30);
             return output.contains(NODE_VERSION) && output.trim().endsWith("[exit 0]");
         } catch (Exception ignored) {
