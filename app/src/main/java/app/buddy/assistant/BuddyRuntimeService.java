@@ -256,13 +256,15 @@ public final class BuddyRuntimeService extends Service {
                 scheduleReaAttempt(delay);
                 return;
             }
-            boolean sourceReady = true;
-            try {
-                ReaRuntimeInstaller.ensureSourceCheckout(getApplicationContext());
-            } catch (Exception sourceError) {
-                sourceReady = false;
-                setBridgePersistentState("SOURCE_ERROR",
-                        "Pinned REA source checkout could not be verified/recovered: " + safeMessage(sourceError));
+            boolean sourceReady = !hasLegacyBridgeConflict();
+            if (sourceReady) {
+                try {
+                    ReaRuntimeInstaller.ensureSourceCheckout(getApplicationContext());
+                } catch (Exception sourceError) {
+                    sourceReady = false;
+                    setBridgePersistentState("SOURCE_ERROR",
+                            "Pinned REA source checkout could not be verified/recovered: " + safeMessage(sourceError));
+                }
             }
             boolean bridgeReady;
             if (hasLegacyBridgeConflict()) {
