@@ -35,6 +35,7 @@ jobs:
           grep -F 'Linux.commandAt(app, "/root/rea", guestEnvironment' app/src/main/java/app/buddy/assistant/RuntimeProcessLauncher.java
           grep -F 'guestEnvironment.put("REA_ROOT", "/root/rea")' app/src/main/java/app/buddy/assistant/RuntimeProcessLauncher.java
           grep -F 'int[] legacyPorts = {39073, 8766, 18766, 18767, 18768, 18769}' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
+          grep -F 'int[] legacyPorts = {33395, 38879, 44611}' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           ! grep -F 'Linux.commandAt(app, "/root/rea-source"' app/src/main/java/app/buddy/assistant/RuntimeProcessLauncher.java
           grep -F 'preserveOrRejectExistingSupervisor(supervisorPid, binary, config' app/src/main/java/app/buddy/assistant/RuntimeProcessLauncher.java
           ! grep -F 'supervisorPid.delete()' app/src/main/java/app/buddy/assistant/RuntimeProcessLauncher.java
