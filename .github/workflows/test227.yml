@@ -31,6 +31,8 @@ jobs:
           ! grep -F 'git -C /root/rea-source rev-parse HEAD' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           grep -F 'ensureBundledSkill(app)' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           grep -F '/root/.agents/skills/reverse-engineer-anything' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
+          grep -F 'Linux.commandAt(app, "/root/rea", guestEnvironment' app/src/main/java/app/buddy/assistant/RuntimeProcessLauncher.java
+          ! grep -F 'Linux.commandAt(app, "/root/rea-source"' app/src/main/java/app/buddy/assistant/RuntimeProcessLauncher.java
           grep -F 'node --version && adb version' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           git diff --exit-code 224850095177ce34e179831d67b23ad1358b6b62 HEAD --             app/src/main/java/app/buddy/assistant/McpServer.java             app/src/main/java/app/buddy/assistant/Prefs.java             app/src/main/java/app/buddy/assistant/SetupActivity.java
       - name: Verify pinned helper payload digests
