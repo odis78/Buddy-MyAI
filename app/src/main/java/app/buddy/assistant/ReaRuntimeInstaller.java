@@ -118,15 +118,16 @@ final class ReaRuntimeInstaller {
         File marker = new File(root, "root/.buddy-rea-runtime-version");
         if (!marker.isFile()) return false;
         try {
+            String expected = VERSION + "\\n" + NODE_VERSION + "\\n" + PACKAGE_SHA256 + "\\n"
+                    + BRIDGE_SHA256 + "\\n" + DROIDMCP_SHA256 + "\\n" + REA_SOURCE_COMMIT + "\\n";
             String value = new String(java.nio.file.Files.readAllBytes(marker.toPath()),
                     java.nio.charset.StandardCharsets.UTF_8);
-            if (!value.contains(VERSION) || !value.contains(NODE_VERSION)
-                    || !value.contains(PACKAGE_SHA256) || !value.contains(BRIDGE_SHA256)
-                    || !value.contains(DROIDMCP_SHA256) || !value.contains(REA_SOURCE_COMMIT)) return false;
-            // Runtime readiness is intentionally independent from the optional source checkout.
-            // A damaged or absent Git object database must never trigger a runtime reinstall.
+            if (!expected.equals(value)) return false;
+            // Core runtime readiness must not depend on Android storage grants or optional adb diagnostics.
+            // A revoked DroidMCP storage grant must never reinstall REA or create another 183 MB backup.
             String output = Linux.exec(context,
-                    "node --version && adb version >/dev/null 2>&1 && test -f /root/rea/scripts/rea.mjs && test -d /root/rea/node_modules && test -f /root/bridge/server/index.mjs && test -f /root/droidmcp/server/index.mjs && test -d /storage/emulated/0",
+                    "node --version && test -f /root/rea/scripts/rea.mjs && test -d /root/rea/node_modules "
+                            + "&& test -f /root/bridge/server/index.mjs && test -f /root/droidmcp/server/index.mjs",
                     30);
             return output.contains(NODE_VERSION) && output.trim().endsWith("[exit 0]");
         } catch (Exception ignored) {
