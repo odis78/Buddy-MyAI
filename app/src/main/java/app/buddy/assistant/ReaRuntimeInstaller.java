@@ -180,7 +180,7 @@ final class ReaRuntimeInstaller {
                 + "if [ -L \"$dst\" ]; then echo 'Refusing helper symlink'; exit 1; fi; "
                 + "if [ -f \"$dst\" ] && [ \"$(sha256sum \"$dst\" | cut -d ' ' -f1)\" = \"$expected\" ]; then return; fi; "
                 + "tmp=\"$(mktemp \"$dst.installing.XXXXXX\")\"; cp \"$src\" \"$tmp\"; node --check \"$tmp\"; "
-                + "echo \"$expected  $tmp\" | sha256sum --check >/dev/null; "
+                + "echo \"$expected  $tmp\" | sha256sum -c >/dev/null; "
                 + "if [ -e \"$dst\" ]; then backup=\"$(mktemp \"$dst.backup.XXXXXX\")\"; cp -p \"$dst\" \"$backup\"; fi; "
                 + "mv -f \"$tmp\" \"$dst\"; node --check \"$dst\"; "
                 + "test \"$(sha256sum \"$dst\" | cut -d ' ' -f1)\" = \"$expected\"; }; "
