@@ -78,6 +78,8 @@ jobs:
           ! grep -F 'rm -rf "$backup"' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           grep -F 'REA_MCP_TOOLS_READY=207/207' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           grep -F 'ensureReaProbeInstalled(app)' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
+          grep -F 'REA_LOCK_SHA256 = "0482085372c563c99b32519f51339eb280adc2bd83efdba6a8efd7cd4a49e9f0"' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
+          grep -F 'git -C /root/rea-source fsck --full' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           python3 - <<'PY'
           from pathlib import Path
           source = Path("app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java").read_text()
