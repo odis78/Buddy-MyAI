@@ -426,8 +426,22 @@ jobs:
           test -s "$ANDROID_AVD_HOME/buddy-test227.ini"
           test -s "$ANDROID_AVD_HOME/buddy-test227.avd/config.ini"
           grep -Fx buddy-test227 < <("$AVDMANAGER" list avd -c)
+          QEMU_BIN="$ANDROID_HOME/emulator/qemu/linux-aarch64/qemu-system-aarch64-headless"
+          test -x "$QEMU_BIN"
+          echo "========== QEMU TCG CPU MODELS =========="
+          CPU_HELP="$("$QEMU_BIN" -cpu help 2>&1 || true)"
+          printf '%s\\n' "$CPU_HELP"
+          if grep -Eq '(^|[[:space:]])max([[:space:]]|$)' <<<"$CPU_HELP"; then
+            TCG_CPU_MODEL=max
+          elif grep -Eq '(^|[[:space:]])cortex-a57([[:space:]]|$)' <<<"$CPU_HELP"; then
+            TCG_CPU_MODEL=cortex-a57
+          else
+            echo "No supported generic ARM64 TCG CPU model found"
+            exit 1
+          fi
+          echo "ANDROID_TCG_CPU_MODEL=$TCG_CPU_MODEL"
           export ANDROID_I_WANT_MY_TCG=yes
-          nohup "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel off -qemu -cpu cortex-a72 -machine type=virt,gic-version=2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel off -qemu -cpu "$TCG_CPU_MODEL" -machine type=virt,gic-version=2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           EMULATOR_PID=$!
           echo "ANDROID_EMULATOR_PID=$EMULATOR_PID"
           for i in $(seq 1 30); do
