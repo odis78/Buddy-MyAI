@@ -3,7 +3,7 @@ name: Buddy Test227 isolated APK
 on:
   push:
     branches:
-      - work/buddy-myai-test227-isolated-20261129
+      - work/buddy-myai-test227-no-jvm-runtime-20261129
   workflow_dispatch:
 
 permissions:
