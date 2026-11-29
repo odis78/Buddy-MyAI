@@ -274,7 +274,12 @@ final class ReaRuntimeInstaller {
     private static String buildInstallCommand() {
         return "set -eu; "
                 + "stage=\"$(mktemp -d /root/.buddy-runtime-stage.XXXXXX)\"; "
-                + "backup=\"/root/.buddy-runtime-backup-$(date +%s)-$$\"; "
+                + "backup=\"/root/.buddy-runtime-backup-$(date +%s)-$\"; "
+                + "preserve_stage=0; "
+                + "cleanup_stage() { rc=$?; trap - EXIT; "
+                + "if [ \"$rc\" -ne 0 ]; then echo \"exit=$rc stage=$stage backup=$backup\" > \"/root/.buddy-runtime-stage-failure-$(date +%s)-$.txt\"; fi; "
+                + "if [ \"$preserve_stage\" -eq 0 ]; then rm -rf \"$stage\" || true; fi; exit \"$rc\"; }; "
+                + "trap cleanup_stage EXIT; "
                 + "mkdir -p \"$stage/new/rea\" \"$stage/new/rea-source\" \"$stage/new/bridge/server\" \"$stage/new/droidmcp/server\"; "
                 + "apk update >/tmp/buddy-apk-update.log 2>&1 || { tail -n 30 /tmp/buddy-apk-update.log; exit 1; }; "
                 + "apk add --no-cache nodejs-current npm python3 make g++ linux-headers git android-tools "
@@ -312,16 +317,23 @@ final class ReaRuntimeInstaller {
                 + "node --version; npm --version; adb version; "
                 + "mkdir -p \"$backup\"; "
                 + "for name in rea rea-source bridge droidmcp; do "
-                + "if [ -e \"/root/$name\" ]; then mv \"/root/$name\" \"$backup/$name\"; fi; done; "
+                + "if [ -e \"/root/$name\" ]; then "
+                + "if ! mv \"/root/$name\" \"$backup/$name\"; then "
+                + "for restore in rea rea-source bridge droidmcp; do "
+                + "if [ -e \"$backup/$restore\" ] && [ ! -e \"/root/$restore\" ]; then "
+                + "if ! mv \"$backup/$restore\" \"/root/$restore\"; then preserve_stage=1; fi; fi; "
+                + "done; exit 1; fi; fi; done; "
                 + "for name in rea rea-source bridge droidmcp; do "
                 + "if ! mv \"$stage/new/$name\" \"/root/$name\"; then "
+                + "rollback_failed=0; "
                 + "for restore in rea rea-source bridge droidmcp; do "
                 + "if [ -e \"$backup/$restore\" ]; then "
-                + "if [ -e \"/root/$restore\" ]; then mv \"/root/$restore\" \"$stage/failed-$restore\"; fi; "
-                + "mv \"$backup/$restore\" \"/root/$restore\"; fi; done; exit 1; fi; done; "
+                + "if [ -e \"/root/$restore\" ] && ! mv \"/root/$restore\" \"$stage/failed-$restore\"; then rollback_failed=1; fi; "
+                + "if ! mv \"$backup/$restore\" \"/root/$restore\"; then rollback_failed=1; fi; "
+                + "elif [ -e \"/root/$restore\" ] && ! mv \"/root/$restore\" \"$stage/failed-$restore\"; then rollback_failed=1; fi; "
+                + "done; if [ \"$rollback_failed\" -ne 0 ]; then preserve_stage=1; fi; exit 1; fi; done; "
                 + "printf '%s\\n' 'REA_RUNTIME_INSTALL_COMMITTED=1' "
-                + "'PREVIOUS_RUNTIME_BACKUP='\"$backup\"; "
-                + "rm -rf \"$stage\"";
+                + "'PREVIOUS_RUNTIME_BACKUP='\"$backup\"";
     }
 
     private static String tail(String value) {
