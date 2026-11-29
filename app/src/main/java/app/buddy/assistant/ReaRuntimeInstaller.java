@@ -78,7 +78,6 @@ final class ReaRuntimeInstaller {
             throw new IOException("REA bootstrap failed: " + tail(output));
         }
 
-        publishRuntimeMarker(app);
         packageFile.delete();
         lockFile.delete();
         probeFile.delete();
@@ -87,6 +86,8 @@ final class ReaRuntimeInstaller {
         if (!verifyReaMcpRuntime(app)) {
             throw new IOException("Installed REA MCP did not pass the live 207-tool startup probe");
         }
+        publishRuntimeMarker(app);
+        verifiedRuntimeMarker = readRuntimeMarker(app);
     }
 
     /**
