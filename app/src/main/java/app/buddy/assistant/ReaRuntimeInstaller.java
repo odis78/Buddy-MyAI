@@ -140,7 +140,7 @@ final class ReaRuntimeInstaller {
             // A revoked DroidMCP storage grant must never reinstall REA or create another 183 MB backup.
             String output = Linux.exec(context,
                     "node --version && test -f /root/rea/scripts/rea.mjs && node --check /root/rea/scripts/rea.mjs "
-                            + "&& node -e 'const p=require(\\"/root/rea/package.json\\"); if(p.version!==\\"" + VERSION + "\\") process.exit(1)' "
+                            + "&& node -e 'const p=require(\"/root/rea/package.json\"); if(p.version!==\"" + VERSION + "\") process.exit(1)' "
                             + "&& test -d /root/rea/node_modules "
                             + "&& test -s /root/rea/skills/reverse-engineer-anything/SKILL.md",
                     30);
