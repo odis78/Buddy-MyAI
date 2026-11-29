@@ -85,7 +85,7 @@ final class ReaRuntimeInstaller {
                 + "dst=/root/.agents/skills/reverse-engineer-anything; "
                 + "test -s \"$src/SKILL.md\"; "
                 + "mkdir -p /root/.agents/skills; "
-                + "if [ ! -d \"$dst\" ] || ! diff -qr \"$src\" \"$dst\" >/dev/null 2>&1; then "
+                + "if [ ! -d \"$dst\" ] || ! diff -r \"$src\" \"$dst\" >/dev/null 2>&1; then "
                 + "stage=\"$(mktemp -d /root/.buddy-rea-skill-stage.XXXXXX)\"; "
                 + "cp -R \"$src\" \"$stage/reverse-engineer-anything\"; "
                 + "backup=\"/root/.buddy-rea-skill-backup-$(date +%s)-$\"; "
@@ -94,7 +94,7 @@ final class ReaRuntimeInstaller {
                 + "if [ -e \"$backup\" ]; then mv \"$backup\" \"$dst\"; fi; "
                 + "exit 1; fi; "
                 + "rmdir \"$stage\"; fi; "
-                + "diff -qr \"$src\" \"$dst\" >/dev/null; "
+                + "diff -r \"$src\" \"$dst\" >/dev/null; "
                 + "printf '%s\\n' 'REA_SKILL_READY=reverse-engineer-anything'";
         String output = Linux.exec(context, command, 30);
         if (!output.contains("REA_SKILL_READY=reverse-engineer-anything")
