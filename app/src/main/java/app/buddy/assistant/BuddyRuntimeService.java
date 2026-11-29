@@ -350,7 +350,7 @@ public final class BuddyRuntimeService extends Service {
                             "REA 6.5.0 is available as the main tunnel's rea channel; live tools/list 207/207, doctor 6/6 prompts · " + supervisor.diagnosticsSummary());
                     updateNotification(getString(R.string.runtime_notification_ready_with_rea));
                 } else {
-                    setReaPersistentState("INSTALLED_DISABLED",
+                    setReaPersistentState("DISABLED",
                             "Original REA 6.5.0 is installed and verified; its main-tunnel channel is disabled by preference.");
                     updateNotification(getString(R.string.runtime_notification_ready));
                 }
