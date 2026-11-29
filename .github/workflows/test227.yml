@@ -281,7 +281,8 @@ jobs:
   android-emulator-smoke:
     name: Install APK and boot Buddy Linux on Android ARM64 emulator
     needs: [android-apk]
-    runs-on: ubuntu-latest
+    # The guest and host must both be ARM64 for Android's QEMU2 emulator.
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 45
     steps:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
@@ -295,27 +296,32 @@ jobs:
           cmdline-tools-version: 15859902
           accept-android-sdk-licenses: true
           log-accepted-android-sdk-licenses: false
-          packages: platform-tools emulator platforms;android-35 system-images;android-35;google_apis;arm64-v8a
-      - name: Install Android emulator host runtime dependencies
+          packages: platform-tools platforms;android-35 system-images;android-35;google_apis;arm64-v8a
+      - name: Install native ARM64 Android emulator and ADB
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libpulse0
-          QEMU="$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64"
-          EMULATOR="$ANDROID_HOME/emulator/emulator"
-          test -x "$QEMU"
-          test -x "$EMULATOR"
-          # The SDK ships its own Qt and Android-emulator shared libraries.
-          # Include their directories when resolving QEMU dependencies.
-          SDK_EMULATOR_LIB_DIRS="$(find "$ANDROID_HOME/emulator" -type d -print | paste -sd: -)"
-          export LD_LIBRARY_PATH="$SDK_EMULATOR_LIB_DIRS${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-          ldd "$QEMU" | tee "$RUNNER_TEMP/emulator-qemu-dependencies.txt"
-          ldd "$EMULATOR" | tee "$RUNNER_TEMP/emulator-launcher-dependencies.txt"
-          if grep -F 'not found' "$RUNNER_TEMP/emulator-qemu-dependencies.txt" "$RUNNER_TEMP/emulator-launcher-dependencies.txt"; then
-            echo "ANDROID_EMULATOR_HOST_DEPENDENCIES=MISSING"
-            exit 1
-          fi
-          "$EMULATOR" -version
+          sudo apt-get install -y --no-install-recommends adb curl unzip libpulse0
+          # Google's SDK repository currently publishes a Linux x86_64 emulator,
+          # not a Linux ARM64 host binary. Use the pinned community ARM64 build.
+          EMULATOR_URL="https://github.com/Changqing-JING/android-emulator-aarch64-linux/releases/download/v2.12.0-19097-g85fa07f04ef/sdk-repo-linux_aarch64-emulator-standalone-0.zip"
+          mkdir -p "$RUNNER_TEMP/arm64-emulator-package" "$ANDROID_HOME/emulator"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/arm64-emulator.zip" "$EMULATOR_URL"
+          unzip -q "$RUNNER_TEMP/arm64-emulator.zip" -d "$RUNNER_TEMP/arm64-emulator-package"
+          EMULATOR_BIN="$(find "$RUNNER_TEMP/arm64-emulator-package" -type f -name emulator -perm -u+x -print -quit)"
+          test -n "$EMULATOR_BIN"
+          EMULATOR_ROOT="$(dirname "$EMULATOR_BIN")"
+          cp -a "$EMULATOR_ROOT/." "$ANDROID_HOME/emulator/"
+          test -x "$ANDROID_HOME/emulator/emulator"
+          file "$ANDROID_HOME/emulator/emulator" | tee "$RUNNER_TEMP/emulator-host-binary.txt"
+          grep -E 'ARM aarch64|ARM64' "$RUNNER_TEMP/emulator-host-binary.txt"
+          mkdir -p "$RUNNER_TEMP/native-adb"
+          ln -sf /usr/bin/adb "$RUNNER_TEMP/native-adb/adb"
+          echo "$RUNNER_TEMP/native-adb" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/native-adb:$PATH"
+          adb version
+          "$ANDROID_HOME/emulator/emulator" -version
+          echo "ANDROID_EMULATOR_HOST_ARCH=ARM64"
           echo "ANDROID_EMULATOR_HOST_DEPENDENCIES=READY"
       - name: Export Android emulator tool paths
         run: |
@@ -324,6 +330,7 @@ jobs:
           AVDMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name avdmanager -print | sort -V | tail -1)"
           test -x "$AVDMANAGER"
           test -x "$ANDROID_HOME/platform-tools/adb"
+          test -x /usr/bin/adb
           test -x "$ANDROID_HOME/emulator/emulator"
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
@@ -348,7 +355,8 @@ jobs:
           test -s "$ANDROID_AVD_HOME/buddy-test227.ini"
           test -s "$ANDROID_AVD_HOME/buddy-test227.avd/config.ini"
           grep -Fx buddy-test227 < <("$AVDMANAGER" list avd -c)
-          nohup emulator -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -accel off > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          export ANDROID_I_WANT_MY_TCG=yes
+          nohup "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -accel off > "$RUNNER_TEMP/emulator.log" 2>&1 &
           EMULATOR_PID=$!
           echo "ANDROID_EMULATOR_PID=$EMULATOR_PID"
           for i in $(seq 1 30); do
