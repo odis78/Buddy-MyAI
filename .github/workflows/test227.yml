@@ -311,6 +311,19 @@ jobs:
           "$ANDROID_HOME/emulator/emulator" -version
           "$ANDROID_HOME/platform-tools/adb" version
           "$AVDMANAGER" --version
+      - name: Install Android emulator host runtime dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpulse0
+          QEMU="$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64"
+          test -x "$QEMU"
+          ldd "$QEMU" | tee "$RUNNER_TEMP/emulator-qemu-dependencies.txt"
+          if grep -F 'not found' "$RUNNER_TEMP/emulator-qemu-dependencies.txt"; then
+            echo "ANDROID_EMULATOR_HOST_DEPENDENCIES=MISSING"
+            exit 1
+          fi
+          echo "ANDROID_EMULATOR_HOST_DEPENDENCIES=READY"
       - name: Create and boot clean ARM64 AVD
         run: |
           set -euo pipefail
