@@ -143,7 +143,8 @@ public final class BuddyRuntimeService extends Service {
                 return;
             }
             boolean desiredReaChannel = reaEnabled && ReaRuntimeInstaller.isReady(this);
-            if (supervisor.isProcessAlive() && desiredReaChannel != reaChannelConfigured) supervisor.stop();
+            if (RuntimeStartupPolicy.shouldRestartForReaChannelChange(
+                    supervisor.isProcessAlive(), desiredReaChannel, reaChannelConfigured)) supervisor.stop();
             if (!supervisor.isReady()) mainRemoteVerified = false;
             boolean ready = supervisor.start();
             // Record the profile actually launched before waiting for remote delivery; otherwise retries restart it forever.
@@ -229,7 +230,7 @@ public final class BuddyRuntimeService extends Service {
                 if (!stopping) updateNotification(getString(R.string.runtime_notification_rea_installing, message));
             });
             if (stopping || Thread.currentThread().isInterrupted()) return;
-            if (desiredReaChannel && !reaChannelConfigured) {
+            if (RuntimeStartupPolicy.shouldRestartMainToEnableRea(desiredReaChannel, reaChannelConfigured)) {
                 if (supervisor == null || !supervisor.isReady()) {
                     setReaPersistentState("INSTALL_READY",
                             "Buddy Linux, REA, Bridge and DroidMCP are installed and verified; main tunnel will start after legacy tunnel ports are released.");
