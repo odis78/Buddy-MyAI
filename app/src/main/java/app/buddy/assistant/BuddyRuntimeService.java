@@ -285,7 +285,7 @@ public final class BuddyRuntimeService extends Service {
             }
             if (stopping || Thread.currentThread().isInterrupted()) return;
             boolean droidReady;
-            if (!droidMcpSupervisor.isProcessAlive() && RuntimeHealthProbe.isLoopbackPortOpen(44611)) {
+            if (!droidMcpSupervisor.isProcessAlive() && hasLegacyDroidMcpConflict()) {
                 droidRemoteVerified = false;
                 setDroidPersistentState("EXTERNAL_CONFLICT",
                         "Legacy DroidMCP health port 44611 is occupied; Buddy will not create a duplicate tunnel or stop the existing process.");
@@ -346,7 +346,7 @@ public final class BuddyRuntimeService extends Service {
             if (stopping) return;
             boolean mainReady = supervisor != null && supervisor.isReady() && supervisor.isMcpDiscovered(0) && mainRemoteVerified && supervisor.isControlPlanePolling(0);
             boolean bridgeConflict = (bridgeSupervisor == null || !bridgeSupervisor.isProcessAlive()) && RuntimeHealthProbe.isLoopbackPortOpen(18080);
-            boolean droidConflict = (droidMcpSupervisor == null || !droidMcpSupervisor.isProcessAlive()) && RuntimeHealthProbe.isLoopbackPortOpen(44611);
+            boolean droidConflict = (droidMcpSupervisor == null || !droidMcpSupervisor.isProcessAlive()) && hasLegacyDroidMcpConflict();
             boolean bridgeReady = bridgeSupervisor != null && bridgeSupervisor.isReady() && bridgeSupervisor.isMcpDiscovered(6) && bridgeRemoteVerified && bridgeSupervisor.isControlPlanePolling(6);
             boolean droidReady = droidMcpSupervisor != null && droidMcpSupervisor.isReady() && droidMcpSupervisor.isMcpDiscovered(5) && droidRemoteVerified && droidMcpSupervisor.isControlPlanePolling(5);
             if (mainReady && bridgeReady && droidReady) return;
@@ -376,6 +376,14 @@ public final class BuddyRuntimeService extends Service {
     }
 
     /** Older Buddy builds may still own their MCP port. Do not mistake this build's own listener for a conflict. */
+    private boolean hasLegacyDroidMcpConflict() {
+        int[] legacyPorts = {33395, 38879, 44611};
+        for (int port : legacyPorts) {
+            if (RuntimeHealthProbe.isLoopbackPortOpen(port)) return true;
+        }
+        return false;
+    }
+
     private boolean hasLegacyMainConflict() {
         int[] legacyPorts = {39073, 8766, 18766, 18767, 18768, 18769};
         for (int port : legacyPorts) {
