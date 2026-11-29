@@ -309,9 +309,32 @@ jobs:
       - name: Create and boot clean ARM64 AVD
         run: |
           set -euo pipefail
-          "$AVDMANAGER" create avd --force --name buddy-test227 --package "system-images;android-35;google_apis;arm64-v8a" --device pixel_2
-          nohup emulator -avd buddy-test227 -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -accel off > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          # Pin one explicit AVD home for both avdmanager and emulator.
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_USER_HOME=$ANDROID_USER_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME"
+          "$AVDMANAGER" create avd --force --name buddy-test227 --package "system-images;android-35;google_apis;arm64-v8a" --device pixel_2 --path "$ANDROID_AVD_HOME/buddy-test227.avd"
+          echo "========== AVD INVENTORY =========="
+          "$AVDMANAGER" list avd
+          test -s "$ANDROID_AVD_HOME/buddy-test227.ini"
+          test -s "$ANDROID_AVD_HOME/buddy-test227.avd/config.ini"
+          grep -Fx buddy-test227 < <("$AVDMANAGER" list avd -c)
+          nohup emulator -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -accel off > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          EMULATOR_PID=$!
+          echo "ANDROID_EMULATOR_PID=$EMULATOR_PID"
+          for i in $(seq 1 30); do
+            if ! kill -0 "$EMULATOR_PID" 2>/dev/null; then
+              echo "ANDROID_EMULATOR_PROCESS=EXITED"
+              cat "$RUNNER_TEMP/emulator.log" || true
+              exit 1
+            fi
+            sleep 1
+          done
           timeout 180 adb wait-for-device
+          adb devices -l
           boot_ready=0
           for i in $(seq 1 240); do
             boot="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
