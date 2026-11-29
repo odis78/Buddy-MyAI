@@ -25,7 +25,57 @@ final class RuntimeHealthProbe {
 
     private RuntimeHealthProbe() { }
 
-    static boolean isBuddyMcpAvailable() { return isLoopbackPortOpen(McpServer.PORT); }
+    /** Port-open alone is not identity: another installed Buddy test build can own the same port. */
+    static boolean isBuddyMcpAvailable(android.content.Context context) {
+        if (context == null) return false;
+        String token = Prefs.token(context.getApplicationContext());
+        if (token == null || token.trim().isEmpty()) return false;
+        HttpURLConnection connection = null;
+        try {
+            URL url = new URL("http://127.0.0.1:" + McpServer.PORT + "/mcp");
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setConnectTimeout(700);
+            connection.setReadTimeout(1200);
+            connection.setRequestMethod("POST");
+            connection.setDoOutput(true);
+            connection.setRequestProperty("Authorization", "Bearer " + token);
+            connection.setRequestProperty("Content-Type", "application/json");
+            connection.setRequestProperty("Accept", "application/json");
+            byte[] body = ("{\\"jsonrpc\\":\\"2.0\\",\\"id\\":1,\\"method\\":\\"initialize\\","
+                    + "\\"params\\":{\\"protocolVersion\\":\\"2025-06-18\\",\\"capabilities\\":{},"
+                    + "\\"clientInfo\\":{\\"name\\":\\"buddy-runtime-probe\\",\\"version\\":\\"1\\"}}}")
+                    .getBytes(StandardCharsets.UTF_8);
+            connection.setFixedLengthStreamingMode(body.length);
+            try (java.io.OutputStream output = connection.getOutputStream()) {
+                output.write(body);
+            }
+            if (connection.getResponseCode() != 200) return false;
+            try (InputStream input = connection.getInputStream();
+                 ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[4096];
+                int count;
+                while ((count = input.read(buffer)) != -1) {
+                    if (output.size() + count > 65536) return false;
+                    output.write(buffer, 0, count);
+                }
+                return isBuddyMcpIdentity(new JSONObject(
+                        new String(output.toByteArray(), StandardCharsets.UTF_8)));
+            }
+        } catch (Exception ignored) {
+            return false;
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
+    static boolean isBuddyMcpIdentity(JSONObject response) {
+        if (response == null || !"2.0".equals(response.optString("jsonrpc", ""))) return false;
+        JSONObject result = response.optJSONObject("result");
+        JSONObject server = result == null ? null : result.optJSONObject("serverInfo");
+        return server != null
+                && "buddy-phone".equals(server.optString("name", ""))
+                && BuildInfo.VERSION.equals(server.optString("version", ""));
+    }
 
     static boolean isLoopbackPortOpen(int port) {
         if (port < 1 || port > 65535) return false;
