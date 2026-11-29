@@ -78,6 +78,7 @@ public class RuntimeHealthProbeTest {
                 .put("result", new JSONObject().put("tools", new JSONArray()
                         .put(new JSONObject().put("name", "read_screen"))
                         .put(new JSONObject().put("name", "tap"))
+                        .put(new JSONObject().put("name", "phone_shell"))
                         .put(new JSONObject().put("name", "list_apps"))));
         assertTrue(RuntimeHealthProbe.hasBuddyControlTools(response));
     }
@@ -85,6 +86,8 @@ public class RuntimeHealthProbeTest {
     @Test public void rejectsBuddyCatalogMissingPhoneControlTools() throws Exception {
         JSONObject response = new JSONObject().put("jsonrpc", "2.0").put("id", 2)
                 .put("result", new JSONObject().put("tools", new JSONArray()
+                        .put(new JSONObject().put("name", "read_screen"))
+                        .put(new JSONObject().put("name", "tap"))
                         .put(new JSONObject().put("name", "list_apps"))));
         assertFalse(RuntimeHealthProbe.hasBuddyControlTools(response));
     }
