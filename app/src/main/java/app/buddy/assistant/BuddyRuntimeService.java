@@ -225,6 +225,8 @@ public final class BuddyRuntimeService extends Service {
 
     private void attemptReaStart() {
         if (stopping || supervisor == null || helperExecutor == null) return;
+        android.content.SharedPreferences prefs = getSharedPreferences("runtime", MODE_PRIVATE);
+        boolean desiredReaChannel = prefs.getBoolean("rea_enabled", true);
         try {
             ReaRuntimeInstaller.ensureReady(getApplicationContext(), message -> {
                 if (!stopping) updateNotification(getString(R.string.runtime_notification_rea_installing, message));
