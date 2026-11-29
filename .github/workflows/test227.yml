@@ -296,7 +296,7 @@ jobs:
           cmdline-tools-version: 15859902
           accept-android-sdk-licenses: true
           log-accepted-android-sdk-licenses: false
-          packages: platform-tools platforms;android-35 system-images;android-35;google_apis;arm64-v8a
+          packages: platform-tools platforms;android-35
       - name: Install native ARM64 Android emulator and ADB
         run: |
           set -euo pipefail
@@ -323,6 +323,12 @@ jobs:
           "$ANDROID_HOME/emulator/emulator" -version
           echo "ANDROID_EMULATOR_HOST_ARCH=ARM64"
           echo "ANDROID_EMULATOR_HOST_DEPENDENCIES=READY"
+          # Register the ARM64 host emulator package before installing the ARM64 guest image.
+          # The system-image package declares a dependency on the SDK package named "emulator".
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print | sort -V | tail -1)"
+          test -x "$SDKMANAGER"
+          "$SDKMANAGER" --list_installed | tee "$RUNNER_TEMP/sdk-installed-before-image.txt"
+          "$SDKMANAGER" --install "system-images;android-35;google_apis;arm64-v8a"
       - name: Export Android emulator tool paths
         run: |
           set -euo pipefail
