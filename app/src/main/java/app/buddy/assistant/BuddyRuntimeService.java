@@ -253,14 +253,14 @@ public final class BuddyRuntimeService extends Service {
                         "Pinned REA source checkout could not be verified/recovered: " + safeMessage(sourceError));
             }
             boolean bridgeReady;
-            if (!sourceReady) {
-                bridgeRemoteVerified = false;
-                bridgeReady = false;
-            } else if (hasLegacyBridgeConflict()) {
+            if (hasLegacyBridgeConflict()) {
                 if (bridgeSupervisor.isProcessAlive()) bridgeSupervisor.stop();
                 bridgeRemoteVerified = false;
                 setBridgePersistentState("EXTERNAL_CONFLICT",
                         "Legacy Bridge health port 18080 is occupied; Buddy stopped only its own duplicate helper.");
+                bridgeReady = false;
+            } else if (!sourceReady) {
+                bridgeRemoteVerified = false;
                 bridgeReady = false;
             } else {
                 if (!bridgeSupervisor.isReady()) bridgeRemoteVerified = false;
@@ -375,7 +375,7 @@ public final class BuddyRuntimeService extends Service {
             if (droidConflict) {
                 droidRemoteVerified = false;
                 setDroidPersistentState("EXTERNAL_CONFLICT",
-                        "Legacy DroidMCP health port 44611 is occupied; Buddy will not create a duplicate helper.");
+                        "One of the legacy Termux DroidMCP ports (33395/38879/44611) is occupied; Buddy stopped only its own duplicate helper.");
             } else if (!droidReady) {
                 setDroidPersistentState("DEGRADED", droidMcpSupervisor == null ? "DroidMCP supervisor unavailable" : droidMcpSupervisor.diagnosticsSummary() + " · lastError=" + droidMcpSupervisor.lastError());
             }
