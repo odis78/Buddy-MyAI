@@ -60,6 +60,7 @@ final class RuntimeProcessLauncher {
             if (app.getSharedPreferences("runtime", Context.MODE_PRIVATE).getBoolean("rea_enabled", true)
                     && ReaRuntimeInstaller.isReady(app)) {
                 Map<String, String> guestEnvironment = new java.util.LinkedHashMap<>();
+                guestEnvironment.put("REA_ROOT", "/root/rea");
                 guestEnvironment.put("REA_MCP_INPUT_SCHEMA_PROFILE", "compact");
                 guestEnvironment.put("REA_MCP_OUTPUT_SCHEMA_PROFILE", "off");
                 guestEnvironment.put("REA_MCP_MAX_RESPONSE_BYTES", "10485760");
