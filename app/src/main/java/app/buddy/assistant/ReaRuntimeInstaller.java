@@ -47,11 +47,11 @@ final class ReaRuntimeInstaller {
                 verifiedRuntimeMarker = readRuntimeMarker(app);
                 return;
             }
-            String failedMarker = readRuntimeMarker(app);
-            if (failedMarker != null && failedMarker.equals(repairAttemptedForMarker)) {
+            String expectedMarker = runtimeMarkerContents();
+            if (expectedMarker.equals(repairAttemptedForMarker)) {
                 throw new IOException("REA MCP probe still fails after one staged repair; refusing repeated runtime backups");
             }
-            repairAttemptedForMarker = failedMarker;
+            repairAttemptedForMarker = expectedMarker;
         }
 
         File root = Linux.root(app);
