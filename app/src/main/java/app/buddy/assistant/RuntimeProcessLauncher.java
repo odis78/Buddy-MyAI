@@ -62,7 +62,7 @@ final class RuntimeProcessLauncher {
                 guestEnvironment.put("REA_MCP_INPUT_SCHEMA_PROFILE", "compact");
                 guestEnvironment.put("REA_MCP_OUTPUT_SCHEMA_PROFILE", "off");
                 guestEnvironment.put("REA_MCP_MAX_RESPONSE_BYTES", "10485760");
-                reaCommand = Linux.commandAt(app, "/root/rea-source", guestEnvironment,
+                reaCommand = Linux.commandAt(app, "/root/rea", guestEnvironment,
                         "/usr/bin/node", "/root/rea/scripts/rea.mjs", "mcp");
             }
             RuntimeProfileWriter.writeBuddyProfile(config, tunnelId, runtimeDir, reaCommand);
