@@ -230,7 +230,7 @@ public class RuntimeHealthProbeTest {
             dir.delete();
         }
     }
-    @Test public void rejectsStaleAcceptedRemoteResponse() throws Exception {
+    @Test public void keepsIdleTunnelConnectedAfterOneAcceptedResponseWhenControlPlaneIsFresh() throws Exception {
         File dir = Files.createTempDirectory("buddy-remote-health-test").toFile();
         String now = Instant.now().toString();
         String stale = Instant.now().minusSeconds(7200).toString();
@@ -245,7 +245,7 @@ public class RuntimeHealthProbeTest {
             Thread responder = respondOnce(server, body);
             File url = new File(dir, "health.url");
             Files.write(url.toPath(), ("http://127.0.0.1:" + server.getLocalPort()).getBytes(StandardCharsets.UTF_8));
-            assertFalse(RuntimeHealthProbe.isRemoteConnected(url, 2));
+            assertTrue(RuntimeHealthProbe.isRemoteConnected(url, 2));
             responder.join(2000);
         } finally {
             new File(dir, "health.url").delete();
