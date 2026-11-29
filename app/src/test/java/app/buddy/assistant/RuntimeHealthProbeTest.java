@@ -1,6 +1,7 @@
 package app.buddy.assistant;
 
 import org.junit.Test;
+import org.json.JSONObject;
 import java.io.File;
 import java.io.OutputStream;
 import java.net.InetAddress;
@@ -45,6 +46,30 @@ public class RuntimeHealthProbeTest {
             assertTrue(RuntimeHealthProbe.isLoopbackPortOpen(port));
         }
         assertFalse(RuntimeHealthProbe.isLoopbackPortOpen(port));
+    }
+
+    @Test public void acceptsOnlyAuthenticatedBuddyPhoneMcpIdentity() throws Exception {
+        JSONObject valid = new JSONObject()
+                .put("jsonrpc", "2.0")
+                .put("id", 1)
+                .put("result", new JSONObject().put("serverInfo",
+                        new JSONObject().put("name", "buddy-phone").put("version", BuildInfo.VERSION)));
+        assertTrue(RuntimeHealthProbe.isBuddyMcpIdentity(valid));
+
+        JSONObject wrongServer = new JSONObject()
+                .put("jsonrpc", "2.0")
+                .put("id", 1)
+                .put("result", new JSONObject().put("serverInfo",
+                        new JSONObject().put("name", "another-buddy").put("version", BuildInfo.VERSION)));
+        assertFalse(RuntimeHealthProbe.isBuddyMcpIdentity(wrongServer));
+
+        JSONObject wrongVersion = new JSONObject()
+                .put("jsonrpc", "2.0")
+                .put("id", 1)
+                .put("result", new JSONObject().put("serverInfo",
+                        new JSONObject().put("name", "buddy-phone").put("version", "2.3.20")));
+        assertFalse(RuntimeHealthProbe.isBuddyMcpIdentity(wrongVersion));
+        assertFalse(RuntimeHealthProbe.isBuddyMcpIdentity(new JSONObject().put("jsonrpc", "2.0")));
     }
 
     @Test public void rejectsRemoteHealthUrlWithoutConnecting() throws Exception {
