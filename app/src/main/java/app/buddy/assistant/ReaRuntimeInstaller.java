@@ -85,7 +85,12 @@ final class ReaRuntimeInstaller {
                 + "dst=/root/.agents/skills/reverse-engineer-anything; "
                 + "test -s \"$src/SKILL.md\"; "
                 + "mkdir -p /root/.agents/skills; "
-                + "if [ ! -d \"$dst\" ] || ! diff -r \"$src\" \"$dst\" >/dev/null 2>&1; then "
+                + "same=0; "
+                + "if [ -d \"$dst\" ]; then "
+                + "src_hash=\"$(cd \"$src\" && find . -type f -exec sha256sum {} \\; | sort | sha256sum)\"; "
+                + "dst_hash=\"$(cd \"$dst\" && find . -type f -exec sha256sum {} \\; | sort | sha256sum)\"; "
+                + "if [ \"$src_hash\" = \"$dst_hash\" ]; then same=1; fi; fi; "
+                + "if [ \"$same\" -ne 1 ]; then "
                 + "stage=\"$(mktemp -d /root/.buddy-rea-skill-stage.XXXXXX)\"; "
                 + "cp -R \"$src\" \"$stage/reverse-engineer-anything\"; "
                 + "backup=\"\"; "
@@ -97,7 +102,9 @@ final class ReaRuntimeInstaller {
                 + "mv \"$backup/reverse-engineer-anything\" \"$dst\"; fi; "
                 + "exit 1; fi; "
                 + "rmdir \"$stage\"; fi; "
-                + "diff -r \"$src\" \"$dst\" >/dev/null; "
+                + "src_hash=\"$(cd \"$src\" && find . -type f -exec sha256sum {} \\; | sort | sha256sum)\"; "
+                + "dst_hash=\"$(cd \"$dst\" && find . -type f -exec sha256sum {} \\; | sort | sha256sum)\"; "
+                + "test \"$src_hash\" = \"$dst_hash\"; "
                 + "printf '%s\\n' 'REA_SKILL_READY=reverse-engineer-anything'";
         String output = Linux.exec(context, command, 30);
         if (!output.contains("REA_SKILL_READY=reverse-engineer-anything")
