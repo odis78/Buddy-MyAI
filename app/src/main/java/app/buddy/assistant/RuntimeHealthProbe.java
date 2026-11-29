@@ -30,42 +30,85 @@ final class RuntimeHealthProbe {
         if (context == null) return false;
         String token = Prefs.token(context.getApplicationContext());
         if (token == null || token.trim().isEmpty()) return false;
-        HttpURLConnection connection = null;
         try {
             URL url = new URL("http://127.0.0.1:" + McpServer.PORT + "/mcp");
+            JSONObject initialize = postMcpRpc(url, token, new JSONObject()
+                    .put("jsonrpc", "2.0").put("id", 1).put("method", "initialize")
+                    .put("params", new JSONObject()
+                            .put("protocolVersion", "2025-06-18")
+                            .put("capabilities", new JSONObject())
+                            .put("clientInfo", new JSONObject().put("name", "buddy-runtime-probe").put("version", "1"))));
+            if (initialize.optInt("id", -1) != 1 || !isBuddyMcpIdentity(initialize)) return false;
+
+            JSONObject tools = postMcpRpc(url, token, new JSONObject()
+                    .put("jsonrpc", "2.0").put("id", 2).put("method", "tools/list")
+                    .put("params", new JSONObject()));
+            if (!hasBuddyControlTools(tools)) return false;
+
+            JSONObject ping = postMcpRpc(url, token, new JSONObject()
+                    .put("jsonrpc", "2.0").put("id", 3).put("method", "ping")
+                    .put("params", new JSONObject()));
+            return isMcpRpcSuccess(ping, 3);
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private static JSONObject postMcpRpc(URL url, String token, JSONObject request) throws Exception {
+        HttpURLConnection connection = null;
+        try {
             connection = (HttpURLConnection) url.openConnection();
             connection.setConnectTimeout(700);
-            connection.setReadTimeout(1200);
+            connection.setReadTimeout(1500);
             connection.setRequestMethod("POST");
             connection.setDoOutput(true);
             connection.setRequestProperty("Authorization", "Bearer " + token);
             connection.setRequestProperty("Content-Type", "application/json");
             connection.setRequestProperty("Accept", "application/json");
-            byte[] body = ("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\","
-                    + "\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},"
-                    + "\"clientInfo\":{\"name\":\"buddy-runtime-probe\",\"version\":\"1\"}}}")
-                    .getBytes(StandardCharsets.UTF_8);
+            byte[] body = request.toString().getBytes(StandardCharsets.UTF_8);
             connection.setFixedLengthStreamingMode(body.length);
             try (java.io.OutputStream output = connection.getOutputStream()) {
                 output.write(body);
             }
-            if (connection.getResponseCode() != 200) return false;
+            if (connection.getResponseCode() != 200) throw new IOException("Buddy MCP returned HTTP " + connection.getResponseCode());
             try (InputStream input = connection.getInputStream();
                  ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-                byte[] buffer = new byte[4096];
+                byte[] buffer = new byte[8192];
                 int count;
                 while ((count = input.read(buffer)) != -1) {
-                    if (output.size() + count > 65536) return false;
+                    if (output.size() + count > 1024 * 1024) throw new IOException("Buddy MCP probe response exceeded 1 MiB");
                     output.write(buffer, 0, count);
                 }
-                return isBuddyMcpIdentity(new JSONObject(
-                        new String(output.toByteArray(), StandardCharsets.UTF_8)));
+                return new JSONObject(new String(output.toByteArray(), StandardCharsets.UTF_8));
             }
-        } catch (Exception ignored) {
-            return false;
         } finally {
             if (connection != null) connection.disconnect();
         }
+    }
+
+    private static boolean hasBuddyControlTools(JSONObject response) {
+        if (!isMcpRpcSuccess(response, 2)) return false;
+        JSONObject result = response.optJSONObject("result");
+        JSONArray tools = result == null ? null : result.optJSONArray("tools");
+        if (tools == null || tools.length() == 0) return false;
+        boolean readScreen = false;
+        boolean tap = false;
+        for (int i = 0; i < tools.length(); i++) {
+            JSONObject tool = tools.optJSONObject(i);
+            if (tool == null) continue;
+            String name = tool.optString("name", "");
+            if ("read_screen".equals(name)) readScreen = true;
+            if ("tap".equals(name)) tap = true;
+        }
+        return readScreen && tap;
+    }
+
+    private static boolean isMcpRpcSuccess(JSONObject response, int expectedId) {
+        return response != null
+                && "2.0".equals(response.optString("jsonrpc", ""))
+                && response.optInt("id", -1) == expectedId
+                && response.optJSONObject("result") != null
+                && !response.has("error");
     }
 
     static boolean isBuddyMcpIdentity(JSONObject response) {
