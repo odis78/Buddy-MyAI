@@ -148,7 +148,7 @@ final class ReaRuntimeInstaller {
                             + "&& node -e 'const p=require(\"/root/rea/package.json\"); if(p.version!==\"" + VERSION + "\") process.exit(1)' "
                             + "&& test -d /root/rea/node_modules "
                             + "&& test -s /root/rea/skills/reverse-engineer-anything/SKILL.md "
-                            + "&& test \\"$(sha256sum /root/rea/package-lock.json | cut -d ' ' -f1)\\" = \\"" + REA_LOCK_SHA256 + "\\"",
+                            + "&& test \"$(sha256sum /root/rea/package-lock.json | cut -d ' ' -f1)\" = \"" + REA_LOCK_SHA256 + "\"",
                     30);
             return output.contains(NODE_VERSION) && output.trim().endsWith("[exit 0]");
         } catch (Exception ignored) {
