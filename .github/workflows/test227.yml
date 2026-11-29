@@ -21,7 +21,7 @@ jobs:
         run: |
           grep -F 'applicationId = "app.buddy.myai"' app/build.gradle.kts
           grep -F 'applicationIdSuffix = ".gt.test227"' app/build.gradle.kts
-          grep -F 'buildConfigField("int", "MCP_PORT", "8766")' app/build.gradle.kts
+          grep -F 'buildConfigField("int", "MCP_PORT", "18770")' app/build.gradle.kts
           grep -F 'static final int PORT = 8766;' app/src/main/java/app/buddy/assistant/McpServer.java
           grep -F 'VERSION = "2.3.27-JITI"' app/src/main/java/app/buddy/assistant/BuildInfo.java
           grep -F 'VERSION_CODE = 227' app/src/main/java/app/buddy/assistant/BuildInfo.java
