@@ -50,11 +50,13 @@ child.on("error", error => fail("Could not start MCP server: " + error.message))
 child.on("close", code => {
   if (settled) return;
   clearTimeout(timer);
-  settled = true;
   if (code !== 0) {
-    fail("MCP server exited with code " + code);
+    settled = true;
+    process.stderr.write("MCP server exited with code " + code + "\\n" + stderr.slice(-4000) + "\\n");
+    process.exitCode = 1;
     return;
   }
+  settled = true;
   const initialized = replies.get("1");
   const listed = replies.get("2");
   const server = initialized?.result?.serverInfo;
