@@ -299,7 +299,7 @@ jobs:
           # Capture official emulator SDK package metadata on x86_64, where
           # Google's repository publishes the package. ARM64 runner supplies
           # the executable runtime, but AVDManager still requires this metadata.
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator
           test -s "$ANDROID_HOME/emulator/package.xml"
           test -s "$ANDROID_HOME/emulator/source.properties"
           mkdir -p dist/system-image dist/emulator-sdk-metadata
