@@ -293,7 +293,9 @@ final class RuntimeHealthProbe {
         if (delivery == null || deliveryDetails == null
                 || !"ok".equals(delivery.optString("status", ""))
                 || deliveryDetails.optLong("accepted", 0) < 1) return false;
-        return isRecent(deliveryDetails.optString("last_accepted", ""), DELIVERY_FRESH_MS);
+        // A successful upload proves the remote path once per process. Do not disconnect an idle
+        // but healthy tunnel merely because the user has not sent another message recently.
+        return isValidTimestamp(deliveryDetails.optString("last_accepted", ""));
     }
 
     private static boolean isMcpComponent(JSONObject root, int expectedTools) {
@@ -350,6 +352,15 @@ final class RuntimeHealthProbe {
             }
         } finally {
             if (connection != null) connection.disconnect();
+        }
+    }
+
+    private static boolean isValidTimestamp(String timestamp) {
+        try {
+            Instant.parse(timestamp);
+            return true;
+        } catch (Exception ignored) {
+            return false;
         }
     }
 
