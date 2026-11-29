@@ -88,7 +88,7 @@ jobs:
             test -s /root/rea/skills/reverse-engineer-anything/references/connection-and-recovery.md
             mkdir -p /root/.agents/skills
             cp -R /root/rea/skills/reverse-engineer-anything /root/.agents/skills/
-            test "$(cd /root/rea/skills/reverse-engineer-anything && find . -type f -exec sha256sum {} \\; | sort | sha256sum)" = "$(cd /root/.agents/skills/reverse-engineer-anything && find . -type f -exec sha256sum {} \\; | sort | sha256sum)"
+            test "$(cd /root/rea/skills/reverse-engineer-anything && find . -type f -exec sha256sum {} \; | sort | sha256sum)" = "$(cd /root/.agents/skills/reverse-engineer-anything && find . -type f -exec sha256sum {} \; | sort | sha256sum)"
             git clone --depth 1 --branch rea-agents-6.5.0 https://github.com/morluto/rea.git /root/rea-source
             test "$(git -C /root/rea-source rev-parse HEAD)" = "3b79af28e80785afce9f5998d8f03289402a1847"
             git -C /root/rea-source fsck --full
