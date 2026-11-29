@@ -100,7 +100,7 @@ final class Prefs {
 
     /** Phone commands (issue #22): agents in chats with Linux tools may run commands on the phone itself. Off unless the user turns it on. */
     static boolean phoneShell(Context c) {
-        return sp(c).getBoolean("bg_shell", true);
+        return sp(c).getBoolean("bg_shell", false);
     }
 
     static void setPhoneShell(Context c, boolean on) {
