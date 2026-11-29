@@ -60,6 +60,9 @@ jobs:
           grep -F '"read_screen".equals(name)' app/src/main/java/app/buddy/assistant/RuntimeHealthProbe.java
           grep -F '"tap".equals(name)' app/src/main/java/app/buddy/assistant/RuntimeHealthProbe.java
           grep -F 'buddyMcpProbeResult ? 3000L : 500L' app/src/main/java/app/buddy/assistant/RuntimeSupervisor.java
+          grep -F 'isValidTimestamp(deliveryDetails.optString("last_accepted", ""))' app/src/main/java/app/buddy/assistant/RuntimeHealthProbe.java
+          grep -F 'keepsIdleTunnelConnectedAfterOneAcceptedResponseWhenControlPlaneIsFresh' app/src/test/java/app/buddy/assistant/RuntimeHealthProbeTest.java
+          grep -F 'doesNotMarkRemoteConnectedBeforeAnyResponseIsAccepted' app/src/test/java/app/buddy/assistant/RuntimeHealthProbeTest.java
           grep -F 'node --version && test -f /root/rea/scripts/rea.mjs' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           ! grep -F 'test -d /storage/emulated/0' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           grep -F 'ensureSourceCheckout(getApplicationContext())' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
