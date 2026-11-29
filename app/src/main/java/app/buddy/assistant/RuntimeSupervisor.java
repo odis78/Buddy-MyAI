@@ -108,7 +108,7 @@ final class RuntimeSupervisor {
 
     private synchronized boolean isBuddyMcpReady() {
         if (!requireBuddyMcp) return true;
-        long now = System.nanoTime() / 1_000_000L
+        long now = System.nanoTime() / 1_000_000L;
         long interval = buddyMcpProbeResult ? 3000L : 500L;
         if (buddyMcpProbeAtMs != 0 && now - buddyMcpProbeAtMs < interval) return buddyMcpProbeResult;
         buddyMcpProbeResult = RuntimeHealthProbe.isBuddyMcpAvailable(app);
