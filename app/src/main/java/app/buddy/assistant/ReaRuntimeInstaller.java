@@ -70,11 +70,25 @@ final class ReaRuntimeInstaller {
         }
 
         File marker = new File(root, "root/.buddy-rea-runtime-version");
-        try (FileOutputStream out = new FileOutputStream(marker, false)) {
+        File markerTemp = new File(root, "root/.buddy-rea-runtime-version.installing");
+        try (FileOutputStream out = new FileOutputStream(markerTemp, false)) {
             out.write((VERSION + "\n" + NODE_VERSION + "\n" + PACKAGE_SHA256 + "\n")
                     .getBytes(java.nio.charset.StandardCharsets.UTF_8));
             out.getFD().sync();
         }
+        File markerBackup = null;
+        if (marker.exists()) {
+            markerBackup = new File(marker.getParentFile(),
+                    marker.getName() + ".backup." + System.currentTimeMillis());
+            if (!marker.renameTo(markerBackup)) {
+                throw new IOException("Could not preserve the previous REA runtime marker");
+            }
+        }
+        if (!markerTemp.renameTo(marker)) {
+            if (markerBackup != null) markerBackup.renameTo(marker);
+            throw new IOException("Could not atomically publish the REA runtime marker");
+        }
+        verifiedRuntimeMarker = null;
         packageFile.delete();
         bridgeFile.delete();
         droidFile.delete();
