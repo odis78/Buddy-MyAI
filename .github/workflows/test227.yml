@@ -78,6 +78,17 @@ jobs:
           grep -F 'rm -rf' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           ! grep -F 'rm -rf "$backup"' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           grep -F 'REA_MCP_TOOLS_READY=207/207' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
+          grep -F 'ensureReaProbeInstalled(app)' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java").read_text()
+          install = source.split("private static String buildInstallCommand()", 1)[1].split("private static String tail", 1)[0]
+          assert "rea-package-lock.json" in install
+          assert "npm ci --omit=dev" in install
+          assert "/root/rea-source" not in install
+          assert "/root/bridge" not in install
+          assert "/root/droidmcp" not in install
+          PY
           grep -F 'startBridgeConfigured(app), false' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           grep -F 'startDroidMcpConfigured(app), false' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           git diff --exit-code 224850095177ce34e179831d67b23ad1358b6b62 HEAD -- app/src/main/java/app/buddy/assistant/Prefs.java app/src/main/java/app/buddy/assistant/SetupActivity.java
