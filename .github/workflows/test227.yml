@@ -361,29 +361,29 @@ jobs:
           set -euo pipefail
           APK=dist/buddy-test227.apk
           test -s "$APK"
-          adb install "$APK"
-          adb shell settings put secure enabled_accessibility_services app.buddy.myai.gt.test227/app.buddy.assistant.BuddyService
-          adb shell settings put secure accessibility_enabled 1
-          adb shell monkey -p app.buddy.myai.gt.test227 -c android.intent.category.LAUNCHER 1
+          timeout 180 adb install "$APK"
+          timeout 30 adb shell settings put secure enabled_accessibility_services app.buddy.myai.gt.test227/app.buddy.assistant.BuddyService
+          timeout 30 adb shell settings put secure accessibility_enabled 1
+          timeout 30 adb shell monkey -p app.buddy.myai.gt.test227 -c android.intent.category.LAUNCHER 1
           for i in $(seq 1 60); do
-            adb shell pidof app.buddy.myai.gt.test227 >/dev/null 2>&1 && break
+            timeout 10 adb shell pidof app.buddy.myai.gt.test227 >/dev/null 2>&1 && break
             sleep 2
           done
-          adb shell pidof app.buddy.myai.gt.test227
-          adb shell am start-foreground-service -n app.buddy.myai.gt.test227/app.buddy.assistant.BuddyRuntimeService
+          timeout 10 adb shell pidof app.buddy.myai.gt.test227
+          timeout 30 adb shell am start-foreground-service -n app.buddy.myai.gt.test227/app.buddy.assistant.BuddyRuntimeService
           for i in $(seq 1 240); do
-            if adb shell ps -A 2>/dev/null | grep -E 'libproot\.so|proot' >/dev/null; then
+            if timeout 15 adb shell ps -A 2>/dev/null | grep -E 'libproot\.so|proot' >/dev/null; then
               echo "BUDDY_LINUX_PROCESS=READY"
               break
             fi
             sleep 3
           done
-          adb shell ps -A | grep -E 'libproot\.so|proot'
+          timeout 20 adb shell ps -A | grep -E 'libproot\.so|proot'
           # Exercise the app-owned MCP endpoint with a real harmless tool call.
-          adb forward tcp:18770 tcp:18770
+          timeout 20 adb forward tcp:18770 tcp:18770
           TOKEN=""
           for i in $(seq 1 60); do
-            TOKEN="$(adb exec-out run-as app.buddy.myai.gt.test227 cat shared_prefs/buddy.xml 2>/dev/null | python3 -c 'import sys,xml.etree.ElementTree as E; r=E.parse(sys.stdin).getroot(); e=r.find("./string[@name=\"token\"]"); print(e.text if e is not None else "")' 2>/dev/null || true)"
+            TOKEN="$(timeout 10 adb exec-out run-as app.buddy.myai.gt.test227 cat shared_prefs/buddy.xml 2>/dev/null | python3 -c 'import sys,xml.etree.ElementTree as E; r=E.parse(sys.stdin).getroot(); e=r.find("./string[@name=\"token\"]"); print(e.text if e is not None else "")' 2>/dev/null || true)"
             [ -n "$TOKEN" ] && break
             sleep 2
           done
@@ -421,11 +421,11 @@ jobs:
           assert r.get("jsonrpc")=="2.0" and r.get("id")==4 and isinstance(r.get("result"),dict),r
           print("BUDDY_MCP_PING=PASS")
           PY
-          adb forward --remove tcp:18770
+          timeout 20 adb forward --remove tcp:18770
           unset TOKEN
-          adb logcat -d -t 12000 > "$RUNNER_TEMP/buddy-logcat.txt"
+          timeout 20 adb logcat -d -t 12000 > "$RUNNER_TEMP/buddy-logcat.txt"
           grep -E 'BuddyRuntimeService|ReaRuntimeInstaller|REA_MCP_RUNTIME_READY|HELPER_SERVERS_READY' "$RUNNER_TEMP/buddy-logcat.txt" | tail -n 120 || true
-          adb shell dumpsys activity services app.buddy.myai.gt.test227 | grep -F 'BuddyRuntimeService'
+          timeout 20 adb shell dumpsys activity services app.buddy.myai.gt.test227 | grep -F 'BuddyRuntimeService'
       - name: Preserve emulator diagnostics on failure
         if: failure()
         run: |
