@@ -64,7 +64,7 @@ require('"read_screen".equals(name)' in health and '"tap".equals(name)' in healt
         "full phone-control catalog is not part of readiness")
 
 # Runtime readiness is independent of the source checkout's Git metadata.
-ready = installer.split("static boolean isReady", 1)[1].split("static synchronized void ensureReady", 1)[0]
+ready = installer.split("static boolean isReady", 1)[1].split("private static String readRuntimeMarker", 1)[0]
 require("/root/rea-source" not in ready and "git " not in ready,
         "installed REA runtime readiness must not depend on Git metadata")
 
