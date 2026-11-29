@@ -42,7 +42,11 @@ final class ReaRuntimeInstaller {
         if (isReady(app)) {
             ensureBundledSkill(app);
             ensureReaProbeInstalled(app);
-            if (verifyReaMcpRuntime(app)) return;
+            if (verifyReaMcpRuntime(app)) {
+                if (!runtimeMarkerContents().equals(readRuntimeMarker(app))) publishRuntimeMarker(app);
+                verifiedRuntimeMarker = readRuntimeMarker(app);
+                return;
+            }
             String failedMarker = readRuntimeMarker(app);
             if (failedMarker != null && failedMarker.equals(repairAttemptedForMarker)) {
                 throw new IOException("REA MCP probe still fails after one staged repair; refusing repeated runtime backups");
@@ -74,27 +78,7 @@ final class ReaRuntimeInstaller {
             throw new IOException("REA bootstrap failed: " + tail(output));
         }
 
-        File marker = new File(root, "root/.buddy-rea-runtime-version");
-        File markerTemp = new File(root, "root/.buddy-rea-runtime-version.installing");
-        try (FileOutputStream out = new FileOutputStream(markerTemp, false)) {
-            out.write((VERSION + "\n" + NODE_VERSION + "\n" + PACKAGE_SHA256 + "\n")
-                    .getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            out.getFD().sync();
-        }
-        File markerBackup = null;
-        if (marker.exists()) {
-            markerBackup = new File(marker.getParentFile(),
-                    marker.getName() + ".backup." + System.currentTimeMillis());
-            if (!marker.renameTo(markerBackup)) {
-                throw new IOException("Could not preserve the previous REA runtime marker");
-            }
-        }
-        if (!markerTemp.renameTo(marker)) {
-            if (markerBackup != null) markerBackup.renameTo(marker);
-            throw new IOException("Could not atomically publish the REA runtime marker");
-        }
-        verifiedRuntimeMarker = null;
-        repairAttemptedForMarker = readRuntimeMarker(app);
+        publishRuntimeMarker(app);
         packageFile.delete();
         lockFile.delete();
         probeFile.delete();
@@ -153,7 +137,7 @@ final class ReaRuntimeInstaller {
             // Accept the previous six-line marker for in-place upgrades; helper/source revisions are repaired separately.
             String[] lines = new String(java.nio.file.Files.readAllBytes(marker.toPath()),
                     java.nio.charset.StandardCharsets.UTF_8).split("\\n");
-            if ((lines.length != 3 && lines.length != 6)
+            if ((lines.length != 3 && lines.length != 4 && lines.length != 6)
                     || !VERSION.equals(lines[0])
                     || !NODE_VERSION.equals(lines[1])
                     || !PACKAGE_SHA256.equals(lines[2])) return false;
@@ -163,7 +147,8 @@ final class ReaRuntimeInstaller {
                     "node --version && test -f /root/rea/scripts/rea.mjs && node --check /root/rea/scripts/rea.mjs "
                             + "&& node -e 'const p=require(\"/root/rea/package.json\"); if(p.version!==\"" + VERSION + "\") process.exit(1)' "
                             + "&& test -d /root/rea/node_modules "
-                            + "&& test -s /root/rea/skills/reverse-engineer-anything/SKILL.md",
+                            + "&& test -s /root/rea/skills/reverse-engineer-anything/SKILL.md "
+                            + "&& test \\"$(sha256sum /root/rea/package-lock.json | cut -d ' ' -f1)\\" = \\"" + REA_LOCK_SHA256 + "\\"",
                     30);
             return output.contains(NODE_VERSION) && output.trim().endsWith("[exit 0]");
         } catch (Exception ignored) {
@@ -179,6 +164,34 @@ final class ReaRuntimeInstaller {
         } catch (Exception ignored) {
             return null;
         }
+    }
+
+    private static String runtimeMarkerContents() {
+        return VERSION + "\\n" + NODE_VERSION + "\\n" + PACKAGE_SHA256 + "\\n" + REA_LOCK_SHA256 + "\\n";
+    }
+
+    private static void publishRuntimeMarker(Context context) throws IOException {
+        File root = Linux.root(context);
+        File marker = new File(root, "root/.buddy-rea-runtime-version");
+        File markerTemp = new File(root, "root/.buddy-rea-runtime-version.installing");
+        try (FileOutputStream out = new FileOutputStream(markerTemp, false)) {
+            out.write(runtimeMarkerContents().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            out.getFD().sync();
+        }
+        File markerBackup = null;
+        if (marker.exists()) {
+            markerBackup = new File(marker.getParentFile(),
+                    marker.getName() + ".backup." + System.currentTimeMillis());
+            if (!marker.renameTo(markerBackup)) {
+                throw new IOException("Could not preserve the previous REA runtime marker");
+            }
+        }
+        if (!markerTemp.renameTo(marker)) {
+            if (markerBackup != null) markerBackup.renameTo(marker);
+            throw new IOException("Could not atomically publish the REA runtime marker");
+        }
+        verifiedRuntimeMarker = null;
+        repairAttemptedForMarker = readRuntimeMarker(context);
     }
 
     static synchronized boolean verifyReaMcpRuntime(Context context) {
