@@ -26,6 +26,7 @@ final class ReaRuntimeInstaller {
     static final String REA_PROBE_SHA256 = "e5c2d2776e6179925da832d7c1176ecd26f0434c3182d9e8686e6bd8f13f469d";
     static final String REA_SOURCE_COMMIT = "3b79af28e80785afce9f5998d8f03289402a1847";
     private static volatile String verifiedRuntimeMarker;
+    private static volatile String repairAttemptedForMarker;
 
     interface ProgressListener {
         void onProgress(String message);
@@ -40,6 +41,11 @@ final class ReaRuntimeInstaller {
             ensureBundledSkill(app);
             ensureHelperServers(app);
             if (verifyReaMcpRuntime(app)) return;
+            String failedMarker = readRuntimeMarker(app);
+            if (failedMarker != null && failedMarker.equals(repairAttemptedForMarker)) {
+                throw new IOException("REA MCP probe still fails after one staged repair; refusing repeated runtime backups");
+            }
+            repairAttemptedForMarker = failedMarker;
         }
 
         File root = Linux.root(app);
@@ -89,6 +95,7 @@ final class ReaRuntimeInstaller {
             throw new IOException("Could not atomically publish the REA runtime marker");
         }
         verifiedRuntimeMarker = null;
+        repairAttemptedForMarker = readRuntimeMarker(app);
         packageFile.delete();
         bridgeFile.delete();
         droidFile.delete();
@@ -163,6 +170,16 @@ final class ReaRuntimeInstaller {
             return output.contains(NODE_VERSION) && output.trim().endsWith("[exit 0]");
         } catch (Exception ignored) {
             return false;
+        }
+    }
+
+    private static String readRuntimeMarker(Context context) {
+        File marker = new File(Linux.root(context), "root/.buddy-rea-runtime-version");
+        try {
+            return new String(java.nio.file.Files.readAllBytes(marker.toPath()),
+                    java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception ignored) {
+            return null;
         }
     }
 
