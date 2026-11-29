@@ -55,6 +55,11 @@ jobs:
           ! grep -F 'supervisorPid.delete()' app/src/main/java/app/buddy/assistant/RuntimeProcessLauncher.java
           grep -F 'RuntimeHealthProbe.isBuddyMcpAvailable(app)' app/src/main/java/app/buddy/assistant/RuntimeSupervisor.java
           grep -F 'serverInfo' app/src/main/java/app/buddy/assistant/RuntimeHealthProbe.java
+          grep -F 'put("method", "tools/list")' app/src/main/java/app/buddy/assistant/RuntimeHealthProbe.java
+          grep -F 'put("method", "ping")' app/src/main/java/app/buddy/assistant/RuntimeHealthProbe.java
+          grep -F '"read_screen".equals(name)' app/src/main/java/app/buddy/assistant/RuntimeHealthProbe.java
+          grep -F '"tap".equals(name)' app/src/main/java/app/buddy/assistant/RuntimeHealthProbe.java
+          grep -F 'buddyMcpProbeResult ? 3000L : 500L' app/src/main/java/app/buddy/assistant/RuntimeSupervisor.java
           grep -F 'node --version && test -f /root/rea/scripts/rea.mjs' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           ! grep -F 'test -d /storage/emulated/0' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           grep -F 'ensureSourceCheckout(getApplicationContext())' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
