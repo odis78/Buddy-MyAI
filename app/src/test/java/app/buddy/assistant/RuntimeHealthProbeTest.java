@@ -224,6 +224,7 @@ public class RuntimeHealthProbeTest {
             File url = new File(dir, "health.url");
             Files.write(url.toPath(), ("http://127.0.0.1:" + server.getLocalPort()).getBytes(StandardCharsets.UTF_8));
             assertTrue(RuntimeHealthProbe.isControlPlanePolling(url, 2));
+            assertFalse(RuntimeHealthProbe.isRemoteConnected(url, 2));
             responder.join(2000);
         } finally {
             new File(dir, "health.url").delete();
