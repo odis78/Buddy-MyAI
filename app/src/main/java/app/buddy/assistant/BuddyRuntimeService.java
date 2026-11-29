@@ -229,7 +229,7 @@ public final class BuddyRuntimeService extends Service {
                 if (!stopping) updateNotification(getString(R.string.runtime_notification_rea_installing, message));
             });
             if (stopping || Thread.currentThread().isInterrupted()) return;
-            if (!reaChannelConfigured) {
+            if (desiredReaChannel && !reaChannelConfigured) {
                 if (supervisor == null || !supervisor.isReady()) {
                     setReaPersistentState("INSTALL_READY",
                             "Buddy Linux, REA, Bridge and DroidMCP are installed and verified; main tunnel will start after legacy tunnel ports are released.");
@@ -344,9 +344,15 @@ public final class BuddyRuntimeService extends Service {
             if (stopping || Thread.currentThread().isInterrupted()) return;
             if (bridgeReady && droidReady) {
                 reaRecovery.reset();
-                setReaPersistentState("CHANNEL_CONFIGURED",
-                        "REA 6.5.0 is available as the main tunnel's rea channel; doctor 207/207 tools, 6/6 prompts · " + supervisor.diagnosticsSummary());
-                updateNotification(getString(R.string.runtime_notification_ready_with_rea));
+                if (desiredReaChannel) {
+                    setReaPersistentState("CHANNEL_CONFIGURED",
+                            "REA 6.5.0 is available as the main tunnel's rea channel; live tools/list 207/207, doctor 6/6 prompts · " + supervisor.diagnosticsSummary());
+                    updateNotification(getString(R.string.runtime_notification_ready_with_rea));
+                } else {
+                    setReaPersistentState("INSTALLED_DISABLED",
+                            "Original REA 6.5.0 is installed and verified; its main-tunnel channel is disabled by preference.");
+                    updateNotification(getString(R.string.runtime_notification_ready));
+                }
                 startReaMonitor();
             } else {
                 long delay = reaRecovery.nextDelayMillis();
