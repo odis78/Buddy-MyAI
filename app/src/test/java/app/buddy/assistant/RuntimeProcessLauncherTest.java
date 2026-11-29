@@ -71,6 +71,64 @@ public class RuntimeProcessLauncherTest {
         }
     }
 
+    @Test public void refusesToLaunchWhenExactSupervisorAlreadyOwnsProfile() throws Exception {
+        File dir = Files.createTempDirectory("buddy-existing-pid").toFile();
+        File proc = new File(dir, "proc");
+        File binary = new File(dir, "libtunnel-client.so");
+        File config = new File(dir, "buddy-myai.yaml");
+        File pid = new File(dir, "buddy-supervisor.pid");
+        File process = new File(proc, "12345");
+        try {
+            assertTrue(process.mkdirs());
+            Files.write(pid.toPath(), "12345\\n".getBytes(StandardCharsets.UTF_8));
+            String argv = binary.getAbsolutePath() + "\\u0000run\\u0000--config\\u0000"
+                    + config.getAbsolutePath() + "\\u0000";
+            Files.write(new File(process, "cmdline").toPath(), argv.getBytes(StandardCharsets.UTF_8));
+            try {
+                RuntimeProcessLauncher.preserveOrRejectExistingSupervisor(pid, binary, config, proc);
+                fail("duplicate supervisor launch was accepted");
+            } catch (IllegalStateException expected) {
+                assertTrue(expected.getMessage().contains("already running"));
+            }
+            assertTrue("live owner's PID marker must remain intact", pid.isFile());
+        } finally {
+            RuntimeProcessLauncher.cleanupSecretFiles(dir);
+            new File(process, "cmdline").delete();
+            process.delete();
+            proc.delete();
+            pid.delete();
+            dir.delete();
+        }
+    }
+
+    @Test public void preservesUnrelatedOrStalePidMarkerInsteadOfDeletingIt() throws Exception {
+        File dir = Files.createTempDirectory("buddy-stale-pid").toFile();
+        File proc = new File(dir, "proc");
+        File binary = new File(dir, "libtunnel-client.so");
+        File config = new File(dir, "buddy-myai.yaml");
+        File pid = new File(dir, "buddy-supervisor.pid");
+        File process = new File(proc, "12345");
+        try {
+            assertTrue(process.mkdirs());
+            Files.write(pid.toPath(), "12345\\n".getBytes(StandardCharsets.UTF_8));
+            Files.write(new File(process, "cmdline").toPath(),
+                    "/system/bin/other\\u0000".getBytes(StandardCharsets.UTF_8));
+            RuntimeProcessLauncher.preserveOrRejectExistingSupervisor(pid, binary, config, proc);
+            assertFalse("original PID marker should be renamed, not deleted", pid.exists());
+            File[] stale = dir.listFiles((d, name) -> name.startsWith("buddy-supervisor.pid.stale."));
+            assertNotNull(stale);
+            assertEquals(1, stale.length);
+            assertEquals("12345", new String(Files.readAllBytes(stale[0].toPath()), StandardCharsets.UTF_8).trim());
+        } finally {
+            new File(process, "cmdline").delete();
+            process.delete();
+            proc.delete();
+            File[] leftovers = dir.listFiles();
+            if (leftovers != null) for (File file : leftovers) file.delete();
+            dir.delete();
+        }
+    }
+
     @Test public void preservesExistingHelperTunnelIdentities() {
         assertEquals("tunnel_6ae28b8f01788191b42901f090964502", RuntimeProcessLauncher.BRIDGE_TUNNEL_ID);
         assertEquals("tunnel_6af1637e86788191aa429d5518d41938", RuntimeProcessLauncher.DROIDMCP_TUNNEL_ID);
