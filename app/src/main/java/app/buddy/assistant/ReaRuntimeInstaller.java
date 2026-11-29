@@ -142,13 +142,14 @@ final class ReaRuntimeInstaller {
                     || !VERSION.equals(lines[0])
                     || !NODE_VERSION.equals(lines[1])
                     || !PACKAGE_SHA256.equals(lines[2])) return false;
-            // Core runtime readiness must not depend on Android storage grants or optional adb diagnostics.
-            // A revoked DroidMCP storage grant must never reinstall REA or create another 183 MB backup.
+            // Core readiness must not depend on Android storage grants or an attached ADB device.
+            // The original REA workflow requires the adb client binary, not a live device connection.
             String output = Linux.exec(context,
                     "node --version && test -f /root/rea/scripts/rea.mjs && node --check /root/rea/scripts/rea.mjs "
                             + "&& node -e 'const p=require(\"/root/rea/package.json\"); if(p.version!==\"" + VERSION + "\") process.exit(1)' "
                             + "&& test -d /root/rea/node_modules "
                             + "&& test -s /root/rea/skills/reverse-engineer-anything/SKILL.md "
+                            + "&& command -v adb >/dev/null "
                             + "&& test \"$(sha256sum /root/rea/package-lock.json | cut -d ' ' -f1)\" = \"" + REA_LOCK_SHA256 + "\"",
                     30);
             return output.contains(NODE_VERSION) && output.trim().endsWith("[exit 0]");
