@@ -41,7 +41,7 @@ jobs:
           grep -F 'if (supervisor.isProcessAlive()) reaChannelConfigured = desiredReaChannel;' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           grep -F 'shouldRestartMainToEnableRea(' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           grep -F 'disabledReaChannelNeverForcesAnEnableRestart' app/src/test/java/app/buddy/assistant/RuntimeStartupPolicyTest.java
-          grep -F 'INSTALLED_DISABLED' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
+          grep -F 'Original REA 6.5.0 is installed and verified; its main-tunnel channel is disabled by preference.' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           grep -F 'shouldRestartForReaChannelChange(' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           grep -F 'shouldRestartForReaChannelChange(' app/src/main/java/app/buddy/assistant/RuntimeStartupPolicy.java
           grep -F 'if (verifyReaMcpRuntime(app)) return;' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
