@@ -61,6 +61,9 @@ jobs:
           grep -F '"read_screen".equals(name)' app/src/main/java/app/buddy/assistant/RuntimeHealthProbe.java
           grep -F '"tap".equals(name)' app/src/main/java/app/buddy/assistant/RuntimeHealthProbe.java
           grep -F '"phone_shell".equals(name)' app/src/main/java/app/buddy/assistant/RuntimeHealthProbe.java
+          grep -F 'tool("read_screen"' app/src/main/java/app/buddy/assistant/Tools.java
+          grep -F 'tool("tap"' app/src/main/java/app/buddy/assistant/Tools.java
+          grep -F 'tool("phone_shell"' app/src/main/java/app/buddy/assistant/Tools.java
           grep -F 'buddyMcpProbeResult ? 3000L : 500L' app/src/main/java/app/buddy/assistant/RuntimeSupervisor.java
           grep -F 'isValidTimestamp(deliveryDetails.optString("last_accepted", ""))' app/src/main/java/app/buddy/assistant/RuntimeHealthProbe.java
           grep -F 'keepsIdleTunnelConnectedAfterOneAcceptedResponseWhenControlPlaneIsFresh' app/src/test/java/app/buddy/assistant/RuntimeHealthProbeTest.java
