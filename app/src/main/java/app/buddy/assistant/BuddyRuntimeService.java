@@ -274,28 +274,35 @@ public final class BuddyRuntimeService extends Service {
                         "Legacy Bridge health port 18080 is occupied; Buddy stopped only its own duplicate helper.");
                 bridgeReady = false;
             } else if (!sourceReady) {
+                if (bridgeSupervisor.isProcessAlive()) bridgeSupervisor.stop();
                 bridgeRemoteVerified = false;
                 bridgeReady = false;
             } else {
-                if (!bridgeSupervisor.isReady()) bridgeRemoteVerified = false;
-                bridgeReady = RuntimeHelperBootstrap.startOne(helperLifecycle,
-                        () -> bridgeSupervisor.start(),
-                        (state, detail) -> setBridgePersistentState(state, "READY".equals(state) ? detail + " · " + bridgeSupervisor.diagnosticsSummary() : detail),
-                        "6 tools; internal Bridge 0.1.3",
-                        () -> bridgeSupervisor.lastError());
-                if (bridgeReady && !bridgeSupervisor.isMcpDiscovered(6)) {
-                    setBridgePersistentState("DEGRADED", bridgeSupervisor.diagnosticsSummary() + " · 6-tool catalog not yet complete");
-                    bridgeReady = false;
-                } else if (bridgeReady && !bridgeRemoteVerified) {
-                    if (bridgeSupervisor.isRemoteConnected(6)) bridgeRemoteVerified = true;
-                    else {
-                        setBridgePersistentState("DEGRADED", bridgeSupervisor.diagnosticsSummary() + " · waiting for the first accepted remote response");
+                try {
+                    if (!bridgeSupervisor.isReady()) bridgeRemoteVerified = false;
+                    bridgeReady = RuntimeHelperBootstrap.startOne(helperLifecycle,
+                            () -> bridgeSupervisor.start(),
+                            (state, detail) -> setBridgePersistentState(state, "READY".equals(state) ? detail + " · " + bridgeSupervisor.diagnosticsSummary() : detail),
+                            "6 tools; internal Bridge 0.1.3",
+                            () -> bridgeSupervisor.lastError());
+                    if (bridgeReady && !bridgeSupervisor.isMcpDiscovered(6)) {
+                        setBridgePersistentState("DEGRADED", bridgeSupervisor.diagnosticsSummary() + " · 6-tool catalog not yet complete");
+                        bridgeReady = false;
+                    } else if (bridgeReady && !bridgeRemoteVerified) {
+                        if (bridgeSupervisor.isRemoteConnected(6)) bridgeRemoteVerified = true;
+                        else {
+                            setBridgePersistentState("DEGRADED", bridgeSupervisor.diagnosticsSummary() + " · waiting for the first accepted remote response");
+                            bridgeReady = false;
+                        }
+                    }
+                    if (bridgeReady && bridgeRemoteVerified && !bridgeSupervisor.isControlPlanePolling(6)) {
+                        setBridgePersistentState("DEGRADED", bridgeSupervisor.diagnosticsSummary() + " · control-plane polling is not fresh");
                         bridgeReady = false;
                     }
-                }
-                if (bridgeReady && bridgeRemoteVerified && !bridgeSupervisor.isControlPlanePolling(6)) {
-                    setBridgePersistentState("DEGRADED", bridgeSupervisor.diagnosticsSummary() + " · control-plane polling is not fresh");
+                } catch (Exception bridgeError) {
+                    bridgeRemoteVerified = false;
                     bridgeReady = false;
+                    setBridgePersistentState("ERROR", "Bridge startup failed: " + safeMessage(bridgeError));
                 }
             }
             if (stopping || Thread.currentThread().isInterrupted()) return;
@@ -307,25 +314,31 @@ public final class BuddyRuntimeService extends Service {
                         "A legacy Termux DroidMCP port is occupied; Buddy stopped only its own duplicate helper.");
                 droidReady = false;
             } else {
-                if (!droidMcpSupervisor.isReady()) droidRemoteVerified = false;
-                droidReady = RuntimeHelperBootstrap.startOne(helperLifecycle,
-                        () -> droidMcpSupervisor.start(),
-                        (state, detail) -> setDroidPersistentState(state, "READY".equals(state) ? detail + " · " + droidMcpSupervisor.diagnosticsSummary() : detail),
-                        "read-only filesystem tools; internal DroidMCP 0.4.0",
-                        () -> droidMcpSupervisor.lastError());
-                if (droidReady && !droidMcpSupervisor.isMcpDiscovered(5)) {
-                    setDroidPersistentState("DEGRADED", droidMcpSupervisor.diagnosticsSummary() + " · 5-tool catalog not yet complete");
-                    droidReady = false;
-                } else if (droidReady && !droidRemoteVerified) {
-                    if (droidMcpSupervisor.isRemoteConnected(5)) droidRemoteVerified = true;
-                    else {
-                        setDroidPersistentState("DEGRADED", droidMcpSupervisor.diagnosticsSummary() + " · waiting for the first accepted remote response");
+                try {
+                    if (!droidMcpSupervisor.isReady()) droidRemoteVerified = false;
+                    droidReady = RuntimeHelperBootstrap.startOne(helperLifecycle,
+                            () -> droidMcpSupervisor.start(),
+                            (state, detail) -> setDroidPersistentState(state, "READY".equals(state) ? detail + " · " + droidMcpSupervisor.diagnosticsSummary() : detail),
+                            "read-only filesystem tools; internal DroidMCP 0.4.0",
+                            () -> droidMcpSupervisor.lastError());
+                    if (droidReady && !droidMcpSupervisor.isMcpDiscovered(5)) {
+                        setDroidPersistentState("DEGRADED", droidMcpSupervisor.diagnosticsSummary() + " · 5-tool catalog not yet complete");
+                        droidReady = false;
+                    } else if (droidReady && !droidRemoteVerified) {
+                        if (droidMcpSupervisor.isRemoteConnected(5)) droidRemoteVerified = true;
+                        else {
+                            setDroidPersistentState("DEGRADED", droidMcpSupervisor.diagnosticsSummary() + " · waiting for the first accepted remote response");
+                            droidReady = false;
+                        }
+                    }
+                    if (droidReady && droidRemoteVerified && !droidMcpSupervisor.isControlPlanePolling(5)) {
+                        setDroidPersistentState("DEGRADED", droidMcpSupervisor.diagnosticsSummary() + " · control-plane polling is not fresh");
                         droidReady = false;
                     }
-                }
-                if (droidReady && droidRemoteVerified && !droidMcpSupervisor.isControlPlanePolling(5)) {
-                    setDroidPersistentState("DEGRADED", droidMcpSupervisor.diagnosticsSummary() + " · control-plane polling is not fresh");
+                } catch (Exception droidError) {
+                    droidRemoteVerified = false;
                     droidReady = false;
+                    setDroidPersistentState("ERROR", "DroidMCP startup failed: " + safeMessage(droidError));
                 }
             }
             if (stopping || Thread.currentThread().isInterrupted()) return;
