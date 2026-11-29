@@ -256,10 +256,11 @@ public final class BuddyRuntimeService extends Service {
             if (!sourceReady) {
                 bridgeRemoteVerified = false;
                 bridgeReady = false;
-            } else if (!bridgeSupervisor.isProcessAlive() && RuntimeHealthProbe.isLoopbackPortOpen(18080)) {
+            } else if (hasLegacyBridgeConflict()) {
+                if (bridgeSupervisor.isProcessAlive()) bridgeSupervisor.stop();
                 bridgeRemoteVerified = false;
                 setBridgePersistentState("EXTERNAL_CONFLICT",
-                        "Legacy Bridge health port 18080 is occupied; Buddy will not create a duplicate tunnel or stop the existing process.");
+                        "Legacy Bridge health port 18080 is occupied; Buddy stopped only its own duplicate helper.");
                 bridgeReady = false;
             } else {
                 if (!bridgeSupervisor.isReady()) bridgeRemoteVerified = false;
@@ -285,10 +286,11 @@ public final class BuddyRuntimeService extends Service {
             }
             if (stopping || Thread.currentThread().isInterrupted()) return;
             boolean droidReady;
-            if (!droidMcpSupervisor.isProcessAlive() && hasLegacyDroidMcpConflict()) {
+            if (hasLegacyDroidMcpConflict()) {
+                if (droidMcpSupervisor.isProcessAlive()) droidMcpSupervisor.stop();
                 droidRemoteVerified = false;
                 setDroidPersistentState("EXTERNAL_CONFLICT",
-                        "Legacy DroidMCP health port 44611 is occupied; Buddy will not create a duplicate tunnel or stop the existing process.");
+                        "A legacy Termux DroidMCP port is occupied; Buddy stopped only its own duplicate helper.");
                 droidReady = false;
             } else {
                 if (!droidMcpSupervisor.isReady()) droidRemoteVerified = false;
@@ -330,7 +332,12 @@ public final class BuddyRuntimeService extends Service {
             String message = safeMessage(e);
             setBridgePersistentState("ERROR", message);
             setDroidPersistentState("ERROR", message);
-            setReaPersistentState("ERROR", message);
+            if (reaChannelConfigured) {
+                setReaPersistentState("CHANNEL_CONFIGURED",
+                        "REA 6.5.0 remains configured in the main tunnel; helper recovery is pending: " + message);
+            } else {
+                setReaPersistentState("ERROR", message);
+            }
             Log.w(TAG, "Buddy-local helper bootstrap failed: " + message);
             long delay = reaRecovery.nextDelayMillis();
             updateNotification(getString(R.string.runtime_notification_rea_retry,
@@ -345,10 +352,18 @@ public final class BuddyRuntimeService extends Service {
         reaMonitorTask = helperExecutor.scheduleWithFixedDelay(() -> {
             if (stopping) return;
             boolean mainReady = supervisor != null && supervisor.isReady() && supervisor.isMcpDiscovered(0) && mainRemoteVerified && supervisor.isControlPlanePolling(0);
-            boolean bridgeConflict = (bridgeSupervisor == null || !bridgeSupervisor.isProcessAlive()) && RuntimeHealthProbe.isLoopbackPortOpen(18080);
-            boolean droidConflict = (droidMcpSupervisor == null || !droidMcpSupervisor.isProcessAlive()) && hasLegacyDroidMcpConflict();
-            boolean bridgeReady = bridgeSupervisor != null && bridgeSupervisor.isReady() && bridgeSupervisor.isMcpDiscovered(6) && bridgeRemoteVerified && bridgeSupervisor.isControlPlanePolling(6);
-            boolean droidReady = droidMcpSupervisor != null && droidMcpSupervisor.isReady() && droidMcpSupervisor.isMcpDiscovered(5) && droidRemoteVerified && droidMcpSupervisor.isControlPlanePolling(5);
+            boolean bridgeConflict = hasLegacyBridgeConflict();
+            boolean droidConflict = hasLegacyDroidMcpConflict();
+            if (bridgeConflict && bridgeSupervisor != null && bridgeSupervisor.isProcessAlive()) {
+                bridgeSupervisor.stop();
+                bridgeRemoteVerified = false;
+            }
+            if (droidConflict && droidMcpSupervisor != null && droidMcpSupervisor.isProcessAlive()) {
+                droidMcpSupervisor.stop();
+                droidRemoteVerified = false;
+            }
+            boolean bridgeReady = !bridgeConflict && bridgeSupervisor != null && bridgeSupervisor.isReady() && bridgeSupervisor.isMcpDiscovered(6) && bridgeRemoteVerified && bridgeSupervisor.isControlPlanePolling(6);
+            boolean droidReady = !droidConflict && droidMcpSupervisor != null && droidMcpSupervisor.isReady() && droidMcpSupervisor.isMcpDiscovered(5) && droidRemoteVerified && droidMcpSupervisor.isControlPlanePolling(5);
             if (mainReady && bridgeReady && droidReady) return;
             if (bridgeConflict) {
                 bridgeRemoteVerified = false;
@@ -376,6 +391,10 @@ public final class BuddyRuntimeService extends Service {
     }
 
     /** Older Buddy builds may still own their MCP port. Do not mistake this build's own listener for a conflict. */
+    private boolean hasLegacyBridgeConflict() {
+        return RuntimeHealthProbe.isLoopbackPortOpen(18080);
+    }
+
     private boolean hasLegacyDroidMcpConflict() {
         int[] legacyPorts = {33395, 38879, 44611};
         for (int port : legacyPorts) {
