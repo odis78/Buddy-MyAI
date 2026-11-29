@@ -143,11 +143,11 @@ public final class BuddyRuntimeService extends Service {
                 return;
             }
             boolean desiredReaChannel = reaEnabled && ReaRuntimeInstaller.isReady(this);
-            if (supervisor.isReady() && desiredReaChannel != reaChannelConfigured) supervisor.stop();
+            if (supervisor.isProcessAlive() && desiredReaChannel != reaChannelConfigured) supervisor.stop();
             if (!supervisor.isReady()) mainRemoteVerified = false;
             boolean ready = supervisor.start();
             // Record the profile actually launched before waiting for remote delivery; otherwise retries restart it forever.
-            if (ready) reaChannelConfigured = desiredReaChannel;
+            if (supervisor.isProcessAlive()) reaChannelConfigured = desiredReaChannel;
             if (ready && !supervisor.isMcpDiscovered(0)) {
                 setPersistentState("DEGRADED", supervisor.diagnosticsSummary() + " · MCP initialize/tools/list not yet complete");
                 updateNotification(getString(R.string.runtime_notification_retry, 30));
