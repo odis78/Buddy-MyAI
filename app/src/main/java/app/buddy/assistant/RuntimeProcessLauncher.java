@@ -49,13 +49,15 @@ final class RuntimeProcessLauncher {
         File apiKeyFifo = new File(runtimeDir, API_KEY_FILE);
         File authHeaderFifo = new File(runtimeDir, AUTH_HEADER_FILE);
         File discoveryHeaderFifo = new File(runtimeDir, DISCOVERY_AUTH_HEADER_FILE);
+        File binary = RuntimeBinaryLocator.locate(app);
+        File config = new File(runtimeDir, "buddy-myai.yaml");
+        preserveOrRejectExistingSupervisor(new File(runtimeDir, "buddy-supervisor.pid"),
+                binary, config, new File("/proc"));
         Process process = null;
         try {
             createSecretFifo(apiKeyFifo);
             createSecretFifo(authHeaderFifo);
             createSecretFifo(discoveryHeaderFifo);
-            File binary = RuntimeBinaryLocator.locate(app);
-            File config = new File(runtimeDir, "buddy-myai.yaml");
             java.util.List<String> reaCommand = null;
             if (app.getSharedPreferences("runtime", Context.MODE_PRIVATE).getBoolean("rea_enabled", true)
                     && ReaRuntimeInstaller.isReady(app)) {
@@ -123,14 +125,16 @@ final class RuntimeProcessLauncher {
         File apiKeyFifo = new File(runtimeDir, API_KEY_FILE);
         File authHeaderFifo = new File(runtimeDir, AUTH_HEADER_FILE);
         File discoveryHeaderFifo = new File(runtimeDir, DISCOVERY_AUTH_HEADER_FILE);
+        File binary = RuntimeBinaryLocator.locate(app);
+        RuntimeBinaryLocator.locateProot(app);
+        File config = new File(runtimeDir, "stdio-mcp.yaml");
+        preserveOrRejectExistingSupervisor(new File(runtimeDir, "buddy-supervisor.pid"),
+                binary, config, new File("/proc"));
         Process process = null;
         try {
             createSecretFifo(apiKeyFifo);
             createSecretFifo(authHeaderFifo);
             createSecretFifo(discoveryHeaderFifo);
-            File binary = RuntimeBinaryLocator.locate(app);
-            RuntimeBinaryLocator.locateProot(app);
-            File config = new File(runtimeDir, "stdio-mcp.yaml");
             RuntimeProfileWriter.writeStdioProfile(config, tunnelId, channel, runtimeDir, command);
             chmod(config, 0600, "stdio MCP runtime profile permissions could not be secured");
             ensureSecureFile(new File(runtimeDir, "launcher.log"));
