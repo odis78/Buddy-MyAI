@@ -79,8 +79,10 @@ final class ReaRuntimeInstaller {
             if (!value.contains(VERSION) || !value.contains(NODE_VERSION)
                     || !value.contains(PACKAGE_SHA256) || !value.contains(BRIDGE_SHA256)
                     || !value.contains(DROIDMCP_SHA256) || !value.contains(REA_SOURCE_COMMIT)) return false;
+            // Runtime readiness is intentionally independent from the optional source checkout.
+            // A damaged or absent Git object database must never trigger a runtime reinstall.
             String output = Linux.exec(context,
-                    "node --version && adb version >/dev/null 2>&1 && test -f /root/rea/scripts/rea.mjs && test -d /root/rea/node_modules && test -d /root/rea-source/.git && test \"$(git -C /root/rea-source rev-parse HEAD)\" = \"" + REA_SOURCE_COMMIT + "\" && test -f /root/bridge/server/index.mjs && test -f /root/droidmcp/server/index.mjs && test -d /storage/emulated/0",
+                    "node --version && adb version >/dev/null 2>&1 && test -f /root/rea/scripts/rea.mjs && test -d /root/rea/node_modules && test -f /root/bridge/server/index.mjs && test -f /root/droidmcp/server/index.mjs && test -d /storage/emulated/0",
                     30);
             return output.contains(NODE_VERSION) && output.trim().endsWith("[exit 0]");
         } catch (Exception ignored) {
