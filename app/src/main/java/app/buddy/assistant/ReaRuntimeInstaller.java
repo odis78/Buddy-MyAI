@@ -317,6 +317,7 @@ final class ReaRuntimeInstaller {
                 + "preserve_stage=0; "
                 + "cleanup_stage() { rc=$?; trap - EXIT; "
                 + "if [ \"$rc\" -ne 0 ]; then failure=\"$(mktemp /root/.buddy-runtime-stage-failure.XXXXXX)\"; echo \"exit=$rc stage=$stage backup=$backup\" > \"$failure\"; fi; "
+                + "if [ \"$rc\" -ne 0 ] && [ -n \"$backup\" ] && [ -d \"$backup\" ] && [ -z \"$(ls -A \"$backup\" 2>/dev/null)\" ]; then rmdir \"$backup\" || true; fi; "
                 + "if [ \"$preserve_stage\" -eq 0 ]; then rm -rf \"$stage\" || true; fi; exit \"$rc\"; }; "
                 + "trap cleanup_stage EXIT; "
                 + "backup=\"$(mktemp -d /root/.buddy-runtime-backup.XXXXXX)\"; "
@@ -372,6 +373,7 @@ final class ReaRuntimeInstaller {
                 + "if ! mv \"$backup/$restore\" \"/root/$restore\"; then rollback_failed=1; fi; "
                 + "elif [ -e \"/root/$restore\" ] && ! mv \"/root/$restore\" \"$stage/failed-$restore\"; then rollback_failed=1; fi; "
                 + "done; if [ \"$rollback_failed\" -ne 0 ]; then preserve_stage=1; fi; exit 1; fi; done; "
+                + "if [ -z \"$(ls -A \"$backup\" 2>/dev/null)\" ]; then rmdir \"$backup\" || true; backup=none; fi; "
                 + "printf '%s\\n' 'REA_RUNTIME_INSTALL_COMMITTED=1' "
                 + "'PREVIOUS_RUNTIME_BACKUP='\"$backup\"";
     }
