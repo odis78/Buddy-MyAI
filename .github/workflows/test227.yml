@@ -84,7 +84,7 @@ jobs:
             npm pack rea-agents@6.5.0 --pack-destination /tmp/rea-package >/dev/null
             tar -xzf /tmp/rea-package/rea-agents-6.5.0.tgz -C /root/rea --strip-components=1
             test -s /root/rea/skills/reverse-engineer-anything/SKILL.md
-            grep -F 'name: reverse-engineer-anything' /root/rea/skills/reverse-engineer-anything/SKILL.md >/dev/null
+            grep -F "name: reverse-engineer-anything" /root/rea/skills/reverse-engineer-anything/SKILL.md >/dev/null
             test -s /root/rea/skills/reverse-engineer-anything/references/connection-and-recovery.md
             mkdir -p /root/.agents/skills
             cp -R /root/rea/skills/reverse-engineer-anything /root/.agents/skills/
