@@ -80,9 +80,9 @@ public class RuntimeProcessLauncherTest {
         File process = new File(proc, "12345");
         try {
             assertTrue(process.mkdirs());
-            Files.write(pid.toPath(), "12345\\n".getBytes(StandardCharsets.UTF_8));
-            String argv = binary.getAbsolutePath() + "\\u0000run\\u0000--config\\u0000"
-                    + config.getAbsolutePath() + "\\u0000";
+            Files.write(pid.toPath(), "12345\n".getBytes(StandardCharsets.UTF_8));
+            String argv = binary.getAbsolutePath() + "\0run\0--config\0"
+                    + config.getAbsolutePath() + "\0";
             Files.write(new File(process, "cmdline").toPath(), argv.getBytes(StandardCharsets.UTF_8));
             try {
                 RuntimeProcessLauncher.preserveOrRejectExistingSupervisor(pid, binary, config, proc);
@@ -110,9 +110,9 @@ public class RuntimeProcessLauncherTest {
         File process = new File(proc, "12345");
         try {
             assertTrue(process.mkdirs());
-            Files.write(pid.toPath(), "12345\\n".getBytes(StandardCharsets.UTF_8));
+            Files.write(pid.toPath(), "12345\n".getBytes(StandardCharsets.UTF_8));
             Files.write(new File(process, "cmdline").toPath(),
-                    "/system/bin/other\\u0000".getBytes(StandardCharsets.UTF_8));
+                    "/system/bin/other\0".getBytes(StandardCharsets.UTF_8));
             RuntimeProcessLauncher.preserveOrRejectExistingSupervisor(pid, binary, config, proc);
             assertFalse("original PID marker should be renamed, not deleted", pid.exists());
             File[] stale = dir.listFiles((d, name) -> name.startsWith("buddy-supervisor.pid.stale."));
