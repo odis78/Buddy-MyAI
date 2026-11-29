@@ -51,6 +51,9 @@ jobs:
           grep -F 'ensureSourceCheckout(getApplicationContext())' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           grep -F 'ensureHelperServers(getApplicationContext())' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           grep -F 'trap cleanup_stage EXIT' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
+          grep -F 'trap cleanup_source_stage EXIT' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
+          grep -F 'repairAttemptedForMarker' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
+          grep -F 'REA_MCP_RUNTIME_READY=207/207' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           grep -F 'if [ "$preserve_stage" -eq 0 ]; then rm -rf "$stage"' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           ! grep -F 'rm -rf "$backup"' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           grep -F 'REA_MCP_TOOLS_READY=207/207' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
