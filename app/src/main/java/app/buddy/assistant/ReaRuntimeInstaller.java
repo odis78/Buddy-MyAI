@@ -62,8 +62,7 @@ final class ReaRuntimeInstaller {
 
         File marker = new File(root, "root/.buddy-rea-runtime-version");
         try (FileOutputStream out = new FileOutputStream(marker, false)) {
-            out.write((VERSION + "\n" + NODE_VERSION + "\n" + PACKAGE_SHA256 + "\n"
-                    + BRIDGE_SHA256 + "\n" + DROIDMCP_SHA256 + "\n" + REA_SOURCE_COMMIT + "\n")
+            out.write((VERSION + "\n" + NODE_VERSION + "\n" + PACKAGE_SHA256 + "\n")
                     .getBytes(java.nio.charset.StandardCharsets.UTF_8));
             out.getFD().sync();
         }
@@ -118,11 +117,11 @@ final class ReaRuntimeInstaller {
         File marker = new File(root, "root/.buddy-rea-runtime-version");
         if (!marker.isFile()) return false;
         try {
-            String expected = VERSION + "\n" + NODE_VERSION + "\n" + PACKAGE_SHA256 + "\n"
-                    + BRIDGE_SHA256 + "\n" + DROIDMCP_SHA256 + "\n" + REA_SOURCE_COMMIT + "\n";
+            // Accept the previous six-line marker for in-place upgrades; helper/source revisions are repaired separately.
+            String expectedCore = VERSION + "\n" + NODE_VERSION + "\n" + PACKAGE_SHA256 + "\n";
             String value = new String(java.nio.file.Files.readAllBytes(marker.toPath()),
                     java.nio.charset.StandardCharsets.UTF_8);
-            if (!expected.equals(value)) return false;
+            if (!value.startsWith(expectedCore)) return false;
             // Core runtime readiness must not depend on Android storage grants or optional adb diagnostics.
             // A revoked DroidMCP storage grant must never reinstall REA or create another 183 MB backup.
             String output = Linux.exec(context,
