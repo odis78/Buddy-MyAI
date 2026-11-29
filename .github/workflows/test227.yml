@@ -73,6 +73,7 @@ jobs:
           docker run --rm --platform linux/arm64 -v "$PWD:/work" -w /work alpine:3.24.2 sh -c '
             set -eu
             apk add --no-cache nodejs-current npm python3 make g++ linux-headers git android-tools >/dev/null
+            ! command -v java
             mkdir -p /tmp/rea-package /root/rea
             npm pack rea-agents@6.5.0 --pack-destination /tmp/rea-package >/dev/null
             tar -xzf /tmp/rea-package/rea-agents-6.5.0.tgz -C /root/rea --strip-components=1
