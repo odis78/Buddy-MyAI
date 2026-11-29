@@ -110,9 +110,17 @@ public final class BuddyRuntimeService extends Service {
         try {
             android.content.SharedPreferences prefs = getSharedPreferences("runtime", MODE_PRIVATE);
             boolean reaEnabled = prefs.getBoolean("rea_enabled", true);
-            // Prepare Buddy's private Linux/REA runtime before cutover. This installs and verifies
-            // local components but does not open any tunnel while a legacy process still owns its ID.
-            if (reaEnabled && !ReaRuntimeInstaller.isReady(this)) scheduleReaAttempt(0);
+            // Prepare and verify the optional Linux/REA runtime before starting the main tunnel.
+            // This prevents a needless first-start disconnect: the main ChatGPT tunnel is launched
+            // once, with its REA channel already present, instead of starting bare and restarting.
+            boolean reaRuntimeReady = !reaEnabled || ReaRuntimeInstaller.isReady(this);
+            if (RuntimeStartupPolicy.deferMainUntilReaReady(reaEnabled, reaRuntimeReady)) {
+                setPersistentState("PREPARING_LINUX", "Preparing Buddy's private Alpine/PRoot runtime before opening the main tunnel.");
+                setReaPersistentState("INSTALLING", "Installing and verifying REA 6.5.0, Bridge 0.1.3 and read-only DroidMCP 0.4.0.");
+                updateNotification(getString(R.string.runtime_notification_rea_installing, "Preparing internal MCP servers"));
+                scheduleReaAttempt(0);
+                return;
+            }
 
             // The old Termux main tunnel owns health port 39073; Test220/Test223/Test224 have separate MCP ports.
             // Never duplicate the existing main tunnel identity or mistake this build's own listener for a conflict.
@@ -212,8 +220,8 @@ public final class BuddyRuntimeService extends Service {
             if (!reaChannelConfigured) {
                 if (supervisor == null || !supervisor.isReady()) {
                     setReaPersistentState("INSTALL_READY",
-                            "Buddy Linux, REA, Bridge and DroidMCP are installed and verified; waiting for legacy tunnel ports to be released.");
-                    updateNotification(getString(R.string.runtime_notification_external_conflict));
+                            "Buddy Linux, REA, Bridge and DroidMCP are installed and verified; main tunnel will start after legacy tunnel ports are released.");
+                    scheduleAttempt(0);
                     return;
                 }
                 if (executor != null) executor.execute(() -> {
