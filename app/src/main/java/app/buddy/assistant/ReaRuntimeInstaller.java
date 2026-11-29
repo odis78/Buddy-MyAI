@@ -118,8 +118,8 @@ final class ReaRuntimeInstaller {
         File marker = new File(root, "root/.buddy-rea-runtime-version");
         if (!marker.isFile()) return false;
         try {
-            String expected = VERSION + "\\n" + NODE_VERSION + "\\n" + PACKAGE_SHA256 + "\\n"
-                    + BRIDGE_SHA256 + "\\n" + DROIDMCP_SHA256 + "\\n" + REA_SOURCE_COMMIT + "\\n";
+            String expected = VERSION + "\n" + NODE_VERSION + "\n" + PACKAGE_SHA256 + "\n"
+                    + BRIDGE_SHA256 + "\n" + DROIDMCP_SHA256 + "\n" + REA_SOURCE_COMMIT + "\n";
             String value = new String(java.nio.file.Files.readAllBytes(marker.toPath()),
                     java.nio.charset.StandardCharsets.UTF_8);
             if (!expected.equals(value)) return false;
