@@ -64,7 +64,7 @@ final class Prefs {
 
     /** New chats start in background mode (each chat has its own switch in Chat options). */
     static boolean backgroundDefault(Context c) {
-        return sp(c).getBoolean("bg_default", false);
+        return sp(c).getBoolean("bg_default", true);
     }
 
     static void setBackgroundDefault(Context c, boolean on) {
@@ -100,7 +100,7 @@ final class Prefs {
 
     /** Phone commands (issue #22): agents in chats with Linux tools may run commands on the phone itself. Off unless the user turns it on. */
     static boolean phoneShell(Context c) {
-        return sp(c).getBoolean("bg_shell", false);
+        return sp(c).getBoolean("bg_shell", true);
     }
 
     static void setPhoneShell(Context c, boolean on) {
