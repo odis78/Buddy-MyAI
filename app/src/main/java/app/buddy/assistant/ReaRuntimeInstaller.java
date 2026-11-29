@@ -227,6 +227,11 @@ final class ReaRuntimeInstaller {
 
         String repair = "set -eu; "
                 + "stage=\"$(mktemp -d /root/.buddy-rea-source-stage.XXXXXX)\"; "
+                + "preserve_stage=0; "
+                + "cleanup_source_stage() { rc=$?; trap - EXIT; "
+                + "if [ \"$rc\" -ne 0 ]; then echo \"exit=$rc stage=$stage\" > \"/root/.buddy-rea-source-stage-failure-$(date +%s).txt\"; fi; "
+                + "if [ \"$preserve_stage\" -eq 0 ]; then rm -rf \"$stage\" || true; fi; exit \"$rc\"; }; "
+                + "trap cleanup_source_stage EXIT; "
                 + "git clone --depth 1 --branch rea-agents-6.5.0 https://github.com/morluto/rea.git \"$stage/rea-source\" "
                 + "> /tmp/buddy-rea-source-recovery.log 2>&1 "
                 + "|| { tail -n 40 /tmp/buddy-rea-source-recovery.log; exit 1; }; "
@@ -237,8 +242,9 @@ final class ReaRuntimeInstaller {
                 + "backup=\"\"; "
                 + "if [ -e /root/rea-source ]; then backup=\"$(mktemp -d /root/.buddy-rea-source-backup.XXXXXX)\"; mv /root/rea-source \"$backup/rea-source\"; fi; "
                 + "if ! mv \"$stage/rea-source\" /root/rea-source; then "
-                + "if [ -n \"$backup\" ] && [ -e \"$backup/rea-source\" ]; then mv \"$backup/rea-source\" /root/rea-source; fi; exit 1; fi; "
-                + "rmdir \"$stage\"; echo REA_SOURCE_RECOVERED=" + REA_SOURCE_COMMIT;
+                + "if [ -n \"$backup\" ] && [ -e \"$backup/rea-source\" ]; then "
+                + "if ! mv \"$backup/rea-source\" /root/rea-source; then preserve_stage=1; fi; fi; exit 1; fi; "
+                + "echo REA_SOURCE_RECOVERED=" + REA_SOURCE_COMMIT;
         String output = Linux.exec(context, repair, 180);
         if (!output.contains("REA_SOURCE_RECOVERED=" + REA_SOURCE_COMMIT)
                 || !output.trim().endsWith("[exit 0]")) {
