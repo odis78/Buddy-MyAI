@@ -248,11 +248,16 @@ public final class BuddyRuntimeService extends Service {
                 ReaRuntimeInstaller.ensureHelperServers(getApplicationContext());
             } catch (Exception helperError) {
                 String detail = safeMessage(helperError);
-                setBridgePersistentState("ERROR", "Bridge/DroidMCP payload repair failed: " + detail);
-                setDroidPersistentState("ERROR", "Bridge/DroidMCP payload repair failed: " + detail);
-                // The original REA MCP channel is already configured in the main tunnel.
-                setReaPersistentState("CHANNEL_CONFIGURED",
-                        "REA 6.5.0 remains configured; optional helper payload repair is pending: " + detail);
+                setBridgePersistentState("ERROR", "Bridge payload repair failed: " + detail);
+                setDroidPersistentState("ERROR", "DroidMCP payload repair failed: " + detail);
+                if (desiredReaChannel) {
+                    setReaPersistentState("CHANNEL_CONFIGURED",
+                            "REA 6.5.0 remains configured and verified; optional helper payload repair is pending: " + detail);
+                } else {
+                    setReaPersistentState("DISABLED",
+                            "Original REA 6.5.0 is installed and verified; its tunnel channel is disabled. Optional helper repair is pending: " + detail);
+                }
+                scheduleAttempt(0);
                 long delay = reaRecovery.nextDelayMillis();
                 scheduleReaAttempt(delay);
                 return;
