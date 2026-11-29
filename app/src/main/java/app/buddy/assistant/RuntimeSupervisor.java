@@ -1,6 +1,7 @@
 package app.buddy.assistant;
 
 import android.content.Context;
+import android.os.SystemClock;
 
 import java.io.File;
 import java.util.concurrent.TimeUnit;
@@ -20,6 +21,8 @@ final class RuntimeSupervisor {
     private Process tunnelProcess;
     private File runtimeDir;
     private String lastError = "";
+    private long buddyMcpProbeAtMs;
+    private boolean buddyMcpProbeResult;
 
     RuntimeSupervisor(Context context) {
         this(context, new File(context.getApplicationContext().getFilesDir(), "runtime/tunnel-client"),
@@ -39,7 +42,7 @@ final class RuntimeSupervisor {
     synchronized boolean start() throws Exception {
         if (machine.state() == RuntimeStateMachine.State.READY
                 && tunnelProcess != null && tunnelProcess.isAlive()
-                && (!requireBuddyMcp || RuntimeHealthProbe.isBuddyMcpAvailable(app))
+                && (!requireBuddyMcp || isBuddyMcpReady())
                 && RuntimeHealthProbe.isReady(new File(runtimeDir, "health.url"))) {
             return true;
         }
@@ -104,9 +107,19 @@ final class RuntimeSupervisor {
                 && RuntimeHealthProbe.isRemoteConnected(new File(runtimeDir, "health.url"), expectedTools);
     }
 
+    private synchronized boolean isBuddyMcpReady() {
+        if (!requireBuddyMcp) return true;
+        long now = SystemClock.elapsedRealtime();
+        long interval = buddyMcpProbeResult ? 3000L : 500L;
+        if (buddyMcpProbeAtMs != 0 && now - buddyMcpProbeAtMs < interval) return buddyMcpProbeResult;
+        buddyMcpProbeResult = RuntimeHealthProbe.isBuddyMcpAvailable(app);
+        buddyMcpProbeAtMs = now;
+        return buddyMcpProbeResult;
+    }
+
     synchronized boolean isReady() {
         boolean ready = tunnelProcess != null && tunnelProcess.isAlive()
-                && (!requireBuddyMcp || RuntimeHealthProbe.isBuddyMcpAvailable(app))
+                && (!requireBuddyMcp || isBuddyMcpReady())
                 && RuntimeHealthProbe.isReady(new File(runtimeDir, "health.url"));
         if (!ready && machine.state() == RuntimeStateMachine.State.READY) {
             machine.transition(RuntimeStateMachine.State.UNHEALTHY);
@@ -143,6 +156,8 @@ final class RuntimeSupervisor {
                 && current != RuntimeStateMachine.State.STOPPED) {
             machine.transition(RuntimeStateMachine.State.STOPPING);
         }
+        buddyMcpProbeAtMs = 0;
+        buddyMcpProbeResult = false;
         if (tunnelProcess != null) {
             try {
                 tunnelProcess.destroy();
