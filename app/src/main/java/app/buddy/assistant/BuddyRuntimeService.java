@@ -114,6 +114,17 @@ public final class BuddyRuntimeService extends Service {
             // This prevents a needless first-start disconnect: the main ChatGPT tunnel is launched
             // once, with its REA channel already present, instead of starting bare and restarting.
             boolean reaRuntimeReady = !reaEnabled || ReaRuntimeInstaller.isReady(this);
+            if (reaEnabled && reaRuntimeReady) {
+                try {
+                    setReaPersistentState("VERIFYING_RUNTIME",
+                            "Checking original REA 6.5.0 with a live initialize and tools/list probe (207 tools).");
+                    ReaRuntimeInstaller.ensureReady(this, null);
+                } catch (Exception verificationError) {
+                    reaRuntimeReady = false;
+                    setReaPersistentState("VERIFY_FAILED", safeMessage(verificationError));
+                    Log.w(TAG, "Original REA live MCP verification failed", verificationError);
+                }
+            }
             if (RuntimeStartupPolicy.deferMainUntilReaReady(reaEnabled, reaRuntimeReady)) {
                 setPersistentState("PREPARING_LINUX", "Preparing Buddy's private Alpine/PRoot runtime before opening the main tunnel.");
                 setReaPersistentState("INSTALLING", "Installing and verifying REA 6.5.0, Bridge 0.1.3 and read-only DroidMCP 0.4.0.");
