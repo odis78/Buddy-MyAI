@@ -33,7 +33,10 @@ final class ReaRuntimeInstaller {
     static synchronized void ensureReady(Context context, ProgressListener progress) throws Exception {
         Context app = context.getApplicationContext();
         Linux.install(app);
-        if (isReady(app)) return;
+        if (isReady(app)) {
+            ensureBundledSkill(app);
+            return;
+        }
 
         File root = Linux.root(app);
         StatFs stat = new StatFs(root.getAbsolutePath());
@@ -67,6 +70,37 @@ final class ReaRuntimeInstaller {
         packageFile.delete();
         bridgeFile.delete();
         droidFile.delete();
+        ensureBundledSkill(app);
+    }
+
+    /**
+     * Install the workflow shipped inside the pinned REA package into the
+     * standard user-level agent skills directory. Keep any previous copy as
+     * a rollback snapshot; publish the staged replacement with a directory
+     * rename so an interrupted copy is never visible as the active skill.
+     */
+    private static void ensureBundledSkill(Context context) throws Exception {
+        String command = "set -eu; "
+                + "src=/root/rea/skills/reverse-engineer-anything; "
+                + "dst=/root/.agents/skills/reverse-engineer-anything; "
+                + "test -s \"$src/SKILL.md\"; "
+                + "mkdir -p /root/.agents/skills; "
+                + "if [ ! -d \"$dst\" ] || ! diff -qr \"$src\" \"$dst\" >/dev/null 2>&1; then "
+                + "stage=\"$(mktemp -d /root/.buddy-rea-skill-stage.XXXXXX)\"; "
+                + "cp -R \"$src\" \"$stage/reverse-engineer-anything\"; "
+                + "backup=\"/root/.buddy-rea-skill-backup-$(date +%s)-$\"; "
+                + "if [ -e \"$dst\" ]; then mv \"$dst\" \"$backup\"; fi; "
+                + "if ! mv \"$stage/reverse-engineer-anything\" \"$dst\"; then "
+                + "if [ -e \"$backup\" ]; then mv \"$backup\" \"$dst\"; fi; "
+                + "exit 1; fi; "
+                + "rmdir \"$stage\"; fi; "
+                + "diff -qr \"$src\" \"$dst\" >/dev/null; "
+                + "printf '%s\\n' 'REA_SKILL_READY=reverse-engineer-anything'";
+        String output = Linux.exec(context, command, 30);
+        if (!output.contains("REA_SKILL_READY=reverse-engineer-anything")
+                || !output.trim().endsWith("[exit 0]")) {
+            throw new IOException("REA bundled workflow installation failed: " + tail(output));
+        }
     }
 
     static boolean isReady(Context context) {
