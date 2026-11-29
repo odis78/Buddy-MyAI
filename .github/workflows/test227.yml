@@ -296,14 +296,26 @@ jobs:
           test -s "$IMAGE/package.xml"
           test -s "$IMAGE/source.properties"
           grep -F 'SystemImage.Abi=arm64-v8a' "$IMAGE/source.properties"
-          mkdir -p dist/system-image
+          # Capture official emulator SDK package metadata on x86_64, where
+          # Google's repository publishes the package. ARM64 runner supplies
+          # the executable runtime, but AVDManager still requires this metadata.
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator
+          test -s "$ANDROID_HOME/emulator/package.xml"
+          test -s "$ANDROID_HOME/emulator/source.properties"
+          mkdir -p dist/system-image dist/emulator-sdk-metadata
           cp -a "$IMAGE/." dist/system-image/
+          cp "$ANDROID_HOME/emulator/package.xml" "$ANDROID_HOME/emulator/source.properties" dist/emulator-sdk-metadata/
           echo "ANDROID_GUEST_IMAGE=android-35/google_apis/arm64-v8a"
           find dist/system-image -maxdepth 1 -type f -printf '%f\\n' | sort
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: buddy-test227-android35-arm64-system-image
           path: dist/system-image/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: buddy-test227-emulator-sdk-metadata
+          path: dist/emulator-sdk-metadata/
           if-no-files-found: error
 
   android-emulator-smoke:
@@ -321,6 +333,10 @@ jobs:
         with:
           name: buddy-test227-android35-arm64-system-image
           path: dist-system-image
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: buddy-test227-emulator-sdk-metadata
+          path: dist-emulator-sdk-metadata
       - name: Prepare Android ARM64 emulator
         timeout-minutes: 15
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
@@ -365,6 +381,11 @@ jobs:
           grep -F 'SystemImage.Abi=arm64-v8a' "$ANDROID_HOME/system-images/android-35/google_apis/arm64-v8a/source.properties"
           test -x "$EMULATOR_BIN"
           cp -a "$RUNNER_TEMP/arm64-emulator-runtime/." "$ANDROID_HOME/emulator/"
+          # Restore official SDK registration files after overlaying the
+          # community ARM64 emulator binaries and support libraries.
+          install -m 0644 dist-emulator-sdk-metadata/package.xml "$ANDROID_HOME/emulator/package.xml"
+          install -m 0644 dist-emulator-sdk-metadata/source.properties "$ANDROID_HOME/emulator/source.properties"
+          test -s "$ANDROID_HOME/emulator/package.xml"
           test -x "$ANDROID_HOME/emulator/emulator"
           file "$ANDROID_HOME/emulator/emulator" | tee "$RUNNER_TEMP/emulator-host-binary.txt"
           grep -E 'ARM aarch64|ARM64' "$RUNNER_TEMP/emulator-host-binary.txt"
