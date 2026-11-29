@@ -252,17 +252,42 @@ final class ReaRuntimeInstaller {
     }
 
     /** Reinstalls a missing or altered helper payload without reinstalling REA or its dependencies. */
+    static synchronized void ensureReaProbeInstalled(Context context) throws Exception {
+        Context app = context.getApplicationContext();
+        File root = Linux.root(app);
+        File probe = new File(root, "root/tmp/rea_tools_list_probe.mjs");
+        copyVerifiedAsset(app.getAssets(), REA_PROBE_ASSET, probe, REA_PROBE_SHA256);
+        String command = "set -eu; mkdir -p /root/rea/scripts; "
+                + "src=/root/tmp/rea_tools_list_probe.mjs; dst=/root/rea/scripts/rea_tools_list_probe.mjs; "
+                + "expected=" + REA_PROBE_SHA256 + "; "
+                + "if [ -L \\"$dst\\" ]; then echo 'Refusing REA probe symlink'; exit 1; fi; "
+                + "if [ -f \\"$dst\\" ] && [ \\"$(sha256sum \\"$dst\\" | cut -d ' ' -f1)\\" = \\"$expected\\" ]; then "
+                + "echo REA_PROBE_READY=1; exit 0; fi; "
+                + "tmp=\\"$(mktemp \\"$dst.installing.XXXXXX\\")\\"; "
+                + "cp \\"$src\\" \\"$tmp\\"; node --check \\"$tmp\\"; "
+                + "echo \\"$expected  $tmp\\" | sha256sum -c >/dev/null; "
+                + "backup=\\"\\"; if [ -e \\"$dst\\" ]; then backup=\\"$(mktemp \\"$dst.backup.XXXXXX\\")\\"; cp -p \\"$dst\\" \\"$backup\\"; fi; "
+                + "if ! mv -f \\"$tmp\\" \\"$dst\\"; then "
+                + "if [ -n \\"$backup\\" ]; then cp -p \\"$backup\\" \\"$dst\\"; fi; exit 1; fi; "
+                + "node --check \\"$dst\\"; "
+                + "test \\"$(sha256sum \\"$dst\\" | cut -d ' ' -f1)\\" = \\"$expected\\"; "
+                + "echo REA_PROBE_READY=1";
+        String output = Linux.exec(app, command, 30);
+        probe.delete();
+        if (!output.contains("REA_PROBE_READY=1") || !output.trim().endsWith("[exit 0]")) {
+            throw new IOException("Original REA MCP probe installation failed: " + tail(output));
+        }
+    }
+
     static synchronized void ensureHelperServers(Context context) throws Exception {
         Context app = context.getApplicationContext();
         File root = Linux.root(app);
         File bridge = new File(root, "root/tmp/termux-bridge-0.1.3.mjs");
         File droid = new File(root, "root/tmp/droidmcp-filesystem-0.4.0.mjs");
-        File probe = new File(root, "root/tmp/rea_tools_list_probe.mjs");
         copyVerifiedAsset(app.getAssets(), BRIDGE_ASSET, bridge, BRIDGE_SHA256);
         copyVerifiedAsset(app.getAssets(), DROIDMCP_ASSET, droid, DROIDMCP_SHA256);
-        copyVerifiedAsset(app.getAssets(), REA_PROBE_ASSET, probe, REA_PROBE_SHA256);
         String command = "set -eu; "
-                + "mkdir -p /root/bridge/server /root/droidmcp/server /root/rea/scripts; "
+                + "mkdir -p /root/bridge/server /root/droidmcp/server; "
                 + "install_helper() { src=\"$1\"; dst=\"$2\"; expected=\"$3\"; "
                 + "if [ -L \"$dst\" ]; then echo 'Refusing helper symlink'; exit 1; fi; "
                 + "if [ -f \"$dst\" ] && [ \"$(sha256sum \"$dst\" | cut -d ' ' -f1)\" = \"$expected\" ]; then return; fi; "
@@ -273,16 +298,14 @@ final class ReaRuntimeInstaller {
                 + "test \"$(sha256sum \"$dst\" | cut -d ' ' -f1)\" = \"$expected\"; }; "
                 + "install_helper /root/tmp/termux-bridge-0.1.3.mjs /root/bridge/server/index.mjs " + BRIDGE_SHA256 + "; "
                 + "install_helper /root/tmp/droidmcp-filesystem-0.4.0.mjs /root/droidmcp/server/index.mjs " + DROIDMCP_SHA256 + "; "
-                + "install_helper /root/tmp/rea_tools_list_probe.mjs /root/rea/scripts/rea_tools_list_probe.mjs " + REA_PROBE_SHA256 + "; "
-                + "printf '%s\\n' 'HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0;rea-probe'";
+                + "printf '%s\\n' 'HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0'";
         String output = Linux.exec(app, command, 45);
-        if (!output.contains("HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0;rea-probe")
+        if (!output.contains("HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0")
                 || !output.trim().endsWith("[exit 0]")) {
             throw new IOException("Internal MCP helper repair failed: " + tail(output));
         }
         bridge.delete();
         droid.delete();
-        probe.delete();
     }
 
     private static void copyVerifiedAsset(AssetManager assets, String assetName, File target,
