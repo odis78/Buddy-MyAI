@@ -186,7 +186,7 @@ final class ReaRuntimeInstaller {
                 + " || r.inventory.tools.observed!=="+ EXPECTED_TOOLS
                 + " || r.inventory.prompts.expected!=="+ EXPECTED_PROMPTS
                 + " || r.inventory.prompts.observed!=="+ EXPECTED_PROMPTS
-                + ") process.exit(2); console.log(\\"REA_MCP_READY=207/207;6/6\\");'; ";
+                + ") process.exit(2); console.log(\\"REA_MCP_READY=207/207;6/6\\");'; "
                 + "cp /tmp/termux-bridge-0.1.3.mjs \"$stage/new/bridge/server/index.mjs\"; "
                 + "cp /tmp/droidmcp-filesystem-0.4.0.mjs \"$stage/new/droidmcp/server/index.mjs\"; "
                 + "node --check \"$stage/new/bridge/server/index.mjs\"; "
