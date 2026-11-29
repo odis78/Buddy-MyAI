@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: buddy-test227-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   source-contract:
     name: Verify isolated Test227 source contract
@@ -182,6 +186,9 @@ jobs:
             printf "secret=must-not-leak\\n" > /tmp/buddy-droidmcp-fixture/.env
             ln -s /etc/passwd /tmp/buddy-droidmcp-fixture/escape-to-etc
             node /work/scripts/mcp_stdio_smoke.mjs bridge /work/app/src/main/assets/runtime/termux-bridge-0.1.3.mjs /root/rea-source
+            # Recreate each server process and repeat the real protocol/tool-call smoke.
+            node /work/scripts/mcp_stdio_smoke.mjs bridge /work/app/src/main/assets/runtime/termux-bridge-0.1.3.mjs /root/rea-source
+            node /work/scripts/mcp_stdio_smoke.mjs droidmcp /work/app/src/main/assets/runtime/droidmcp-filesystem-0.4.0.mjs /tmp/buddy-droidmcp-fixture
             node /work/scripts/mcp_stdio_smoke.mjs droidmcp /work/app/src/main/assets/runtime/droidmcp-filesystem-0.4.0.mjs /tmp/buddy-droidmcp-fixture
             cp /tmp/rea-package/rea-agents-6.5.0.tgz /work/dist/
           '
