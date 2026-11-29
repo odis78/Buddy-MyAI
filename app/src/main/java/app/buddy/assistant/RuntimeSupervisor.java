@@ -1,7 +1,6 @@
 package app.buddy.assistant;
 
 import android.content.Context;
-import android.os.SystemClock;
 
 import java.io.File;
 import java.util.concurrent.TimeUnit;
@@ -59,7 +58,7 @@ final class RuntimeSupervisor {
 
         machine.transition(RuntimeStateMachine.State.STARTING);
         if (requireBuddyMcp && !isBuddyMcpReady()) {
-            lastError = "Buddy MCP listener on 127.0.0.1:" + McpServer.PORT + " is not active";
+            lastError = "Buddy MCP initialize/tools/list/ping probe failed on 127.0.0.1:" + McpServer.PORT;
             machine.transition(RuntimeStateMachine.State.UNHEALTHY);
             stopInternal();
             return false;
@@ -109,7 +108,7 @@ final class RuntimeSupervisor {
 
     private synchronized boolean isBuddyMcpReady() {
         if (!requireBuddyMcp) return true;
-        long now = SystemClock.elapsedRealtime();
+        long now = System.nanoTime() / 1_000_000L
         long interval = buddyMcpProbeResult ? 3000L : 500L;
         if (buddyMcpProbeAtMs != 0 && now - buddyMcpProbeAtMs < interval) return buddyMcpProbeResult;
         buddyMcpProbeResult = RuntimeHealthProbe.isBuddyMcpAvailable(app);
