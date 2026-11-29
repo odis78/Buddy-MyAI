@@ -24,8 +24,8 @@ try {
   const bytes = Buffer.byteLength(JSON.stringify(tools), "utf8");
   const largestToolBytes = tools.reduce((largest, tool) =>
     Math.max(largest, Buffer.byteLength(JSON.stringify(tool), "utf8")), 0);
-  if (tools.length !== 207) throw new Error(`Expected 207 public REA 6.5.0 tools, got ${tools.length}`);
-  if (bytes > 2 * 1024 * 1024) throw new Error(`Compact REA catalog too large: ${bytes} bytes`);
+  if (tools.length !== 207) throw new Error("Expected 207 public REA 6.5.0 tools, got " + tools.length);
+  if (bytes > 2 * 1024 * 1024) throw new Error("Compact REA catalog too large: " + bytes + " bytes");
   const toolNames = tools.map(tool => tool.name).sort();
   const toolsSha256 = createHash("sha256").update(JSON.stringify(tools)).digest("hex");
   console.log(JSON.stringify({ tools: tools.length, catalogBytes: bytes, largestToolBytes, toolsSha256, toolNames }));
