@@ -377,7 +377,7 @@ public final class BuddyRuntimeService extends Service {
 
     /** Older Buddy builds may still own their MCP port. Do not mistake this build's own listener for a conflict. */
     private boolean hasLegacyMainConflict() {
-        int[] legacyPorts = {39073, 18766, 18767, 18768};
+        int[] legacyPorts = {39073, 8766, 18766, 18767, 18768, 18769};
         for (int port : legacyPorts) {
             if (port != McpServer.PORT && RuntimeHealthProbe.isLoopbackPortOpen(port)) return true;
         }
