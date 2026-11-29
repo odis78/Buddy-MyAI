@@ -22,7 +22,10 @@ final class ReaRuntimeInstaller {
     static final String BRIDGE_SHA256 = "de8b033446e82b3e54570d681151cae5a8df2ef16e22f5d9bcc2757ecd0bb292";
     static final String DROIDMCP_ASSET = "runtime/droidmcp-filesystem-0.4.0.mjs";
     static final String DROIDMCP_SHA256 = "75156254216e1b524d9e5eaac03fe113b432529a9bd1009e8698558c8d03a265";
+    static final String REA_PROBE_ASSET = "runtime/rea_tools_list_probe.mjs";
+    static final String REA_PROBE_SHA256 = "e5c2d2776e6179925da832d7c1176ecd26f0434c3182d9e8686e6bd8f13f469d";
     static final String REA_SOURCE_COMMIT = "3b79af28e80785afce9f5998d8f03289402a1847";
+    private static volatile String verifiedRuntimeMarker;
 
     interface ProgressListener {
         void onProgress(String message);
@@ -35,7 +38,8 @@ final class ReaRuntimeInstaller {
         Linux.install(app);
         if (isReady(app)) {
             ensureBundledSkill(app);
-            return;
+            ensureHelperServers(app);
+            if (verifyReaMcpRuntime(app)) return;
         }
 
         File root = Linux.root(app);
@@ -48,15 +52,18 @@ final class ReaRuntimeInstaller {
         File packageFile = new File(root, "tmp/rea-agents-6.5.0.tgz");
         File bridgeFile = new File(root, "tmp/termux-bridge-0.1.3.mjs");
         File droidFile = new File(root, "tmp/droidmcp-filesystem-0.4.0.mjs");
+        File probeFile = new File(root, "tmp/rea_tools_list_probe.mjs");
         copyVerifiedAsset(app.getAssets(), PACKAGE_ASSET, packageFile, PACKAGE_SHA256);
         copyVerifiedAsset(app.getAssets(), BRIDGE_ASSET, bridgeFile, BRIDGE_SHA256);
         copyVerifiedAsset(app.getAssets(), DROIDMCP_ASSET, droidFile, DROIDMCP_SHA256);
+        copyVerifiedAsset(app.getAssets(), REA_PROBE_ASSET, probeFile, REA_PROBE_SHA256);
 
         if (progress != null) progress.onProgress("Installing REA, Bridge and DroidMCP helper runtimes");
         String command = buildInstallCommand();
         String output = Linux.exec(app, command, 600);
         if (!output.trim().endsWith("[exit 0]") || !output.contains("REA_MCP_READY=207/207;6/6")
-                || !output.contains("HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0")) {
+                || !output.contains("REA_MCP_TOOLS_READY=207/207")
+                || !output.contains("HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0;rea-probe")) {
             throw new IOException("REA bootstrap failed: " + tail(output));
         }
 
@@ -69,7 +76,12 @@ final class ReaRuntimeInstaller {
         packageFile.delete();
         bridgeFile.delete();
         droidFile.delete();
+        probeFile.delete();
         ensureBundledSkill(app);
+        ensureHelperServers(app);
+        if (!verifyReaMcpRuntime(app)) {
+            throw new IOException("Installed REA MCP did not pass the live 207-tool startup probe");
+        }
     }
 
     /**
