@@ -176,8 +176,9 @@ final class RuntimeHealthProbe {
     }
 
     /**
-     * Confirms recent successful control-plane polling and an actually accepted response upload,
-     * in addition to the complete MCP catalog. A live local process alone is not remote connectivity.
+     * Confirms fresh control-plane polling and at least one accepted response upload recorded by
+     * the active Tunnel Client process, in addition to the complete MCP catalog. A live local
+     * process alone is not remote connectivity; idle time alone does not invalidate an accepted session.
      */
     static boolean isRemoteConnectedAtPort(int port, int expectedTools) {
         if (expectedTools < 0) return false;
