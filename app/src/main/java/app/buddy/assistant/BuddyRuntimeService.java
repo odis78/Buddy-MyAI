@@ -67,9 +67,9 @@ public final class BuddyRuntimeService extends Service {
         Context app = getApplicationContext();
         supervisor = new RuntimeSupervisor(app);
         bridgeSupervisor = new RuntimeSupervisor(app, new java.io.File(app.getFilesDir(), "runtime/bridge-tunnel"),
-                () -> RuntimeProcessLauncher.startBridgeConfigured(app), true);
+                () -> RuntimeProcessLauncher.startBridgeConfigured(app), false);
         droidMcpSupervisor = new RuntimeSupervisor(app, new java.io.File(app.getFilesDir(), "runtime/droidmcp-tunnel"),
-                () -> RuntimeProcessLauncher.startDroidMcpConfigured(app), true);
+                () -> RuntimeProcessLauncher.startDroidMcpConfigured(app), false);
         helperExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread thread = new Thread(r, "buddy-rea-supervisor");
             thread.setDaemon(true);
