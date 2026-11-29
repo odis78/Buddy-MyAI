@@ -204,7 +204,7 @@ final class ReaRuntimeInstaller {
                 + "install_helper /root/tmp/rea_tools_list_probe.mjs /root/rea/scripts/rea_tools_list_probe.mjs " + REA_PROBE_SHA256 + "; "
                 + "printf '%s\\n' 'HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0;rea-probe'";
         String output = Linux.exec(app, command, 45);
-        if (!output.contains("HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0")
+        if (!output.contains("HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0;rea-probe")
                 || !output.trim().endsWith("[exit 0]")) {
             throw new IOException("Internal MCP helper repair failed: " + tail(output));
         }
