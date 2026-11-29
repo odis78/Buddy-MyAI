@@ -80,7 +80,7 @@ final class ReaRuntimeInstaller {
                     || !value.contains(PACKAGE_SHA256) || !value.contains(BRIDGE_SHA256)
                     || !value.contains(DROIDMCP_SHA256) || !value.contains(REA_SOURCE_COMMIT)) return false;
             String output = Linux.exec(context,
-                    "node --version && java -version >/dev/null 2>&1 && adb version >/dev/null 2>&1 && test -f /root/rea/scripts/rea.mjs && test -d /root/rea/node_modules && test -d /root/rea-source/.git && test \"$(git -C /root/rea-source rev-parse HEAD)\" = \"" + REA_SOURCE_COMMIT + "\" && test -f /root/bridge/server/index.mjs && test -f /root/droidmcp/server/index.mjs && test -d /storage/emulated/0",
+                    "node --version && adb version >/dev/null 2>&1 && test -f /root/rea/scripts/rea.mjs && test -d /root/rea/node_modules && test -d /root/rea-source/.git && test \"$(git -C /root/rea-source rev-parse HEAD)\" = \"" + REA_SOURCE_COMMIT + "\" && test -f /root/bridge/server/index.mjs && test -f /root/droidmcp/server/index.mjs && test -d /storage/emulated/0",
                     30);
             return output.contains(NODE_VERSION) && output.trim().endsWith("[exit 0]");
         } catch (Exception ignored) {
@@ -118,7 +118,7 @@ final class ReaRuntimeInstaller {
                 + "backup=\"/root/.buddy-runtime-backup-$(date +%s)-$$\"; "
                 + "mkdir -p \"$stage/new/rea\" \"$stage/new/rea-source\" \"$stage/new/bridge/server\" \"$stage/new/droidmcp/server\"; "
                 + "apk update >/tmp/buddy-apk-update.log 2>&1 || { tail -n 30 /tmp/buddy-apk-update.log; exit 1; }; "
-                + "apk add --no-cache nodejs-current npm python3 make g++ linux-headers git openjdk21-jre-headless android-tools "
+                + "apk add --no-cache nodejs-current npm python3 make g++ linux-headers git android-tools "
                 + ">/tmp/buddy-apk-install.log 2>&1 || { tail -n 40 /tmp/buddy-apk-install.log; exit 1; }; "
                 + "node --version | grep -F '" + NODE_VERSION + "' >/dev/null; "
                 + "tar -xzf /tmp/rea-agents-6.5.0.tgz -C \"$stage/new/rea\" --strip-components=1; "
@@ -142,7 +142,7 @@ final class ReaRuntimeInstaller {
                 + "node --check \"$stage/new/bridge/server/index.mjs\"; "
                 + "node --check \"$stage/new/droidmcp/server/index.mjs\"; "
                 + "printf '%s\\n' 'HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0'; "
-                + "node --version; npm --version; java -version; adb version; "
+                + "node --version; npm --version; adb version; "
                 + "mkdir -p \"$backup\"; "
                 + "for name in rea rea-source bridge droidmcp; do "
                 + "if [ -e \"/root/$name\" ]; then mv \"/root/$name\" \"$backup/$name\"; fi; done; "
