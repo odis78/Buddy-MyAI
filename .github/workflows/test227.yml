@@ -378,15 +378,16 @@ jobs:
           : "${ANDROID_HOME:?Android SDK is not installed on this runner}"
           AVDMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name avdmanager -print | sort -V | tail -1)"
           test -x "$AVDMANAGER"
-          test -x "$ANDROID_HOME/platform-tools/adb"
+          # setup-android installs the x86_64 SDK adb on this ARM64 runner.
+          # Use Ubuntu's native ARM64 adb from apt for every emulator operation.
           test -x /usr/bin/adb
           test -x "$ANDROID_HOME/emulator/emulator"
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          # Do not prepend SDK platform-tools: its adb binary is x86_64.
           echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
           echo "AVDMANAGER=$AVDMANAGER" >> "$GITHUB_ENV"
           "$ANDROID_HOME/emulator/emulator" -version
-          "$ANDROID_HOME/platform-tools/adb" version
+          /usr/bin/adb version
           "$AVDMANAGER" list device
       - name: Create and boot clean ARM64 AVD
         run: |
