@@ -231,8 +231,32 @@ public final class BuddyRuntimeService extends Service {
                 });
                 return;
             }
+            try {
+                ReaRuntimeInstaller.ensureHelperServers(getApplicationContext());
+            } catch (Exception helperError) {
+                String detail = safeMessage(helperError);
+                setBridgePersistentState("ERROR", "Bridge/DroidMCP payload repair failed: " + detail);
+                setDroidPersistentState("ERROR", "Bridge/DroidMCP payload repair failed: " + detail);
+                // The original REA MCP channel is already configured in the main tunnel.
+                setReaPersistentState("CHANNEL_CONFIGURED",
+                        "REA 6.5.0 remains configured; optional helper payload repair is pending: " + detail);
+                long delay = reaRecovery.nextDelayMillis();
+                scheduleReaAttempt(delay);
+                return;
+            }
+            boolean sourceReady = true;
+            try {
+                ReaRuntimeInstaller.ensureSourceCheckout(getApplicationContext());
+            } catch (Exception sourceError) {
+                sourceReady = false;
+                setBridgePersistentState("SOURCE_ERROR",
+                        "Pinned REA source checkout could not be verified/recovered: " + safeMessage(sourceError));
+            }
             boolean bridgeReady;
-            if (!bridgeSupervisor.isProcessAlive() && RuntimeHealthProbe.isLoopbackPortOpen(18080)) {
+            if (!sourceReady) {
+                bridgeRemoteVerified = false;
+                bridgeReady = false;
+            } else if (!bridgeSupervisor.isProcessAlive() && RuntimeHealthProbe.isLoopbackPortOpen(18080)) {
                 bridgeRemoteVerified = false;
                 setBridgePersistentState("EXTERNAL_CONFLICT",
                         "Legacy Bridge health port 18080 is occupied; Buddy will not create a duplicate tunnel or stop the existing process.");
