@@ -331,7 +331,7 @@ jobs:
           echo "AVDMANAGER=$AVDMANAGER" >> "$GITHUB_ENV"
           "$ANDROID_HOME/emulator/emulator" -version
           "$ANDROID_HOME/platform-tools/adb" version
-          "$AVDMANAGER" --version
+          "$AVDMANAGER" list device
       - name: Create and boot clean ARM64 AVD
         run: |
           set -euo pipefail
