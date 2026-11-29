@@ -33,6 +33,10 @@ jobs:
           grep -F '/root/.agents/skills/reverse-engineer-anything' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           grep -F 'Linux.commandAt(app, "/root/rea", guestEnvironment' app/src/main/java/app/buddy/assistant/RuntimeProcessLauncher.java
           ! grep -F 'Linux.commandAt(app, "/root/rea-source"' app/src/main/java/app/buddy/assistant/RuntimeProcessLauncher.java
+          grep -F 'preserveOrRejectExistingSupervisor(supervisorPid, binary, config' app/src/main/java/app/buddy/assistant/RuntimeProcessLauncher.java
+          ! grep -F 'supervisorPid.delete()' app/src/main/java/app/buddy/assistant/RuntimeProcessLauncher.java
+          grep -F 'RuntimeHealthProbe.isBuddyMcpAvailable(app)' app/src/main/java/app/buddy/assistant/RuntimeSupervisor.java
+          grep -F 'serverInfo' app/src/main/java/app/buddy/assistant/RuntimeHealthProbe.java
           grep -F 'node --version && adb version' app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java
           git diff --exit-code 224850095177ce34e179831d67b23ad1358b6b62 HEAD --             app/src/main/java/app/buddy/assistant/McpServer.java             app/src/main/java/app/buddy/assistant/Prefs.java             app/src/main/java/app/buddy/assistant/SetupActivity.java
       - name: Verify pinned helper payload digests
@@ -82,6 +86,7 @@ jobs:
             ! command -v java
             mkdir -p /tmp/rea-package /root/rea
             npm pack rea-agents@6.5.0 --pack-destination /tmp/rea-package >/dev/null
+            echo '531717a06e92ca651aab52691190f916fac044272c01f875e22c5e293218e699  /tmp/rea-package/rea-agents-6.5.0.tgz' | sha256sum --check
             tar -xzf /tmp/rea-package/rea-agents-6.5.0.tgz -C /root/rea --strip-components=1
             test -s /root/rea/skills/reverse-engineer-anything/SKILL.md
             grep -F "name: reverse-engineer-anything" /root/rea/skills/reverse-engineer-anything/SKILL.md >/dev/null
