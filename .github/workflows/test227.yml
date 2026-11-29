@@ -77,7 +77,7 @@ jobs:
         run: |
           mkdir -p dist
           docker run --rm --platform linux/arm64 -v "$PWD:/work" -w /work alpine:3.24.2 sh -c '
-            set -eu
+            set -eux
             apk add --no-cache nodejs-current npm python3 make g++ linux-headers git android-tools >/dev/null
             ! command -v java
             mkdir -p /tmp/rea-package /root/rea
