@@ -41,9 +41,9 @@ final class RuntimeHealthProbe {
             connection.setRequestProperty("Authorization", "Bearer " + token);
             connection.setRequestProperty("Content-Type", "application/json");
             connection.setRequestProperty("Accept", "application/json");
-            byte[] body = ("{\\"jsonrpc\\":\\"2.0\\",\\"id\\":1,\\"method\\":\\"initialize\\","
-                    + "\\"params\\":{\\"protocolVersion\\":\\"2025-06-18\\",\\"capabilities\\":{},"
-                    + "\\"clientInfo\\":{\\"name\\":\\"buddy-runtime-probe\\",\\"version\\":\\"1\\"}}}")
+            byte[] body = ("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\","
+                    + "\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},"
+                    + "\"clientInfo\":{\"name\":\"buddy-runtime-probe\",\"version\":\"1\"}}}")
                     .getBytes(StandardCharsets.UTF_8);
             connection.setFixedLengthStreamingMode(body.length);
             try (java.io.OutputStream output = connection.getOutputStream()) {
