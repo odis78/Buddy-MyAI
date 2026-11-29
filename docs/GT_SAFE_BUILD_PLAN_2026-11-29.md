@@ -14,7 +14,9 @@ The upstream REA 6.5.0 source is pinned to tag `rea-agents-6.5.0`, commit `3b79a
 
 Verified upstream guide file at that exact commit:
 
-- `.agents/skills/reverse-engineer-anything/SKILL.md`
+- Source-of-truth skill: `.agents/skills/reverse-engineer-anything/SKILL.md`
+- Its references: `.agents/skills/reverse-engineer-anything/references/` (including `connection-and-recovery.md`)
+- The package's `scripts/generate-skill-metadata.mjs` generates the publishable copy under `skills/reverse-engineer-anything/`; `package.json` explicitly includes `skills` in the npm tarball.
 - `docs/installation.md`
 - `docs/mcp-prompts.md`
 - `docs/mcp-contracts.md`
@@ -46,9 +48,9 @@ At audit time, the commit status list and workflow-run list were both empty. The
 
 ## Required engineering fixes before candidate APK
 
-1. Separate installed runtime readiness from source-checkout/Git health. A missing `.git`, failed `git fsck`, or missing source checkout must never mark a healthy installed `/root/rea` runtime as absent or trigger an automatic reinstall.
+1. Separate installed runtime readiness from source-checkout/Git health. A missing `.git`, failed `git fsck`, or missing source checkout must never mark a healthy installed `/root/rea` runtime as absent or trigger an automatic reinstall. Implemented in the isolated Test227 branch: `isReady()` no longer tests `/root/rea-source/.git` or runs `git rev-parse`; the CI source-contract now guards that boundary.
 2. Pin and verify the REA package tarball and source tree independently. Verify package version, archive SHA-256, source commit, `git cat-file`, `git fsck --full`, clean status, and a verified recovery bundle. Never copy a live or damaged `.git` directory as a repair strategy.
-3. Install the matching 6.5.0 bundled `reverse-engineer-anything` workflow and its required references into Buddy's agent skill location. Verify exact content/version and expose the path in runtime diagnostics. Do not fetch `main` at runtime.
+3. Install the matching 6.5.0 bundled `reverse-engineer-anything` workflow and its required references into Buddy's agent skill location. The isolated Test227 branch now installs the package-generated `skills/reverse-engineer-anything` tree to `/root/.agents/skills/reverse-engineer-anything` with a staged rename and retains a prior copy as a backup. CI checks the package contents and the install path. Runtime diagnostics still need to expose the installed skill version/path. Do not fetch `main` at runtime.
 4. Serialize runtime installation with an exclusive lock and transaction manifest. Detect stale/interrupted staging safely. Never start a second install while one is active. Preserve backups until explicit validation and rollback windows pass.
 5. Make publication transactional: stage all payloads, verify hashes and health, then atomically switch the active runtime. On failure, retain the previous known-good runtime and report the exact stage/backup paths.
 6. Keep Bridge and DroidMCP lifecycle independent from REA. Bridge must have stable identity and health checks; DroidMCP must remain read-only, with write/delete/move/copy unavailable.
@@ -85,4 +87,4 @@ At audit time, the commit status list and workflow-run list were both empty. The
 4. Dispatch CI on the exact commit, inspect every job/log/artifact and record checksums.
 5. Only after all CI gates pass, prepare a device-validation candidate. Keep Test220 untouched.
 
-Status: guide located and scope documented; code fixes and fresh CI execution remain outstanding.
+Status: pinned upstream workflow located; isolated Test227 branch now contains the first two implementation changes (Git-independent runtime readiness and installation of the pinned workflow). Static CI assertions were added. Fresh CI execution, further lifecycle/transaction fixes, and device validation remain outstanding.
