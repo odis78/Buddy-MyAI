@@ -39,7 +39,7 @@ final class RuntimeSupervisor {
     synchronized boolean start() throws Exception {
         if (machine.state() == RuntimeStateMachine.State.READY
                 && tunnelProcess != null && tunnelProcess.isAlive()
-                && (!requireBuddyMcp || RuntimeHealthProbe.isBuddyMcpAvailable())
+                && (!requireBuddyMcp || RuntimeHealthProbe.isBuddyMcpAvailable(app))
                 && RuntimeHealthProbe.isReady(new File(runtimeDir, "health.url"))) {
             return true;
         }
@@ -55,7 +55,7 @@ final class RuntimeSupervisor {
         }
 
         machine.transition(RuntimeStateMachine.State.STARTING);
-        if (requireBuddyMcp && !RuntimeHealthProbe.isBuddyMcpAvailable()) {
+        if (requireBuddyMcp && !RuntimeHealthProbe.isBuddyMcpAvailable(app)) {
             lastError = "Buddy MCP listener on 127.0.0.1:" + McpServer.PORT + " is not active";
             machine.transition(RuntimeStateMachine.State.UNHEALTHY);
             stopInternal();
@@ -106,7 +106,7 @@ final class RuntimeSupervisor {
 
     synchronized boolean isReady() {
         boolean ready = tunnelProcess != null && tunnelProcess.isAlive()
-                && (!requireBuddyMcp || RuntimeHealthProbe.isBuddyMcpAvailable())
+                && (!requireBuddyMcp || RuntimeHealthProbe.isBuddyMcpAvailable(app))
                 && RuntimeHealthProbe.isReady(new File(runtimeDir, "health.url"));
         if (!ready && machine.state() == RuntimeStateMachine.State.READY) {
             machine.transition(RuntimeStateMachine.State.UNHEALTHY);
