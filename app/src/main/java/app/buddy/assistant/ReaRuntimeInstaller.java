@@ -118,10 +118,12 @@ final class ReaRuntimeInstaller {
         if (!marker.isFile()) return false;
         try {
             // Accept the previous six-line marker for in-place upgrades; helper/source revisions are repaired separately.
-            String expectedCore = VERSION + "\n" + NODE_VERSION + "\n" + PACKAGE_SHA256 + "\n";
-            String value = new String(java.nio.file.Files.readAllBytes(marker.toPath()),
-                    java.nio.charset.StandardCharsets.UTF_8);
-            if (!value.startsWith(expectedCore)) return false;
+            String[] lines = new String(java.nio.file.Files.readAllBytes(marker.toPath()),
+                    java.nio.charset.StandardCharsets.UTF_8).split("\\n");
+            if ((lines.length != 3 && lines.length != 6)
+                    || !VERSION.equals(lines[0])
+                    || !NODE_VERSION.equals(lines[1])
+                    || !PACKAGE_SHA256.equals(lines[2])) return false;
             // Core runtime readiness must not depend on Android storage grants or optional adb diagnostics.
             // A revoked DroidMCP storage grant must never reinstall REA or create another 183 MB backup.
             String output = Linux.exec(context,
