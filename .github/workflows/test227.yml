@@ -44,6 +44,8 @@ jobs:
           grep -F 'private boolean hasLegacyBridgeConflict()' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           grep -F 'if (bridgeConflict && bridgeSupervisor != null && bridgeSupervisor.isProcessAlive())' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           grep -F 'if (droidConflict && droidMcpSupervisor != null && droidMcpSupervisor.isProcessAlive())' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
+          grep -F 'catch (Exception bridgeError)' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
+          grep -F 'catch (Exception droidError)' app/src/main/java/app/buddy/assistant/BuddyRuntimeService.java
           ! grep -F 'Linux.commandAt(app, "/root/rea-source"' app/src/main/java/app/buddy/assistant/RuntimeProcessLauncher.java
           grep -F 'preserveOrRejectExistingSupervisor(supervisorPid, binary, config' app/src/main/java/app/buddy/assistant/RuntimeProcessLauncher.java
           ! grep -F 'supervisorPid.delete()' app/src/main/java/app/buddy/assistant/RuntimeProcessLauncher.java
