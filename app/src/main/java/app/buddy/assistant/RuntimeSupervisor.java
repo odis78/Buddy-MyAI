@@ -21,6 +21,7 @@ final class RuntimeSupervisor {
     private File runtimeDir;
     private String lastError = "";
     private long buddyMcpProbeAtMs;
+    private boolean buddyMcpProbeDone;
     private boolean buddyMcpProbeResult;
 
     RuntimeSupervisor(Context context) {
@@ -110,9 +111,10 @@ final class RuntimeSupervisor {
         if (!requireBuddyMcp) return true;
         long now = System.nanoTime() / 1_000_000L;
         long interval = buddyMcpProbeResult ? 3000L : 500L;
-        if (buddyMcpProbeAtMs != 0 && now - buddyMcpProbeAtMs < interval) return buddyMcpProbeResult;
+        if (buddyMcpProbeDone && now - buddyMcpProbeAtMs < interval) return buddyMcpProbeResult;
         buddyMcpProbeResult = RuntimeHealthProbe.isBuddyMcpAvailable(app);
         buddyMcpProbeAtMs = now;
+        buddyMcpProbeDone = true;
         return buddyMcpProbeResult;
     }
 
@@ -156,6 +158,7 @@ final class RuntimeSupervisor {
             machine.transition(RuntimeStateMachine.State.STOPPING);
         }
         buddyMcpProbeAtMs = 0;
+        buddyMcpProbeDone = false;
         buddyMcpProbeResult = false;
         if (tunnelProcess != null) {
             try {
