@@ -64,7 +64,7 @@ final class Prefs {
 
     /** New chats start in background mode (each chat has its own switch in Chat options). */
     static boolean backgroundDefault(Context c) {
-        return sp(c).getBoolean("bg_default", true);
+        return sp(c).getBoolean("bg_default", false);
     }
 
     static void setBackgroundDefault(Context c, boolean on) {
