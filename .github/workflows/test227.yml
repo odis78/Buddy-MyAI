@@ -87,7 +87,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           source = Path("app/src/main/java/app/buddy/assistant/ReaRuntimeInstaller.java").read_text()
-          ready = source.split("static boolean isReady", 1)[1].split("static synchronized void ensureReady", 1)[0]
+          ready = source.split("static boolean isReady", 1)[1].split("private static String readRuntimeMarker", 1)[0]
           assert "/root/rea-source" not in ready and "git " not in ready
           install = source.split("private static String buildInstallCommand()", 1)[1].split("private static String tail", 1)[0]
           assert "rea-package-lock.json" in install
