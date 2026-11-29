@@ -94,14 +94,16 @@ final class RuntimeHealthProbe {
         if (tools == null || tools.length() == 0) return false;
         boolean readScreen = false;
         boolean tap = false;
+        boolean phoneShell = false;
         for (int i = 0; i < tools.length(); i++) {
             JSONObject tool = tools.optJSONObject(i);
             if (tool == null) continue;
             String name = tool.optString("name", "");
             if ("read_screen".equals(name)) readScreen = true;
             if ("tap".equals(name)) tap = true;
+            if ("phone_shell".equals(name)) phoneShell = true;
         }
-        return readScreen && tap;
+        return readScreen && tap && phoneShell;
     }
 
     static boolean isMcpRpcSuccess(JSONObject response, int expectedId) {
