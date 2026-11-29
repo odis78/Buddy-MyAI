@@ -427,7 +427,7 @@ jobs:
           test -s "$ANDROID_AVD_HOME/buddy-test227.avd/config.ini"
           grep -Fx buddy-test227 < <("$AVDMANAGER" list avd -c)
           export ANDROID_I_WANT_MY_TCG=yes
-          nohup "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -accel off -qemu -machine type=virt,gic-version=2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel off -qemu -cpu cortex-a72 -machine type=virt,gic-version=2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           EMULATOR_PID=$!
           echo "ANDROID_EMULATOR_PID=$EMULATOR_PID"
           for i in $(seq 1 30); do
