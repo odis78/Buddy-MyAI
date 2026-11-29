@@ -63,7 +63,9 @@ final class ReaRuntimeInstaller {
         String output = Linux.exec(app, command, 600);
         if (!output.trim().endsWith("[exit 0]") || !output.contains("REA_MCP_READY=207/207;6/6")
                 || !output.contains("REA_MCP_TOOLS_READY=207/207")
-                || !output.contains("HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0;rea-probe")) {
+                || !output.contains("HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0;rea-probe")
+                || !output.contains("REA_RUNTIME_INSTALL_COMMITTED=1")
+                || !output.contains("PREVIOUS_RUNTIME_BACKUP=")) {
             throw new IOException("REA bootstrap failed: " + tail(output));
         }
 
