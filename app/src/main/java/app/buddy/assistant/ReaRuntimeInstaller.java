@@ -18,6 +18,8 @@ final class ReaRuntimeInstaller {
     static final int EXPECTED_PROMPTS = 6;
     static final String PACKAGE_ASSET = "runtime/rea-agents-6.5.0.tgz";
     static final String PACKAGE_SHA256 = "531717a06e92ca651aab52691190f916fac044272c01f875e22c5e293218e699";
+    static final String REA_LOCK_ASSET = "runtime/rea-package-lock.json";
+    static final String REA_LOCK_SHA256 = "0482085372c563c99b32519f51339eb280adc2bd83efdba6a8efd7cd4a49e9f0";
     static final String BRIDGE_ASSET = "runtime/termux-bridge-0.1.3.mjs";
     static final String BRIDGE_SHA256 = "de8b033446e82b3e54570d681151cae5a8df2ef16e22f5d9bcc2757ecd0bb292";
     static final String DROIDMCP_ASSET = "runtime/droidmcp-filesystem-0.4.0.mjs";
@@ -39,7 +41,7 @@ final class ReaRuntimeInstaller {
         Linux.install(app);
         if (isReady(app)) {
             ensureBundledSkill(app);
-            ensureHelperServers(app);
+            ensureReaProbeInstalled(app);
             if (verifyReaMcpRuntime(app)) return;
             String failedMarker = readRuntimeMarker(app);
             if (failedMarker != null && failedMarker.equals(repairAttemptedForMarker)) {
@@ -56,20 +58,17 @@ final class ReaRuntimeInstaller {
 
         if (progress != null) progress.onProgress("Preparing Alpine Node.js 26 runtime");
         File packageFile = new File(root, "tmp/rea-agents-6.5.0.tgz");
-        File bridgeFile = new File(root, "tmp/termux-bridge-0.1.3.mjs");
-        File droidFile = new File(root, "tmp/droidmcp-filesystem-0.4.0.mjs");
+        File lockFile = new File(root, "tmp/rea-package-lock.json");
         File probeFile = new File(root, "tmp/rea_tools_list_probe.mjs");
         copyVerifiedAsset(app.getAssets(), PACKAGE_ASSET, packageFile, PACKAGE_SHA256);
-        copyVerifiedAsset(app.getAssets(), BRIDGE_ASSET, bridgeFile, BRIDGE_SHA256);
-        copyVerifiedAsset(app.getAssets(), DROIDMCP_ASSET, droidFile, DROIDMCP_SHA256);
+        copyVerifiedAsset(app.getAssets(), REA_LOCK_ASSET, lockFile, REA_LOCK_SHA256);
         copyVerifiedAsset(app.getAssets(), REA_PROBE_ASSET, probeFile, REA_PROBE_SHA256);
 
-        if (progress != null) progress.onProgress("Installing REA, Bridge and DroidMCP helper runtimes");
+        if (progress != null) progress.onProgress("Installing the original REA 6.5.0 runtime");
         String command = buildInstallCommand();
         String output = Linux.exec(app, command, 600);
         if (!output.trim().endsWith("[exit 0]") || !output.contains("REA_MCP_READY=207/207;6/6")
                 || !output.contains("REA_MCP_TOOLS_READY=207/207")
-                || !output.contains("HELPER_SERVERS_READY=bridge-0.1.3;droidmcp-0.4.0;rea-probe")
                 || !output.contains("REA_RUNTIME_INSTALL_COMMITTED=1")
                 || !output.contains("PREVIOUS_RUNTIME_BACKUP=")) {
             throw new IOException("REA bootstrap failed: " + tail(output));
@@ -97,11 +96,10 @@ final class ReaRuntimeInstaller {
         verifiedRuntimeMarker = null;
         repairAttemptedForMarker = readRuntimeMarker(app);
         packageFile.delete();
-        bridgeFile.delete();
-        droidFile.delete();
+        lockFile.delete();
         probeFile.delete();
         ensureBundledSkill(app);
-        ensureHelperServers(app);
+        ensureReaProbeInstalled(app);
         if (!verifyReaMcpRuntime(app)) {
             throw new IOException("Installed REA MCP did not pass the live 207-tool startup probe");
         }
