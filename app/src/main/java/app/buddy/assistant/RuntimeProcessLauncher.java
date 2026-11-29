@@ -204,7 +204,7 @@ final class RuntimeProcessLauncher {
             if (processDirectory.exists()) {
                 File cmdline = new File(processDirectory, "cmdline");
                 if (!cmdline.isFile() || !cmdline.canRead()) {
-                    throw new IOException("Existing supervisor PID cannot be verified; refusing a duplicate runtime launch");
+                    throw new IllegalStateException("Existing supervisor PID cannot be verified; refusing a duplicate runtime launch");
                 }
                 String raw;
                 try {
