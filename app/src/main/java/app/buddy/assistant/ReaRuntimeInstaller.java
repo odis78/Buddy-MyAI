@@ -139,12 +139,46 @@ final class ReaRuntimeInstaller {
             // Core runtime readiness must not depend on Android storage grants or optional adb diagnostics.
             // A revoked DroidMCP storage grant must never reinstall REA or create another 183 MB backup.
             String output = Linux.exec(context,
-                    "node --version && test -f /root/rea/scripts/rea.mjs && test -d /root/rea/node_modules",
+                    "node --version && test -f /root/rea/scripts/rea.mjs && node --check /root/rea/scripts/rea.mjs "
+                            + "&& node -e 'const p=require(\\"/root/rea/package.json\\"); if(p.version!==\\"" + VERSION + "\\") process.exit(1)' "
+                            + "&& test -d /root/rea/node_modules "
+                            + "&& test -s /root/rea/skills/reverse-engineer-anything/SKILL.md",
                     30);
             return output.contains(NODE_VERSION) && output.trim().endsWith("[exit 0]");
         } catch (Exception ignored) {
             return false;
         }
+    }
+
+    static synchronized boolean verifyReaMcpRuntime(Context context) {
+        Context app = context.getApplicationContext();
+        File marker = new File(Linux.root(app), "root/.buddy-rea-runtime-version");
+        String markerValue;
+        try {
+            markerValue = new String(java.nio.file.Files.readAllBytes(marker.toPath()),
+                    java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception error) {
+            return false;
+        }
+        if (markerValue.equals(verifiedRuntimeMarker)) return true;
+        try {
+            String output = Linux.exec(app,
+                    "cd /root/rea && REA_ROOT=/root/rea "
+                            + "REA_MCP_INPUT_SCHEMA_PROFILE=compact REA_MCP_OUTPUT_SCHEMA_PROFILE=off "
+                            + "REA_MCP_MAX_RESPONSE_BYTES=10485760 "
+                            + "node scripts/rea_tools_list_probe.mjs scripts/rea.mjs "
+                            + "> /tmp/buddy-rea-startup-probe.json "
+                            + "&& test -s /tmp/buddy-rea-startup-probe.json "
+                            + "&& echo REA_MCP_RUNTIME_READY=207/207",
+                    90);
+            if (output.contains("REA_MCP_RUNTIME_READY=207/207")
+                    && output.trim().endsWith("[exit 0]")) {
+                verifiedRuntimeMarker = markerValue;
+                return true;
+            }
+        } catch (Exception ignored) { }
+        verifiedRuntimeMarker = null;
+        return false;
     }
 
     /** Repairs only the pinned source checkout; it never replaces the installed REA runtime. */
