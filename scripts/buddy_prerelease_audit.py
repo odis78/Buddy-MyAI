@@ -34,6 +34,13 @@ require("8766" not in gradle and "8766" not in mcp, "legacy shared port 8766 rei
 
 # Exactly one supervisor implementation; the service owns one supervisor per distinct runtime.
 require("final class RuntimeSupervisor" in supervisor, "single RuntimeSupervisor implementation missing")
+supervisor_declarations = [p for p in (ROOT / "app/src/main/java").rglob("*.java")
+                          if "class RuntimeSupervisor" in p.read_text(encoding="utf-8")]
+require(len(supervisor_declarations) == 1, f"duplicate supervisor implementations: {supervisor_declarations}")
+require("synchronized boolean start()" in supervisor and "synchronized void stop()" in supervisor,
+        "supervisor start/stop lifecycle methods missing")
+require("destroy()" in supervisor and "waitFor(STOP_TIMEOUT_MS" in supervisor,
+        "supervisor must attempt graceful stop and bounded wait before force termination")
 require("private final Process" in supervisor or "Process tunnelProcess" in supervisor,
         "RuntimeSupervisor must own the exact Process handle")
 require("tunnelProcess.isAlive()" in supervisor, "supervisor must verify the owned process is alive")
@@ -53,6 +60,11 @@ require("attemptReaStart" in runtime, "REA recovery path missing")
 require("startBridgeConfigured" in runtime and "startDroidMcpConfigured" in runtime,
         "Bridge/DroidMCP configured launch paths missing")
 require("hasLegacyBridgeConflict" in runtime, "legacy port conflict guard missing")
+legacy_port_arrays = re.findall(r'int\\[\\] legacyPorts = \\{([^}]+)\\}', runtime)
+require(len(legacy_port_arrays) >= 2, "expected legacy-port conflict registries for helper runtimes")
+for group in legacy_port_arrays:
+    ports = {int(value.strip()) for value in group.split(",")}
+    require(18770 not in ports, "Test227 MCP port collides with a legacy runtime port")
 require("preserveOrRejectExistingSupervisor" in launcher, "PID ownership guard missing")
 
 # Readiness must mean protocol-level checks, not just a listening TCP socket.
