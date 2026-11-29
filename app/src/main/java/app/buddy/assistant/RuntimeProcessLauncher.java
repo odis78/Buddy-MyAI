@@ -191,7 +191,7 @@ final class RuntimeProcessLauncher {
      * a dead or unrelated PID marker is retained under a stale name for audit.
      */
     static void preserveOrRejectExistingSupervisor(File pidFile, File binary, File config,
-                                                    File procRoot) throws IOException {
+                                                    File procRoot) {
         if (pidFile == null || !pidFile.exists()) return;
         long pid = -1;
         try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(pidFile))) {
@@ -206,7 +206,12 @@ final class RuntimeProcessLauncher {
                 if (!cmdline.isFile() || !cmdline.canRead()) {
                     throw new IOException("Existing supervisor PID cannot be verified; refusing a duplicate runtime launch");
                 }
-                String raw = new String(Files.readAllBytes(cmdline.toPath()), StandardCharsets.UTF_8);
+                String raw;
+                try {
+                    raw = new String(Files.readAllBytes(cmdline.toPath()), StandardCharsets.UTF_8);
+                } catch (IOException error) {
+                    throw new IllegalStateException("Existing supervisor command line cannot be verified; refusing a duplicate runtime launch", error);
+                }
                 String[] args = raw.split("\\u0000", -1);
                 if (args.length >= 4
                         && binary.getAbsolutePath().equals(args[0])
@@ -221,7 +226,7 @@ final class RuntimeProcessLauncher {
         File stale = new File(pidFile.getParentFile(),
                 pidFile.getName() + ".stale." + System.currentTimeMillis());
         if (!pidFile.renameTo(stale)) {
-            throw new IOException("Stale Buddy supervisor PID marker could not be preserved");
+            throw new IllegalStateException("Stale Buddy supervisor PID marker could not be preserved");
         }
     }
 
