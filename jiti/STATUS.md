@@ -11,7 +11,7 @@ Date: 2026-11-30
 - Diff from the baseline contains only new Jiti files and the Jiti-specific CI workflow; no existing Buddy files are changed.
 - All Jiti application, gateway, tunnel and documentation files are under `jiti/`.
 - Independent Android application ID: `com.jiti.assistant`.
-- The MCP gateway registers only the harmless `jiti_status` tool.
+- The MCP gateway registers only the harmless `jiti_status` tool and rejects non-loopback bind addresses.
 - Gateway defaults to loopback and requires a private `X-Jiti-Bridge-Token` for the local tunnel-client-to-gateway hop.
 - The local bridge token is separate from the MCP `Authorization` header reserved for future ChatGPT OAuth.
 - Stateless Streamable HTTP creates a fresh MCP server/transport per request.
@@ -40,8 +40,10 @@ Date: 2026-11-30
 
 ## Not yet verified
 
-- Latest CI for the new pinned tunnel-client release verification job and gateway hardening commit.
-- Official tunnel-client v0.0.21 release provenance and ARM64 archive/SBOM validation in the new CI job.
+- Official tunnel-client v0.0.21 release provenance, SHA256 manifest, full Linux ARM64 archive, narrow Linux ARM64 runtime archive, and matching SPDX sidecars were verified successfully in CI at commit `ab4d8b3ab49a099539440be145319efd0faa71d1`.
+- The matching Linux AMD64 full CLI passed `--version`, `help quickstart` and `profiles samples list` smoke tests in CI at the same commit.
+- The Android PRoot preflight script passed POSIX shell syntax validation in CI at commit `93c987070fb0e791652b6e9128307bc1f0282b6a`.
+- Gateway hardening tests for parser errors, request size, non-loopback bind rejection and MCP protocol behavior are pending the newest CI run.
 - MCP initialize / tools/list / tools/call against a live client (the automated gateway integration test passed in CI; a real external tunnel client remains untested).
 - Official tunnel-client v0.0.21 execution inside the target Android PRoot environment.
 - Live Termux/PRoot preflight. The connected Termux diagnostic bridge currently returns HTTP 429; no phone, Termux process, resolver file or existing tunnel configuration was changed.
@@ -52,7 +54,7 @@ Date: 2026-11-30
 
 ## Next implementation order
 
-1. Confirm CI passes for the new official-release verification job and gateway hardening tests.
+1. Confirm the latest CI run passes the gateway hardening tests and Android build.
 2. When the read-only Termux diagnostic bridge is reachable again, run `sh jiti/tunnel/preflight.sh` in the intended Jiti PRoot environment; do not alter existing tunnel profiles or DNS.
 3. Use the official full CLI to validate a Jiti-only profile and test the pinned v0.0.21 ARM64 binary; only then implement the supervisor and OAuth-compatible MCP authorization metadata.
 4. Add the Jiti tunnel supervisor and health proof state machine.
