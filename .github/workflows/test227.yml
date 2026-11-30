@@ -596,7 +596,7 @@ jobs:
             rc=$?
             printf "%s\n" "$rc" > "$RUNNER_TEMP/emulator.exit-code"
             exit "$rc"
-          ' buddy-emulator-trace "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -accel off -qemu -cpu cortex-a57 -machine type=virt,gic-version=2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          ' buddy-emulator-trace "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -feature -Vulkan -accel off -qemu -cpu cortex-a57 -machine type=virt,gic-version=2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           EMULATOR_PID=$!
           echo "ANDROID_EMULATOR_PID=$EMULATOR_PID"
           for i in $(seq 1 30); do
