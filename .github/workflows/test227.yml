@@ -457,6 +457,21 @@ jobs:
           #!/usr/bin/env bash
           set -euo pipefail
           REAL_QEMU="${QEMU_REAL_BIN:?QEMU_REAL_BIN must point to the preserved vendor binary}"
+          # This community ARM64 emulator package lacks Google's optional Xlib
+          # preload shim. Do not pass its dangling LD_PRELOAD into QEMU.
+          if [[ -n "${LD_PRELOAD:-}" ]]; then
+            IFS=: read -r -a preload_entries <<< "$LD_PRELOAD"
+            kept_preloads=()
+            for preload in "${preload_entries[@]}"; do
+              [[ -z "$preload" ]] && continue
+              if [[ -f "$preload" ]]; then kept_preloads+=("$preload"); fi
+            done
+            if (("${#kept_preloads[@]}" > 0)); then
+              export LD_PRELOAD="$(IFS=:; echo "${kept_preloads[*]}")"
+            else
+              unset LD_PRELOAD
+            fi
+          fi
           args=()
           while (($#)); do
             if [[ "$1" == "-cpu" && "${2:-}" == "host" ]]; then
