@@ -445,29 +445,22 @@ jobs:
           # keep the vendor binary under a separate immutable filename.
           QEMU_BIN="$ANDROID_HOME/emulator/qemu/linux-aarch64/qemu-system-aarch64-headless"
           QEMU_VENDOR_BIN="${QEMU_BIN}.buddy-vendor.bin"
-          QEMU_REAL_BIN="${QEMU_BIN}.buddy-vendor-real.bin"
-          # Previous emulator logs proved that the launcher selects this exact temporary path.
-          # Raw emulator logs proved that the launcher executes the path stored in
-          # BUDDY_QEMU_VENDOR_ORIGINAL. Put the wrapper at that exact path and keep
-          # the vendor ELF at a separate path to avoid recursion.
           QEMU_LAUNCHER_BIN="$RUNNER_TEMP/qemu-vendor-original-binary.bin"
-          BUDDY_QEMU_VENDOR_ORIGINAL="$QEMU_LAUNCHER_BIN"
+          # The previous raw QEMU log proved the launcher bypassed the wrapper and
+          # executed BUDDY_QEMU_REAL_BINARY directly. Make THAT exact path the wrapper.
+          # Preserve the vendor ELF at a distinct immutable path.
           BUDDY_QEMU_REAL_BINARY="$RUNNER_TEMP/qemu-vendor-original-real-binary.bin"
+          BUDDY_QEMU_VENDOR_ELF="$RUNNER_TEMP/qemu-vendor-original-elf.bin"
           test -x "$QEMU_BIN"
-          mv "$QEMU_BIN" "$BUDDY_QEMU_REAL_BINARY"
-          export BUDDY_QEMU_VENDOR_ORIGINAL BUDDY_QEMU_REAL_BINARY
-          export QEMU_REAL_BIN
-          test -x "$BUDDY_QEMU_REAL_BINARY"
-          test ! -e "${QEMU_BIN}.buddy-vendor-original.bin"
-          test ! -e "$QEMU_LAUNCHER_BIN"
-          # Intercept canonical, vendor-suffixed, and the exact launcher-selected path.
-          for QEMU_WRAPPER_BIN in "$QEMU_BIN" "$QEMU_VENDOR_BIN" "$QEMU_REAL_BIN" "$QEMU_LAUNCHER_BIN"; do
+          mv "$QEMU_BIN" "$BUDDY_QEMU_VENDOR_ELF"
+          export BUDDY_QEMU_REAL_BINARY BUDDY_QEMU_VENDOR_ELF
+          BUDDY_QEMU_VENDOR_ORIGINAL="$QEMU_LAUNCHER_BIN"
+          export BUDDY_QEMU_VENDOR_ORIGINAL
+          for QEMU_WRAPPER_BIN in "$QEMU_BIN" "$QEMU_VENDOR_BIN" "$QEMU_LAUNCHER_BIN" "$BUDDY_QEMU_REAL_BINARY"; do
             cat > "$QEMU_WRAPPER_BIN" <<'QEMU_WRAPPER'
           #!/usr/bin/env bash
           set -euo pipefail
-          REAL_QEMU="${BUDDY_QEMU_REAL_BINARY:?BUDDY_QEMU_REAL_BINARY must point to the preserved vendor binary}"
-          # This community ARM64 emulator package lacks Google's optional Xlib
-          # preload shim. Do not pass its dangling LD_PRELOAD into QEMU.
+          REAL_QEMU="${BUDDY_QEMU_VENDOR_ELF:?BUDDY_QEMU_VENDOR_ELF must point to the preserved vendor ELF}"
           if [[ -n "${LD_PRELOAD:-}" ]]; then
             IFS=: read -r -a preload_entries <<< "$LD_PRELOAD"
             kept_preloads=()
@@ -494,15 +487,32 @@ jobs:
               shift
             fi
           done
-          printf '%s\n' "${args[@]}" > "${RUNNER_TEMP:?}/qemu-effective-argv.txt"
+          printf '%s\\n' "${args[@]}" > "${RUNNER_TEMP:?}/qemu-effective-argv.txt"
           exec "$REAL_QEMU" "${args[@]}"
           QEMU_WRAPPER
             chmod 0755 "$QEMU_WRAPPER_BIN"
             test -x "$QEMU_WRAPPER_BIN"
           done
-          test -x "$QEMU_REAL_BIN"
-          test -x "$QEMU_LAUNCHER_BIN"
-          test -x "$BUDDY_QEMU_REAL_BINARY"
+          export QEMU_REAL_BIN="$BUDDY_QEMU_REAL_BINARY"
+          export QEMU_VENDOR_BINARY="$QEMU_LAUNCHER_BIN"
+          export ANDROID_I_WANT_MY_TCG=yes
+          # Verify the exact path used by the launcher rewrites BOTH KVM-only defaults.
+          cat > "$RUNNER_TEMP/qemu-argv-probe" <<'QEMU_PROBE'
+          #!/usr/bin/env bash
+          printf '%s\\n' "$@" > "$RUNNER_TEMP/qemu-probe-argv.txt"
+          QEMU_PROBE
+          chmod 0755 "$RUNNER_TEMP/qemu-argv-probe"
+          export BUDDY_QEMU_VENDOR_ELF="$RUNNER_TEMP/qemu-argv-probe"
+          "$BUDDY_QEMU_REAL_BINARY" -cpu host -machine type=virt -version
+          grep -Fx -- '-cpu' "$RUNNER_TEMP/qemu-probe-argv.txt"
+          grep -Fx 'cortex-a57' "$RUNNER_TEMP/qemu-probe-argv.txt"
+          grep -Fx -- '-machine' "$RUNNER_TEMP/qemu-probe-argv.txt"
+          grep -Fx 'type=virt,gic-version=2' "$RUNNER_TEMP/qemu-probe-argv.txt"
+          ! grep -Fx 'host' "$RUNNER_TEMP/qemu-probe-argv.txt"
+          export BUDDY_QEMU_VENDOR_ELF="$RUNNER_TEMP/qemu-vendor-original-elf.bin"
+          unset QEMU_VENDOR_BINARY QEMU_REAL_BIN
+          export QEMU_VENDOR_BINARY="$QEMU_LAUNCHER_BIN"
+          export QEMU_REAL_BIN="$BUDDY_QEMU_REAL_BINARY"
           export LD_LIBRARY_PATH="$ANDROID_HOME/emulator/lib64:$ANDROID_HOME/emulator/lib64/qt/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           echo "ANDROID_EMULATOR_LIBRARY_PATH=$LD_LIBRARY_PATH"
           echo "========== QEMU EXECUTABLE IDENTITY =========="
