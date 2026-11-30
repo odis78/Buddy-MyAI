@@ -26,14 +26,14 @@ Date: 2026-11-30
 
 - GitHub branch and diff verified: all Jiti changes are additive; no pre-existing files were modified.
 - Local source checkout/build attempt was blocked because this execution environment could not resolve github.com. No local build result is claimed.
-- GitHub Actions workflow was added for independent TypeScript and Android builds; its run result has not yet been verified.
+- GitHub Actions workflow runs independent TypeScript and Android builds; the gateway job now also runs a Node integration test covering token rejection, MCP initialize, tools/list and the harmless status call. The workflow run result has not yet been verified.
 - No APK has been built, signed, installed or released.
 
 ## Not yet verified
 
 - Android Gradle build.
 - TypeScript dependency installation and typecheck.
-- MCP initialize / tools/list / tools/call against a live client.
+- MCP initialize / tools/list / tools/call against a live client (an automated integration test is now committed, pending CI execution).
 - Official tunnel-client execution inside the target Android PRoot environment.
 - ChatGPT custom MCP OAuth connection and workspace association.
 - End-to-end tunnel health and remote tool call.
@@ -42,7 +42,7 @@ Date: 2026-11-30
 
 ## Next implementation order
 
-1. Confirm CI compilation and correct any build errors.
+1. Confirm CI compilation and the new gateway integration test, then correct any build errors.
 2. Test the official tunnel-client binary in the target Linux/PRoot environment without touching existing tunnel profiles.
 3. Implement OAuth-compatible MCP auth and per-tool authorization metadata.
 4. Add the Jiti tunnel supervisor and health proof state machine.
