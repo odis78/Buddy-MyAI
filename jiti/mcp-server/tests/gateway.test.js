@@ -70,7 +70,7 @@ test("gateway enforces local token and serves stateless MCP tools", async () => 
     }
     const payload = await response.text();
     if (response.headers.get("content-type")?.includes("text/event-stream")) {
-      const dataLine = payload.split("\\n").find((line) => line.startsWith("data:"));
+      const dataLine = payload.split(/\\r?\\n/).find((line) => line.startsWith("data:"));
       if (!dataLine) throw new Error(`MCP SSE response did not contain a data event: ${payload}`);
       return JSON.parse(dataLine.slice(5).trim());
     }
