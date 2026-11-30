@@ -80,6 +80,28 @@ test("gateway enforces local token and serves stateless MCP tools", async () => 
   try {
     await waitForServer();
 
+    const malformed = await fetch(`${base}/mcp`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-jiti-bridge-token": token
+      },
+      body: "{invalid-json"
+    });
+    assert.equal(malformed.status, 400);
+    assert.deepEqual(await malformed.json(), { error: "invalid_request" });
+
+    const tooLarge = await fetch(`${base}/mcp`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-jiti-bridge-token": token
+      },
+      body: JSON.stringify({ data: "x".repeat(70_000) })
+    });
+    assert.equal(tooLarge.status, 413);
+    assert.deepEqual(await tooLarge.json(), { error: "request_too_large" });
+
     const denied = await fetch(`${base}/mcp`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -147,4 +169,25 @@ test("gateway enforces local token and serves stateless MCP tools", async () => 
       }, 2_000);
     });
   }
+});
+
+
+test("gateway refuses non-loopback bind addresses", async () => {
+  const child = spawn(process.execPath, ["dist/server.js"], {
+    env: {
+      ...process.env,
+      JITI_MCP_HOST: "0.0.0.0",
+      JITI_MCP_PORT: "18001",
+      JITI_MCP_TOKEN: "test-token-that-is-at-least-32-characters-long"
+    },
+    stdio: ["ignore", "ignore", "pipe"]
+  });
+  const exitCode = await new Promise((resolve) => {
+    child.once("exit", (code) => resolve(code));
+    setTimeout(() => {
+      child.kill("SIGKILL");
+      resolve(null);
+    }, 3_000);
+  });
+  assert.equal(exitCode, 1);
 });
