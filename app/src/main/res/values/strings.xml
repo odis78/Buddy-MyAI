@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Every text Buddy shows, in English. Translations: res/values-<language>/strings.xml (see CONTRIBUTING.md). -->
 <resources>
-    <string name="app_name" translatable="false">Buddy</string>
-    <string name="service_label">Buddy assistant</string>
-    <string name="service_description">Shows the Buddy chat bubble and lets the agent you choose (Claude Code, Codex, OpenCode, Antigravity or Grok), running inside Buddy on this phone, read the screen and tap, type and scroll for you. Nothing leaves the phone except what the agent itself sends to its AI service (Anthropic, OpenAI, Google, xAI or your OpenCode model\'s provider).</string>
+    <string name="app_name" translatable="false">GT</string>
+    <string name="service_label">GT assistant</string>
+    <string name="service_description">Shows the GT chat bubble and lets the agent you choose (Claude Code, Codex, OpenCode, Antigravity or Grok), running inside GT on this phone, read the screen and tap, type and scroll for you. Nothing leaves the phone except what the agent itself sends to its AI service (Anthropic, OpenAI, Google, xAI or your OpenCode model\'s provider).</string>
 
     <!-- ===== First run (OnboardingActivity), the Chats home screen (MainActivity), updates, appearance ===== -->
 
@@ -23,7 +23,7 @@
     <string name="onboarding_stuck">Stuck?</string>
 
     <!-- Guide, welcome screen. -->
-    <string name="onboarding_welcome_title">Meet Buddy</string>
+    <string name="onboarding_welcome_title">Meet GT</string>
     <string name="onboarding_welcome_text">A chat bubble that can use your phone for you.</string>
     <string name="onboarding_welcome_ask_title">Ask in plain words</string>
     <!-- Two example requests a user could type. Translate them naturally and use your language's quotation marks. -->
@@ -61,9 +61,9 @@
     <string name="onboarding_recommended">recommended</string>
 
     <!-- Guide, step: turn on Buddy's accessibility service. -->
-    <string name="onboarding_access_title">Let Buddy see and tap</string>
+    <string name="onboarding_access_title">Let GT see and tap</string>
     <string name="onboarding_access_done">Accessibility is on.</string>
-    <string name="onboarding_access_text">Buddy\'s accessibility service shows the bubble and lets the agent read the screen, tap and type, only when you ask it to do something.</string>
+    <string name="onboarding_access_text">GT\'s accessibility service shows the bubble and lets the agent read the screen, tap and type, only when you ask it to do something.</string>
     <!-- %1$s = the agent's name (Claude Code or Codex); %2$s = the company it sends to (Anthropic or OpenAI). -->
     <string name="onboarding_access_privacy">Nothing leaves the phone except what %1$s sends to %2$s to answer you. Sending, posting, buying and deleting always ask for your OK first.</string>
     <!-- Same as onboarding_access_privacy, when both Claude Code and Codex are set up. -->
@@ -169,7 +169,7 @@
     <!-- Floating button that starts a chat, and the title of the sheet that picks its agent. Keep short. -->
     <string name="main_new_chat">New chat</string>
     <!-- Small lowercase mono status under the app name when Buddy is ready. %1$s = Buddy's local server address (127.0.0.1:8765). -->
-    <string name="main_status_ready">ready · %1$s</string>
+    <string name="main_status_ready">GT ready · %1$s</string>
     <!-- Small lowercase mono status while setup isn't finished: %1$d steps done out of %2$d. -->
     <string name="main_status_setup">setup %1$d/%2$d</string>
     <string name="main_setup_title">Finish setup to run chats</string>
