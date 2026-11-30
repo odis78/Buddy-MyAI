@@ -433,11 +433,15 @@ jobs:
           # CPU model. Keep the original binary alongside it for traceability.
           QEMU_BIN="$ANDROID_HOME/emulator/qemu/linux-aarch64/qemu-system-aarch64-headless"
           test -x "$QEMU_BIN"
-          mv "$QEMU_BIN" "${QEMU_BIN}.buddy-real"
-          cat > "$QEMU_BIN" <<'QEMU_WRAPPER'
+          # The emulator launcher resolves the QEMU executable to the
+          # .buddy-real path before exec. Put the wrapper at that resolved
+          # path, retain the original binary as .buddy-real.original, and
+          # make the canonical path resolve to the wrapper as well.
+          mv "$QEMU_BIN" "${QEMU_BIN}.buddy-real.original"
+          cat > "${QEMU_BIN}.buddy-real" <<'QEMU_WRAPPER'
           #!/usr/bin/env bash
           set -euo pipefail
-          REAL_QEMU="${BASH_SOURCE[0]}.buddy-real"
+          REAL_QEMU="${BASH_SOURCE[0]}.original"
           args=()
           while (($#)); do
             if [[ "$1" == "-cpu" && "${2:-}" == "host" ]]; then
@@ -451,9 +455,11 @@ jobs:
           printf '%s\\n' "${args[@]}" > "${RUNNER_TEMP:?}/qemu-effective-argv.txt"
           exec "$REAL_QEMU" "${args[@]}"
           QEMU_WRAPPER
-          chmod 0755 "$QEMU_BIN"
+          chmod 0755 "${QEMU_BIN}.buddy-real"
+          ln -s "${QEMU_BIN}.buddy-real" "$QEMU_BIN"
           test -x "$QEMU_BIN"
           test -x "${QEMU_BIN}.buddy-real"
+          test -x "${QEMU_BIN}.buddy-real.original"
           export LD_LIBRARY_PATH="$ANDROID_HOME/emulator/lib64:$ANDROID_HOME/emulator/lib64/qt/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           echo "ANDROID_EMULATOR_LIBRARY_PATH=$LD_LIBRARY_PATH"
           export ANDROID_I_WANT_MY_TCG=yes
