@@ -452,8 +452,6 @@ jobs:
           mv "$QEMU_BIN" "$QEMU_VENDOR_BINARY"
           export QEMU_VENDOR_BINARY
           export QEMU_REAL_BIN
-          export QEMU_REAL_BIN
-          test -x "$QEMU_REAL_BIN"
           # The Android emulator launcher selects the discovered vendor-suffixed
           # QEMU path, not only the canonical path. Intercept both executable names.
           for QEMU_WRAPPER_BIN in "$QEMU_BIN" "$QEMU_VENDOR_BIN" "$QEMU_LAUNCHER_BIN"; do
@@ -493,6 +491,7 @@ jobs:
             test -x "$QEMU_WRAPPER_BIN"
           done
           test -x "$QEMU_REAL_BIN"
+          test -x "$QEMU_VENDOR_BINARY"
           export LD_LIBRARY_PATH="$ANDROID_HOME/emulator/lib64:$ANDROID_HOME/emulator/lib64/qt/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           echo "ANDROID_EMULATOR_LIBRARY_PATH=$LD_LIBRARY_PATH"
           echo "========== QEMU EXECUTABLE IDENTITY =========="
@@ -505,11 +504,12 @@ jobs:
           printf '%s\n' "$@" > "$RUNNER_TEMP/qemu-probe-argv.txt"
           QEMU_PROBE
           chmod 0755 "$RUNNER_TEMP/qemu-argv-probe"
-          export QEMU_REAL_BIN="$RUNNER_TEMP/qemu-argv-probe"
+          export QEMU_VENDOR_BINARY="$RUNNER_TEMP/qemu-argv-probe"
           "$QEMU_BIN" -cpu host -version
           grep -Fx -- '-cpu' "$RUNNER_TEMP/qemu-probe-argv.txt"
           grep -Fx 'cortex-a57' "$RUNNER_TEMP/qemu-probe-argv.txt"
           ! grep -Fx 'host' "$RUNNER_TEMP/qemu-probe-argv.txt"
+          export QEMU_VENDOR_BINARY="${QEMU_BIN}.buddy-vendor-original.bin"
           export QEMU_REAL_BIN="$QEMU_LAUNCHER_BIN"
           export ANDROID_I_WANT_MY_TCG=yes
           # The launcher itself inherits LD_PRELOAD before it starts QEMU.
