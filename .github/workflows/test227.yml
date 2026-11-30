@@ -599,7 +599,15 @@ jobs:
             echo "set pagination off"
             echo "set confirm off"
             echo "handle all nostop noprint pass"
+            echo "handle SIGSEGV stop print nopass"
+            echo "handle SIGBUS stop print nopass"
+            echo "handle SIGABRT stop print nopass"
+            echo "handle SIGILL stop print nopass"
             echo "run"
+            echo "info threads"
+            echo "thread apply all bt full"
+            echo "info registers"
+            echo "x/16i $pc"
           } > "$RUNNER_TEMP/emulator-gdb.txt"
           # Capture the actual inferior exit status while retaining the complete
           # GDB/emulator diagnostic stream in emulator.log.
