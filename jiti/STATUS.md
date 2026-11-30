@@ -29,12 +29,14 @@ Date: 2026-11-30
 - GitHub Actions gateway job passed TypeScript typecheck, compilation and the integration test for token rejection, MCP initialize, tools/list, status call, oversized JSON structures and oversized batches at commit `e57a408b513c0c053f50fc216d11d66ab3f67d87`.
 - Dependency installation at that commit reported zero known vulnerabilities after upgrading the MCP SDK to 1.32.2 and removing the unused direct Zod dependency.
 - Android `assembleDebug` completed successfully in CI at commit `4eb43473bd0e6dd62511dcc2a9f3bdd08938bf04`; the Android source has not changed since that build.
-- A temporary seven-day debug APK artifact upload and an explicit high-severity npm audit gate have been added to the workflow; the latest run is still in progress.
-- A debug APK was successfully assembled by CI, but no release APK has been signed, installed or published. The artifact upload is awaiting the latest CI run.
+- The explicit `npm audit --audit-level=high` gate passed in CI at commit `a08ebb2971b7025c5176a6c38be31118faedf64e`.
+- Android `assembleDebug` and the seven-day artifact upload passed in CI at commit `1664e7da2d7f6a46842dce9b1b4d294fe98f09d1`.
+- Retrieved and inspected the CI artifact: debug APK size 6,857,797 bytes; SHA-256 `ec22fdafce26a1bb2edd72aaae6b78d89b9ffec02ef90f048a4e021bfe085d42`.
+- No release APK has been signed with a persistent Jiti signing key, installed on the phone or published. The available APK is a debug build with the `.debug` application ID suffix.
 
 ## Not yet verified
 
-- Android Gradle build.
+- Latest Android Gradle build on the newest documentation-only branch commit (the Android source has not changed since the successful build).
 - Latest end-to-end CI after the artifact-upload and explicit npm audit-gate changes.
 - MCP initialize / tools/list / tools/call against a live client (the automated gateway integration test passed in CI; a real external tunnel client remains untested).
 - Official tunnel-client execution inside the target Android PRoot environment.
@@ -45,7 +47,7 @@ Date: 2026-11-30
 
 ## Next implementation order
 
-1. Finish the latest CI run, confirm the explicit dependency-audit gate and retrieve the temporary debug APK artifact.
+1. Confirm the latest branch CI run finishes cleanly; then continue with the isolated Secure MCP Tunnel runtime test in a separate Jiti PRoot profile.
 2. Test the official tunnel-client binary in the target Linux/PRoot environment without touching existing tunnel profiles.
 3. Implement OAuth-compatible MCP auth and per-tool authorization metadata.
 4. Add the Jiti tunnel supervisor and health proof state machine.
