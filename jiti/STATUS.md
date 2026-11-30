@@ -12,6 +12,7 @@ Date: 2026-11-30
 - All Jiti application, gateway, tunnel and documentation files are under `jiti/`.
 - Independent Android application ID: `com.jiti.assistant`.
 - The MCP gateway registers only the harmless `jiti_status` tool and rejects non-loopback bind addresses.
+- Gateway now separates `/healthz` liveness from `/readyz` local-listener readiness; the latter explicitly reports `local_gateway_only` and does not imply a remote tunnel is connected.
 - Gateway defaults to loopback and requires a private `X-Jiti-Bridge-Token` for the local tunnel-client-to-gateway hop.
 - The local bridge token is separate from the MCP `Authorization` header reserved for future ChatGPT OAuth.
 - Stateless Streamable HTTP creates a fresh MCP server/transport per request.
@@ -51,6 +52,7 @@ Date: 2026-11-30
 - End-to-end tunnel health and remote tool call.
 - Android Accessibility, Shizuku, ADB and Termux adapters.
 - APK signing, update and rollback behavior.
+- Latest readiness endpoint implementation and regression tests are awaiting the newest GitHub Actions run; do not claim these new tests passed until that run completes.
 
 ## Next implementation order
 
@@ -63,3 +65,11 @@ Date: 2026-11-30
 7. Add terminal access behind explicit, scoped approvals.
 8. Add bounded subagent coordination.
 9. Add signed update manifests and in-place APK update validation.
+
+## Latest incremental work
+
+- Added explicit local gateway readiness semantics: `/healthz` reports process liveness; `/readyz` becomes ready only after the listener binds and returns `scope: local_gateway_only`.
+- Added integration assertions for both endpoints and documented that neither proves OpenAI tunnel connectivity.
+- Kept the MCP tool catalog status-only and retained loopback-only binding.
+- CI runs #51-#53 were triggered by these changes; the newest run is #53 for commit `e0d5565250600f1522e3fb434ecf4ea09638e734` and is queued at the time of this status update.
+- The Termux diagnostic bridge remains unavailable with HTTP 429; no existing phone or tunnel state was changed.
