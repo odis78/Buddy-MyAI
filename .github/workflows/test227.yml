@@ -508,6 +508,21 @@ jobs:
           ! grep -Fx 'host' "$RUNNER_TEMP/qemu-probe-argv.txt"
           export QEMU_REAL_BIN="${QEMU_BIN}.buddy-vendor-real.bin"
           export ANDROID_I_WANT_MY_TCG=yes
+          # The launcher itself inherits LD_PRELOAD before it starts QEMU.
+          # Filter absent optional shims here, not only inside the QEMU wrapper.
+          if [[ -n "${LD_PRELOAD:-}" ]]; then
+            IFS=: read -r -a launcher_preloads <<< "$LD_PRELOAD"
+            kept_launcher_preloads=()
+            for preload in "${launcher_preloads[@]}"; do
+              [[ -z "$preload" ]] && continue
+              if [[ -f "$preload" ]]; then kept_launcher_preloads+=("$preload"); fi
+            done
+            if (("${#kept_launcher_preloads[@]}" > 0)); then
+              export LD_PRELOAD="$(IFS=:; echo "${kept_launcher_preloads[*]}")"
+            else
+              unset LD_PRELOAD
+            fi
+          fi
           nohup "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel off -qemu -machine type=virt,gic-version=2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           EMULATOR_PID=$!
           echo "ANDROID_EMULATOR_PID=$EMULATOR_PID"
