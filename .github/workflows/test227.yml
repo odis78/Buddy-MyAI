@@ -445,10 +445,13 @@ jobs:
           # keep the vendor binary under a separate immutable filename.
           QEMU_BIN="$ANDROID_HOME/emulator/qemu/linux-aarch64/qemu-system-aarch64-headless"
           QEMU_VENDOR_BIN="${QEMU_BIN}.buddy-vendor.bin"
-          QEMU_REAL_BIN="$ANDROID_HOME/emulator/qemu/linux-aarch64/buddy-vendor-original.bin"
-          QEMU_LAUNCHER_BIN="${QEMU_BIN}.buddy-vendor-real.bin"
+          QEMU_REAL_BIN="${QEMU_BIN}.buddy-vendor-real.bin"
+          QEMU_LAUNCHER_BIN="$QEMU_REAL_BIN"
           test -x "$QEMU_BIN"
-          mv "$QEMU_BIN" "$QEMU_REAL_BIN"
+          QEMU_VENDOR_BINARY="${QEMU_BIN}.buddy-vendor-original.bin"
+          mv "$QEMU_BIN" "$QEMU_VENDOR_BINARY"
+          export QEMU_VENDOR_BINARY
+          export QEMU_REAL_BIN
           export QEMU_REAL_BIN
           test -x "$QEMU_REAL_BIN"
           # The Android emulator launcher selects the discovered vendor-suffixed
@@ -457,7 +460,7 @@ jobs:
             cat > "$QEMU_WRAPPER_BIN" <<'QEMU_WRAPPER'
           #!/usr/bin/env bash
           set -euo pipefail
-          REAL_QEMU="${QEMU_REAL_BIN:?QEMU_REAL_BIN must point to the preserved vendor binary}"
+          REAL_QEMU="${QEMU_VENDOR_BINARY:?QEMU_VENDOR_BINARY must point to the preserved vendor binary}"
           # This community ARM64 emulator package lacks Google's optional Xlib
           # preload shim. Do not pass its dangling LD_PRELOAD into QEMU.
           if [[ -n "${LD_PRELOAD:-}" ]]; then
@@ -507,7 +510,7 @@ jobs:
           grep -Fx -- '-cpu' "$RUNNER_TEMP/qemu-probe-argv.txt"
           grep -Fx 'cortex-a57' "$RUNNER_TEMP/qemu-probe-argv.txt"
           ! grep -Fx 'host' "$RUNNER_TEMP/qemu-probe-argv.txt"
-          export QEMU_REAL_BIN="$ANDROID_HOME/emulator/qemu/linux-aarch64/buddy-vendor-original.bin"
+          export QEMU_REAL_BIN="$QEMU_LAUNCHER_BIN"
           export ANDROID_I_WANT_MY_TCG=yes
           # The launcher itself inherits LD_PRELOAD before it starts QEMU.
           # Filter absent optional shims here, not only inside the QEMU wrapper.
