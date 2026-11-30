@@ -73,12 +73,12 @@ jobs:
           mkdir -p dist
           apk=$(find app/build/outputs/apk/github/release -name '*.apk' | head -1)
           cp "$apk" "dist/gt-${GITHUB_REF_NAME//\//-}.apk"
-          # fixed name too, so releases/latest/download/buddy.apk always gets the newest version
+          # fixed name too, so releases/latest/download/gt.apk always gets the newest version
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then cp "$apk" dist/gt.apk; fi
           fd=$(find app/build/outputs/apk/fdroid/release -name '*.apk' | head -1)
           # named so nobody picks it by mistake: it doesn't update itself (F-Droid's Binaries line must match this name)
           cp "$fd" "dist/fdroid-check-only-gt-${GITHUB_REF_NAME//\//-}.apk"
-          echo "FDROID_APK=$PWD/dist/fdroid-check-only-${GITHUB_REF_NAME//\//-}.apk" >> "$GITHUB_ENV"
+          echo "FDROID_APK=$PWD/dist/fdroid-check-only-gt-${GITHUB_REF_NAME//\//-}.apk" >> "$GITHUB_ENV"
           if [[ "$GITHUB_REF" == refs/heads/test/* || "$GITHUB_REF" == refs/heads/feature/* || "$GITHUB_EVENT_NAME" == pull_request ]]; then
             test_apk=$(find app/build/outputs/apk/github/debug -name '*.apk' | head -1)
             cp "$test_apk" dist/gt-test.apk
