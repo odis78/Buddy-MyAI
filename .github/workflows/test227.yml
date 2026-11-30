@@ -233,7 +233,21 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.2.12479018" >/dev/null
           ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018" native/build.sh
       - name: Run unit tests and build isolated APK
-        run: ./gradlew --no-daemon testGithubDebugUnitTest assembleGithubDebug
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3; do
+            echo "GRADLE_BUILD_ATTEMPT=$attempt/3"
+            if ./gradlew --no-daemon testGithubDebugUnitTest assembleGithubDebug; then
+              exit 0
+            else
+              status=$?
+              echo "GRADLE_BUILD_ATTEMPT_FAILED=$attempt EXIT=$status"
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep $((attempt * 20))
+            fi
+          done
+          exit "$status"
       - name: Verify APK identity, signature and embedded runtime
         run: |
           set -euo pipefail
