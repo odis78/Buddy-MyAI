@@ -86,7 +86,7 @@ jobs:
           ls -l dist
 
       - name: Verify installable test APK
-        if: startsWith(github.ref, 'refs/heads/test/') || github.event_name == 'pull_request'
+        if: startsWith(github.ref, 'refs/heads/test/') || startsWith(github.ref, 'refs/heads/feature/') || github.event_name == 'pull_request'
         run: |
           test_apk=dist/gt-test.apk
           export PATH="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1):$PATH"
