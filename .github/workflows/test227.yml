@@ -438,10 +438,12 @@ jobs:
           # path, retain the original binary as .buddy-real.original, and
           # make the canonical path resolve to the wrapper as well.
           mv "$QEMU_BIN" "${QEMU_BIN}.buddy-real.original"
+          export QEMU_REAL_BIN="${QEMU_BIN}.buddy-real.original"
+          test -x "$QEMU_REAL_BIN"
           cat > "${QEMU_BIN}.buddy-real" <<'QEMU_WRAPPER'
           #!/usr/bin/env bash
           set -euo pipefail
-          REAL_QEMU="${BASH_SOURCE[0]}.original"
+          REAL_QEMU="${QEMU_REAL_BIN:?QEMU_REAL_BIN must point to the preserved original binary}"
           args=()
           while (($#)); do
             if [[ "$1" == "-cpu" && "${2:-}" == "host" ]]; then
