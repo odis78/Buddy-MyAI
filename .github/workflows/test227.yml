@@ -468,7 +468,7 @@ jobs:
           # so do not pass emulator-launcher-only flags to the binary preflight.
           cat > "$RUNNER_TEMP/qemu-argv-probe" <<'QEMU_PROBE'
           #!/usr/bin/env bash
-          printf '%s\\n' "$@" > "$RUNNER_TEMP/qemu-probe-argv.txt"
+          printf '%s\n' "$@" > "$RUNNER_TEMP/qemu-probe-argv.txt"
           QEMU_PROBE
           chmod 0755 "$RUNNER_TEMP/qemu-argv-probe"
           export QEMU_REAL_BIN="$RUNNER_TEMP/qemu-argv-probe"
