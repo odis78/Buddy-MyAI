@@ -54,3 +54,10 @@ jobs:
           gradle-version: "8.13"
       - name: Assemble isolated Jiti debug APK
         run: gradle -p jiti/android :app:assembleDebug
+      - name: Publish temporary debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jiti-debug-apk
+          path: jiti/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
