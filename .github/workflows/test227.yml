@@ -560,14 +560,14 @@ jobs:
           # Remove the probe output so the next file can only come from the real emulator QEMU launch.
           rm -f "$RUNNER_TEMP/qemu-effective-argv.txt" "$RUNNER_TEMP/emulator.exit-code" "$RUNNER_TEMP"/emulator.strace*
           {
-            echo "LD_PRELOAD=\${LD_PRELOAD:-<unset>}"
+            echo "LD_PRELOAD=${LD_PRELOAD:-<unset>}"
             echo "ANDROID_HOME=$ANDROID_HOME"
             echo "QEMU_REAL_BIN=$QEMU_REAL_BIN"
             echo "QEMU_VENDOR_BINARY=$QEMU_VENDOR_BINARY"
             echo "===== emulator libraries ====="
             ldd "$ANDROID_HOME/emulator/emulator" || true
             echo "===== StubXlib candidates ====="
-            find "$ANDROID_HOME/emulator" \\( -type f -o -type l \\) -name 'libStubXlib.so' -print || true
+            find "$ANDROID_HOME/emulator" -name 'libStubXlib.so' -print || true
             echo "===== QEMU libraries ====="
             ldd "$BUDDY_QEMU_VENDOR_ELF" || true
           } > "$RUNNER_TEMP/emulator-runtime-inventory.txt" 2>&1
@@ -576,7 +576,7 @@ jobs:
             set +e
             strace -ff -tt -s 256 -o "$RUNNER_TEMP/emulator.strace" "$@"
             rc=$?
-            printf "%s\\n" "$rc" > "$RUNNER_TEMP/emulator.exit-code"
+            printf "%s\n" "$rc" > "$RUNNER_TEMP/emulator.exit-code"
             exit "$rc"
           ' buddy-emulator-trace "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel off > "$RUNNER_TEMP/emulator.log" 2>&1 &
           EMULATOR_PID=$!
