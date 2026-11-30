@@ -18,7 +18,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.buddy.myai"
+        applicationId = "app.buddy.myai.gt"
         minSdk = 30
         targetSdk = 36
         versionCode = appVersionCode
@@ -57,7 +57,7 @@ android {
     buildTypes {
         debug {
             // Keep this test build beside both the installed release and the previous test APK.
-            applicationIdSuffix = ".gt.test"
+            applicationIdSuffix = ".test"
             versionNameSuffix = "-test"
         }
         release {
