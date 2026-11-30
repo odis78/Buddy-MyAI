@@ -38,7 +38,7 @@ function isWithinJsonBudget(
   if (budget.nodes > 2048 || depth > 16) return false;
   if (typeof value === "string") return value.length <= 16_384;
   if (Array.isArray(value)) {
-    return value.length <= 64 && value.every((item) => isWithinJsonBudget(item, budget, depth + 1));
+    return value.length <= 16 && value.every((item) => isWithinJsonBudget(item, budget, depth + 1));
   }
   if (value !== null && typeof value === "object") {
     const entries = Object.entries(value);
