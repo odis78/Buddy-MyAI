@@ -457,12 +457,12 @@ jobs:
           test -x "$QEMU_BIN"
           test -x "${QEMU_BIN}.buddy-real.original"
           test -x "${QEMU_BIN}.buddy-real.original.bin"
+          export LD_LIBRARY_PATH="$ANDROID_HOME/emulator/lib64:$ANDROID_HOME/emulator/lib64/qt/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          echo "ANDROID_EMULATOR_LIBRARY_PATH=$LD_LIBRARY_PATH"
           "${QEMU_BIN}.buddy-real.original" -cpu host -version
           grep -Fx -- '-cpu' "$RUNNER_TEMP/qemu-effective-argv.txt"
           grep -Fx 'cortex-a57' "$RUNNER_TEMP/qemu-effective-argv.txt"
           ! grep -Fx 'host' "$RUNNER_TEMP/qemu-effective-argv.txt"
-          export LD_LIBRARY_PATH="$ANDROID_HOME/emulator/lib64:$ANDROID_HOME/emulator/lib64/qt/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-          echo "ANDROID_EMULATOR_LIBRARY_PATH=$LD_LIBRARY_PATH"
           export ANDROID_I_WANT_MY_TCG=yes
           nohup "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel off -qemu -machine type=virt,gic-version=2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           EMULATOR_PID=$!
