@@ -7,36 +7,39 @@ Date: 2026-11-30
 - Dedicated branch: `feature/jiti-chatgpt-core`.
 - Branch base: `work/buddy-myai-2.3.19-JITI-token-rotation`.
 - Base commit: `f774238260354787e9666a0279fed8f7c0fe935c`.
-- The existing Buddy working branch and `main` were not modified.
-- The branch diff from the baseline contains only new Jiti files and the Jiti-specific CI workflow; no existing Buddy files are changed.
+- Existing Buddy working branch and `main` were not modified.
+- Diff from the baseline contains only new Jiti files and the Jiti-specific CI workflow; no existing Buddy files are changed.
 - All Jiti application, gateway, tunnel and documentation files are under `jiti/`.
 - Independent Android application ID: `com.jiti.assistant`.
 - The MCP gateway registers only the harmless `jiti_status` tool.
-- The gateway defaults to loopback and requires a development bearer token.
-- Stateless Streamable HTTP uses a fresh MCP server/transport per request.
+- Gateway defaults to loopback and requires a development bearer token.
+- Stateless Streamable HTTP creates a fresh MCP server/transport per request.
 - A race-safe port-binding helper is present.
 - The original Buddy source was audited for MCP, phone tools, SSH, Tailscale, Linux, subagents and update behavior.
 - Observed Buddy constants: MCP 8766, SSH 8767. A 8765 documentation discrepancy is recorded for further tracing.
-- Production ChatGPT custom MCP OAuth and tunnel transport are not implemented.
+- Official OpenAI Secure MCP Tunnel client is the preferred tunnel candidate; Jiti will not reimplement its queue protocol.
+- Current ChatGPT client/plan restrictions and the distinction between ChatGPT custom MCP and Responses API are documented.
 
 ## Not yet verified
 
 - Android Gradle build.
 - TypeScript dependency installation and typecheck.
-- MCP initialize / tools/list / tools/call against a live client.
 - GitHub Actions CI result.
-- ChatGPT custom MCP OAuth connection.
-- Tunnel startup, reconnect and end-to-end remote access.
+- MCP initialize / tools/list / tools/call against a live client.
+- Official tunnel-client execution inside the target Android PRoot environment.
+- ChatGPT custom MCP OAuth connection and workspace association.
+- End-to-end tunnel health and remote tool call.
 - Android Accessibility, Shizuku, ADB and Termux adapters.
 - APK signing, update and rollback behavior.
 
 ## Next implementation order
 
 1. Confirm CI compilation and correct any build errors.
-2. Implement OAuth-compatible MCP auth and per-tool authorization metadata.
-3. Add a tunnel adapter and lifecycle health checks.
-4. Implement Android permission inventory and capability registry.
-5. Add read-only device status and screenshot tools.
-6. Add terminal access behind explicit, scoped approvals.
-7. Add bounded subagent coordination.
-8. Add signed update manifests and in-place APK update validation.
+2. Test the official tunnel-client binary in the target Linux/PRoot environment without touching existing tunnel profiles.
+3. Implement OAuth-compatible MCP auth and per-tool authorization metadata.
+4. Add the Jiti tunnel supervisor and health proof state machine.
+5. Implement Android permission inventory and capability registry.
+6. Add read-only device status and screenshot tools.
+7. Add terminal access behind explicit, scoped approvals.
+8. Add bounded subagent coordination.
+9. Add signed update manifests and in-place APK update validation.
