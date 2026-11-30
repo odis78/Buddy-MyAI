@@ -35,5 +35,7 @@ On authentication failure, tunnel loss, permission revocation or policy uncertai
 ## MCP dependency and input limits
 
 - Pin the MCP TypeScript SDK to a release containing the 2026 HTTP transport and validation fixes (currently 1.32.2 or newer in the 1.x line).
-- The gateway rejects request bodies over 64 KiB and applies a second structural budget before the MCP SDK: maximum depth 16, 2,048 total JSON nodes, 128 object keys, 64 array items and 16 KiB per string.
+- The gateway rejects request bodies over 64 KiB and applies a second structural budget before the MCP SDK: maximum depth 16, 2,048 total JSON nodes, 128 object keys, 16 array items and 16 KiB per string.
+- The MCP gateway binds only to `127.0.0.1` or `::1`; attempts to bind to a non-loopback interface fail at startup.
+- Raw SDK/network exception messages are not written to logs. Malformed and oversized HTTP request bodies receive bounded JSON errors.
 - The current CI dependency resolution reports zero known vulnerabilities after the MCP SDK upgrade. A committed npm lockfile is still outstanding, so transitive versions are not yet fully reproducible; add a reviewed lockfile and switch CI to `npm ci` before production release. The structural budget remains defense-in-depth.
