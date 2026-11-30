@@ -65,15 +65,24 @@ app.get("/healthz", (_req, res) => {
   res.json({ service: "jiti-mcp-gateway", status: "ok" });
 });
 
-const mcpServer = createMcpServer();
-const transport = new StreamableHTTPServerTransport({
-  sessionIdGenerator: undefined
+app.get("/mcp", (_req, res) => {
+  res.setHeader("Allow", "POST");
+  res.status(405).json({ error: "method_not_allowed" });
 });
 
-await mcpServer.connect(transport);
+app.delete("/mcp", (_req, res) => {
+  res.setHeader("Allow", "POST");
+  res.status(405).json({ error: "method_not_allowed" });
+});
 
-app.all("/mcp", authenticate, async (req, res) => {
+app.post("/mcp", authenticate, async (req, res) => {
+  const server = createMcpServer();
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined
+  });
+
   try {
+    await server.connect(transport);
     await transport.handleRequest(req, res, req.body);
   } catch (error) {
     if (!res.headersSent) {
