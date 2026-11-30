@@ -11,7 +11,7 @@ npm install
 JITI_MCP_TOKEN="$(openssl rand -hex 32)" npm run dev
 ```
 
-The listener defaults to `127.0.0.1:18000`. Set `JITI_MCP_HOST` only for a deliberate deployment with a separately reviewed network boundary.
+The listener defaults to `127.0.0.1:18000`. `/healthz` is a liveness check; `/readyz` confirms that the local listener successfully bound and reports `scope: local_gateway_only`. Neither endpoint claims that an OpenAI tunnel is connected. The listener rejects non-loopback bind addresses. Do not weaken this boundary.
 
 For the local development test, send `X-Jiti-Bridge-Token: $JITI_MCP_TOKEN`. When integrating the official OpenAI tunnel-client, inject this header from a private environment/file-backed `MCP_EXTRA_HEADERS` configuration. Never put its value in a committed YAML file or logs.
 
