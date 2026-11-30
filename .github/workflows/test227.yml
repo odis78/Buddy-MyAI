@@ -445,7 +445,7 @@ jobs:
           # keep the vendor binary under a separate immutable filename.
           QEMU_BIN="$ANDROID_HOME/emulator/qemu/linux-aarch64/qemu-system-aarch64-headless"
           QEMU_VENDOR_BIN="${QEMU_BIN}.buddy-vendor.bin"
-          QEMU_REAL_BIN="${QEMU_BIN}.buddy-vendor-original.bin"
+          QEMU_REAL_BIN="$ANDROID_HOME/emulator/qemu/linux-aarch64/buddy-vendor-original.bin"
           QEMU_LAUNCHER_BIN="${QEMU_BIN}.buddy-vendor-real.bin"
           test -x "$QEMU_BIN"
           mv "$QEMU_BIN" "$QEMU_REAL_BIN"
@@ -507,7 +507,7 @@ jobs:
           grep -Fx -- '-cpu' "$RUNNER_TEMP/qemu-probe-argv.txt"
           grep -Fx 'cortex-a57' "$RUNNER_TEMP/qemu-probe-argv.txt"
           ! grep -Fx 'host' "$RUNNER_TEMP/qemu-probe-argv.txt"
-          export QEMU_REAL_BIN="${QEMU_BIN}.buddy-vendor-original.bin"
+          export QEMU_REAL_BIN="$ANDROID_HOME/emulator/qemu/linux-aarch64/buddy-vendor-original.bin"
           export ANDROID_I_WANT_MY_TCG=yes
           # The launcher itself inherits LD_PRELOAD before it starts QEMU.
           # Filter absent optional shims here, not only inside the QEMU wrapper.
