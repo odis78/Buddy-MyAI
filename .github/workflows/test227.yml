@@ -448,10 +448,14 @@ jobs:
           QEMU_REAL_BIN="${QEMU_BIN}.buddy-vendor-real.bin"
           QEMU_LAUNCHER_BIN="$QEMU_REAL_BIN"
           test -x "$QEMU_BIN"
-          QEMU_VENDOR_BINARY="${QEMU_BIN}.buddy-vendor-original.bin"
+          # Keep the vendor executable outside QEMU's discovery directory.
+          # The launcher scans qemu-system-* names and otherwise bypasses wrappers.
+          QEMU_VENDOR_BINARY="$RUNNER_TEMP/qemu-vendor-original.bin"
           mv "$QEMU_BIN" "$QEMU_VENDOR_BINARY"
           export QEMU_VENDOR_BINARY
           export QEMU_REAL_BIN
+          test -x "$QEMU_VENDOR_BINARY"
+          test ! -e "${QEMU_BIN}.buddy-vendor-original.bin"
           # The Android emulator launcher selects the discovered vendor-suffixed
           # QEMU path, not only the canonical path. Intercept both executable names.
           for QEMU_WRAPPER_BIN in "$QEMU_BIN" "$QEMU_VENDOR_BIN" "$QEMU_LAUNCHER_BIN"; do
@@ -509,7 +513,7 @@ jobs:
           grep -Fx -- '-cpu' "$RUNNER_TEMP/qemu-probe-argv.txt"
           grep -Fx 'cortex-a57' "$RUNNER_TEMP/qemu-probe-argv.txt"
           ! grep -Fx 'host' "$RUNNER_TEMP/qemu-probe-argv.txt"
-          export QEMU_VENDOR_BINARY="${QEMU_BIN}.buddy-vendor-original.bin"
+          export QEMU_VENDOR_BINARY="$RUNNER_TEMP/qemu-vendor-original.bin"
           export QEMU_REAL_BIN="$QEMU_LAUNCHER_BIN"
           export ANDROID_I_WANT_MY_TCG=yes
           # The launcher itself inherits LD_PRELOAD before it starts QEMU.
