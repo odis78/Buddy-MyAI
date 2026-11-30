@@ -42,7 +42,7 @@ public final class Updates extends BroadcastReceiver {
     /** For the agent (update_buddy), so English; the sheet shows R.string.update_failed_manual instead. */
     static final String MANUAL = "You can also get it at " + REPO + "/releases/latest (gt.apk), or with Obtainium "
             + "for automatic updates (see " + REPO + "#updating).";
-    private static final String API = "https://api.github.com/repos/ghorbelhamdi/buddy-android/releases/latest";
+    private static final String API = "https://api.github.com/repos/odis78/Buddy-MyAI/releases/latest";
     private static final String CHANNEL = "updates", ACTION_MUTE = "app.buddy.assistant.MUTE_UPDATES";
     private static final int ID = 3;
     private static final long DAY = 24 * 3600_000L;
@@ -81,7 +81,7 @@ public final class Updates extends BroadcastReceiver {
     static final String OPENED = "opened", NEEDS_PERMISSION = "permission";
 
     /**
-     * Downloads the release's gt.apk, checks it's a newer Buddy, and opens Android's installer (network: off the
+     * Downloads the release's gt.apk, checks it's a newer GT, and opens Android's installer (network: off the
      * main thread). Returns OPENED, NEEDS_PERMISSION, or what went wrong (in English, for the agent).
      */
     static String install(Context c, Release r) {
