@@ -506,7 +506,7 @@ jobs:
           grep -Fx -- '-cpu' "$RUNNER_TEMP/qemu-probe-argv.txt"
           grep -Fx 'cortex-a57' "$RUNNER_TEMP/qemu-probe-argv.txt"
           ! grep -Fx 'host' "$RUNNER_TEMP/qemu-probe-argv.txt"
-          export QEMU_REAL_BIN="${QEMU_BIN}.buddy-vendor.bin"
+          export QEMU_REAL_BIN="${QEMU_BIN}.buddy-vendor-real.bin"
           export ANDROID_I_WANT_MY_TCG=yes
           nohup "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel off -qemu -machine type=virt,gic-version=2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           EMULATOR_PID=$!
