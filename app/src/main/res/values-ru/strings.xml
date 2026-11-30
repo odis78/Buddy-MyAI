@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Russian translation of Buddy's UI. Source: res/values/strings.xml. -->
 <resources>
-    <string name="service_label">Помощник Buddy</string>
-    <string name="service_description">Показывает пузырёк чата Buddy и позволяет выбранному вами агенту (Claude Code, Codex, OpenCode, Antigravity или Grok), работающему внутри Buddy на этом телефоне, читать экран, а также нажимать, вводить текст и прокручивать за вас. С телефона ничего не передаётся, кроме того, что сам агент отправляет своему ИИ-сервису (Anthropic, OpenAI, Google, xAI или провайдеру вашей модели в OpenCode).</string>
+    <string name="service_label">Помощник GT</string>
+    <string name="service_description">Показывает пузырёк чата Buddy и позволяет выбранному вами агенту (Claude Code, Codex, OpenCode, Antigravity или Grok), работающему внутри GT на этом телефоне, читать экран, а также нажимать, вводить текст и прокручивать за вас. С телефона ничего не передаётся, кроме того, что сам агент отправляет своему ИИ-сервису (Anthropic, OpenAI, Google, xAI или провайдеру вашей модели в OpenCode).</string>
 
     <!-- ===== First run (OnboardingActivity), the Chats home screen (MainActivity), updates, appearance ===== -->
 
@@ -22,7 +22,7 @@
     <string name="onboarding_stuck">Не получается?</string>
 
     <!-- Guide, welcome screen. -->
-    <string name="onboarding_welcome_title">Знакомьтесь: Buddy</string>
+    <string name="onboarding_welcome_title">Знакомьтесь: GT</string>
     <string name="onboarding_welcome_text">Пузырёк чата, который умеет пользоваться телефоном за вас.</string>
     <string name="onboarding_welcome_ask_title">Просите своими словами</string>
     <!-- Two example requests a user could type. Translate them naturally and use your language's quotation marks. -->
@@ -58,9 +58,9 @@
     <string name="onboarding_recommended">рекомендуем</string>
 
     <!-- Guide, step: turn on Buddy's accessibility service. -->
-    <string name="onboarding_access_title">Разрешите Buddy видеть и нажимать</string>
+    <string name="onboarding_access_title">Разрешите GT видеть и нажимать</string>
     <string name="onboarding_access_done">Сервис специальных возможностей включён.</string>
-    <string name="onboarding_access_text">Сервис специальных возможностей Buddy показывает пузырёк и позволяет агенту читать экран, нажимать и вводить текст — только когда вы сами о чём-то просите.</string>
+    <string name="onboarding_access_text">Сервис специальных возможностей GT показывает пузырёк и позволяет агенту читать экран, нажимать и вводить текст — только когда вы сами о чём-то просите.</string>
     <!-- %1$s = the agent's name (Claude Code or Codex); %2$s = the company it sends to (Anthropic or OpenAI). -->
     <string name="onboarding_access_privacy">С телефона ничего не передаётся, кроме того, что %1$s отправляет в %2$s, чтобы ответить вам. Отправка, публикация, покупка и удаление всегда требуют вашего подтверждения.</string>
     <!-- Same as onboarding_access_privacy, when both Claude Code and Codex are set up. -->
