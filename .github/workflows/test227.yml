@@ -482,6 +482,7 @@ jobs:
               unset LD_PRELOAD
             fi
           fi
+          original_args=("$@")
           args=()
           while (($#)); do
             if [[ "$1" == "-cpu" && "${2:-}" == "host" ]]; then
@@ -496,7 +497,7 @@ jobs:
             fi
           done
           printf '%s\n' "${args[@]}" > "${RUNNER_TEMP:?}/qemu-effective-argv.txt"
-          printf 'wrapper=%s argc=%s argv=%q\n' "$0" "$#" "$*" >> "$RUNNER_TEMP/qemu-wrapper-invocations.log"
+          printf 'wrapper=%s argc=%s argv=%q\n' "$0" "${#original_args[@]}" "${original_args[*]}" >> "$RUNNER_TEMP/qemu-wrapper-invocations.log"
           # Android Emulator re-execs its QEMU engine through argv[0]. Preserve
           # the wrapper path so the second-stage QEMU arguments pass through here too.
           exec -a "$0" "$REAL_QEMU" "${args[@]}"
@@ -581,7 +582,7 @@ jobs:
             rc=$?
             printf "%s\n" "$rc" > "$RUNNER_TEMP/emulator.exit-code"
             exit "$rc"
-          ' buddy-emulator-trace "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel off > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          ' buddy-emulator-trace "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel off -qemu -cpu cortex-a57 -machine type=virt,gic-version=2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           EMULATOR_PID=$!
           echo "ANDROID_EMULATOR_PID=$EMULATOR_PID"
           for i in $(seq 1 30); do
@@ -598,8 +599,11 @@ jobs:
             sleep 1
           done
           test -s "$RUNNER_TEMP/qemu-effective-argv.txt"
+          grep -Fx -- '-qemu' "$RUNNER_TEMP/qemu-effective-argv.txt"
           grep -Fx -- '-cpu' "$RUNNER_TEMP/qemu-effective-argv.txt"
           grep -Fx 'cortex-a57' "$RUNNER_TEMP/qemu-effective-argv.txt"
+          grep -Fx -- '-machine' "$RUNNER_TEMP/qemu-effective-argv.txt"
+          grep -Fx 'type=virt,gic-version=2' "$RUNNER_TEMP/qemu-effective-argv.txt"
           ! grep -Fx 'host' "$RUNNER_TEMP/qemu-effective-argv.txt"
           timeout 180 adb wait-for-device
           adb devices -l
