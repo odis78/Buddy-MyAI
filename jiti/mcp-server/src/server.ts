@@ -81,11 +81,23 @@ function createMcpServer(): McpServer {
 }
 
 const app = express();
+let gatewayReady = false;
 app.disable("x-powered-by");
 app.use(express.json({ limit: "64kb" }));
 
+// Liveness only: confirms the HTTP process is responding.
 app.get("/healthz", (_req, res) => {
-  res.json({ service: "jiti-mcp-gateway", status: "ok" });
+  res.json({ service: "jiti-mcp-gateway", status: "alive" });
+});
+
+// Readiness means the local listener successfully bound. It does not claim
+// that an OpenAI tunnel or remote MCP connection is established.
+app.get("/readyz", (_req, res) => {
+  if (!gatewayReady) {
+    res.status(503).json({ service: "jiti-mcp-gateway", status: "not_ready" });
+    return;
+  }
+  res.json({ service: "jiti-mcp-gateway", status: "ready", scope: "local_gateway_only" });
 });
 
 app.get("/mcp", (_req, res) => {
@@ -139,6 +151,10 @@ app.use((error: unknown, _req: Request, res: Response, next: NextFunction) => {
   res.status(400).json({ error: "invalid_request" });
 });
 
-app.listen(PORT, HOST, () => {
-  process.stdout.write(`Jiti MCP gateway listening on http://${HOST}:${PORT}/mcp\n`);
+const listener = app.listen(PORT, HOST, () => {
+  gatewayReady = true;
+  process.stdout.write(`Jiti MCP gateway listening on http://${HOST}:${PORT}/mcp\\n`);
+});
+listener.on("close", () => {
+  gatewayReady = false;
 });
