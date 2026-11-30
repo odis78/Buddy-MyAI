@@ -61,7 +61,7 @@ jobs:
         run: ./gradlew --no-daemon assembleGithubRelease assembleFdroidRelease
 
       - name: Build installable side-by-side test APK
-        if: startsWith(github.ref, 'refs/heads/test/') || github.event_name == 'pull_request'
+        if: startsWith(github.ref, 'refs/heads/test/') || startsWith(github.ref, 'refs/heads/feature/') || github.event_name == 'pull_request'
         run: ./gradlew --no-daemon assembleGithubDebug
 
       - name: Collect APK
@@ -75,7 +75,7 @@ jobs:
           # named so nobody picks it by mistake: it doesn't update itself (F-Droid's Binaries line must match this name)
           cp "$fd" "dist/fdroid-check-only-${GITHUB_REF_NAME//\//-}.apk"
           echo "FDROID_APK=$PWD/dist/fdroid-check-only-${GITHUB_REF_NAME//\//-}.apk" >> "$GITHUB_ENV"
-          if [[ "$GITHUB_REF" == refs/heads/test/* || "$GITHUB_EVENT_NAME" == pull_request ]]; then
+          if [[ "$GITHUB_REF" == refs/heads/test/* || "$GITHUB_REF" == refs/heads/feature/* || "$GITHUB_EVENT_NAME" == pull_request ]]; then
             test_apk=$(find app/build/outputs/apk/github/debug -name '*.apk' | head -1)
             cp "$test_apk" dist/buddy-myai-test.apk
           fi
