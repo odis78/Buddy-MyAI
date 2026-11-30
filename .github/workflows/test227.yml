@@ -446,11 +446,11 @@ jobs:
           QEMU_BIN="$ANDROID_HOME/emulator/qemu/linux-aarch64/qemu-system-aarch64-headless"
           QEMU_VENDOR_BIN="${QEMU_BIN}.buddy-vendor.bin"
           QEMU_REAL_BIN="${QEMU_BIN}.buddy-vendor-real.bin"
-          QEMU_LAUNCHER_BIN="$RUNNER_TEMP/qemu-vendor-original.bin"
+          QEMU_LAUNCHER_BIN="$RUNNER_TEMP/qemu-vendor-real.bin"
           test -x "$QEMU_BIN"
           # Keep the vendor executable outside QEMU's discovery directory.
           # The launcher scans qemu-system-* names and otherwise bypasses wrappers.
-          BUDDY_QEMU_VENDOR_ORIGINAL="$RUNNER_TEMP/qemu-vendor-real.bin"
+          BUDDY_QEMU_VENDOR_ORIGINAL="$RUNNER_TEMP/qemu-vendor-original-real.bin"
           mv "$QEMU_BIN" "$BUDDY_QEMU_VENDOR_ORIGINAL"
           export BUDDY_QEMU_VENDOR_ORIGINAL
           export QEMU_REAL_BIN
@@ -515,7 +515,7 @@ jobs:
           grep -Fx -- '-cpu' "$RUNNER_TEMP/qemu-probe-argv.txt"
           grep -Fx 'cortex-a57' "$RUNNER_TEMP/qemu-probe-argv.txt"
           ! grep -Fx 'host' "$RUNNER_TEMP/qemu-probe-argv.txt"
-          export BUDDY_QEMU_VENDOR_ORIGINAL="$RUNNER_TEMP/qemu-vendor-real.bin"
+          export BUDDY_QEMU_VENDOR_ORIGINAL="$RUNNER_TEMP/qemu-vendor-original-real.bin"
           export QEMU_VENDOR_BINARY="$QEMU_LAUNCHER_BIN"
           export QEMU_REAL_BIN="$QEMU_LAUNCHER_BIN"
           export ANDROID_I_WANT_MY_TCG=yes
