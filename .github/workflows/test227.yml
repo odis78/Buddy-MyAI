@@ -499,7 +499,6 @@ jobs:
           done
           test -x "$QEMU_REAL_BIN"
           test -x "$QEMU_LAUNCHER_BIN"
-          test -x "$BUDDY_QEMU_LAUNCHER_BIN" 2>/dev/null || true
           test -x "$BUDDY_QEMU_REAL_BINARY"
           export LD_LIBRARY_PATH="$ANDROID_HOME/emulator/lib64:$ANDROID_HOME/emulator/lib64/qt/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           echo "ANDROID_EMULATOR_LIBRARY_PATH=$LD_LIBRARY_PATH"
