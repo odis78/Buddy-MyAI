@@ -40,10 +40,11 @@ Date: 2026-11-30
 
 ## Not yet verified
 
-- Latest Android Gradle build on the newest documentation-only branch commit (the Android source has not changed since the successful build).
-- Latest end-to-end CI after the artifact-upload and explicit npm audit-gate changes.
+- Latest CI for the new pinned tunnel-client release verification job and gateway hardening commit.
+- Official tunnel-client v0.0.21 release provenance and ARM64 archive/SBOM validation in the new CI job.
 - MCP initialize / tools/list / tools/call against a live client (the automated gateway integration test passed in CI; a real external tunnel client remains untested).
 - Official tunnel-client v0.0.21 execution inside the target Android PRoot environment.
+- Live Termux/PRoot preflight. The connected Termux diagnostic bridge currently returns HTTP 429; no phone, Termux process, resolver file or existing tunnel configuration was changed.
 - ChatGPT custom MCP OAuth connection and workspace association.
 - End-to-end tunnel health and remote tool call.
 - Android Accessibility, Shizuku, ADB and Termux adapters.
@@ -51,9 +52,9 @@ Date: 2026-11-30
 
 ## Next implementation order
 
-1. Confirm the latest branch CI run finishes cleanly; then continue with the isolated Secure MCP Tunnel runtime test in a separate Jiti PRoot profile.
-2. Test the official tunnel-client binary in the target Linux/PRoot environment without touching existing tunnel profiles.
-3. Implement OAuth-compatible MCP auth and per-tool authorization metadata.
+1. Confirm CI passes for the new official-release verification job and gateway hardening tests.
+2. When the read-only Termux diagnostic bridge is reachable again, run `sh jiti/tunnel/preflight.sh` in the intended Jiti PRoot environment; do not alter existing tunnel profiles or DNS.
+3. Use the official full CLI to validate a Jiti-only profile and test the pinned v0.0.21 ARM64 binary; only then implement the supervisor and OAuth-compatible MCP authorization metadata.
 4. Add the Jiti tunnel supervisor and health proof state machine.
 5. Implement Android permission inventory and capability registry.
 6. Add read-only device status and screenshot tools.
