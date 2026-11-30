@@ -57,7 +57,7 @@ android {
     buildTypes {
         debug {
             // Keep this test build beside both the installed release and the previous test APK.
-            applicationIdSuffix = ".test219"
+            applicationIdSuffix = ".gt.test"
             versionNameSuffix = "-test"
         }
         release {
