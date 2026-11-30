@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate Jiti tunnel preflight shell syntax
+        run: sh -n ../tunnel/preflight.sh
       - name: Install dependencies
         run: npm install
       - name: Fail on high or critical dependency advisories
