@@ -11,10 +11,12 @@ This is an independent Gradle project. It does not depend on the Buddy `:app` mo
 
 ## Build
 
-From this directory, with Android SDK and JDK installed:
+From the repository root, with Android SDK and JDK 17 installed:
 
 ```bash
-./gradlew :app:assembleDebug
+gradle -p jiti/android :app:assembleDebug
 ```
 
 The first milestone is a clean, independently buildable application shell. Device control, MCP transport and update installation are implemented only after the permission and security contracts are tested.
+
+The repository CI builds this module independently from the existing Buddy app.
