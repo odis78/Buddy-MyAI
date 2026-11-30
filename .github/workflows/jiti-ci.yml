@@ -31,6 +31,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Fail on high or critical dependency advisories
+        run: npm audit --audit-level=high
       - name: Type-check
         run: npm run typecheck
       - name: Build
