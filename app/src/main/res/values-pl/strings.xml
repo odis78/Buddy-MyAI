@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Polish translation of Buddy's UI. Source: res/values/strings.xml. -->
+<!-- Polish translation of GT's UI. Source: res/values/strings.xml. -->
 <resources>
-    <string name="service_label">Asystent Buddy</string>
-    <string name="service_description">Wyświetla dymek czatu Buddy i pozwala wybranemu agentowi (Claude Code, Codex, OpenCode, Antigravity lub Grok), działającemu w Buddy na tym telefonie, odczytywać ekran oraz klikać, pisać i przewijać za ciebie. Nic nie opuszcza telefonu poza tym, co sam agent wysyła do swojej usługi AI (Anthropic, OpenAI, Google, xAI lub dostawcy modelu wybranego w OpenCode).</string>
+    <string name="service_label">Asystent GT</string>
+    <string name="service_description">Wyświetla dymek czatu GT i pozwala wybranemu agentowi (Claude Code, Codex, OpenCode, Antigravity lub Grok), działającemu w GT na tym telefonie, odczytywać ekran oraz klikać, pisać i przewijać za ciebie. Nic nie opuszcza telefonu poza tym, co sam agent wysyła do swojej usługi AI (Anthropic, OpenAI, Google, xAI lub dostawcy modelu wybranego w OpenCode).</string>
 
     <!-- ===== First run (OnboardingActivity), the Chats home screen (MainActivity), updates, appearance ===== -->
 
@@ -16,14 +16,14 @@
     <string name="onboarding_stuck">Coś nie działa?</string>
 
     <!-- Guide, welcome screen. -->
-    <string name="onboarding_welcome_title">Oto Buddy</string>
+    <string name="onboarding_welcome_title">Oto GT</string>
     <string name="onboarding_welcome_text">Dymek czatu, który może obsługiwać telefon za ciebie.</string>
     <string name="onboarding_welcome_ask_title">Proś zwykłymi słowami</string>
     <string name="onboarding_welcome_ask_text">„Odpisz Kasi, że się spóźnię”, „dodaj mleko do koszyka”.</string>
     <string name="onboarding_welcome_plan_title">Twój własny plan, bez klucza API</string>
     <string name="onboarding_welcome_plan_text">Uruchamia Claude Code w ramach twojej subskrypcji Claude. Działają też Codex z planem ChatGPT, Antigravity z kontem Google, Grok z kontem Google lub X i darmowe modele OpenCode.</string>
     <string name="onboarding_welcome_control_title">To ty decydujesz</string>
-    <string name="onboarding_welcome_control_text">Przed wysłaniem, opublikowaniem, zakupem czy usunięciem Buddy zawsze najpierw pyta.</string>
+    <string name="onboarding_welcome_control_text">Przed wysłaniem, opublikowaniem, zakupem czy usunięciem GT zawsze najpierw pyta.</string>
     <string name="onboarding_welcome_time">konfiguracja zajmuje ok. 5 minut</string>
     <string name="onboarding_get_started">Zaczynamy</string>
 
@@ -46,26 +46,26 @@
     <string name="onboarding_brain_both">Zainstaluj oba i wybieraj w każdym czacie. Domyślnym pozostaje Claude Code.</string>
     <string name="onboarding_recommended">polecany</string>
 
-    <!-- Guide, step: turn on Buddy's accessibility service. -->
-    <string name="onboarding_access_title">Pozwól, by Buddy widział i klikał</string>
+    <!-- Guide, step: turn on GT's accessibility service. -->
+    <string name="onboarding_access_title">Pozwól, by GT widział i klikał</string>
     <string name="onboarding_access_done">Usługa ułatwień dostępu jest włączona.</string>
-    <string name="onboarding_access_text">Usługa ułatwień dostępu Buddy wyświetla dymek i pozwala agentowi odczytywać ekran, klikać i pisać – tylko wtedy, gdy o coś go poprosisz.</string>
+    <string name="onboarding_access_text">Usługa ułatwień dostępu GT wyświetla dymek i pozwala agentowi odczytywać ekran, klikać i pisać – tylko wtedy, gdy o coś go poprosisz.</string>
     <string name="onboarding_access_privacy">Nic nie opuszcza telefonu poza tym, co %1$s wysyła do %2$s, żeby ci odpowiedzieć. Wysyłanie, publikowanie, kupowanie i usuwanie zawsze najpierw wymaga twojej zgody.</string>
     <string name="onboarding_access_privacy_both">Nic nie opuszcza telefonu poza tym, co Claude Code i Codex wysyłają do Anthropic i OpenAI, żeby ci odpowiedzieć. Wysyłanie, publikowanie, kupowanie i usuwanie zawsze najpierw wymaga twojej zgody.</string>
     <string name="onboarding_access_privacy_opencode">Nic nie opuszcza telefonu poza tym, co %1$s wysyła do dostawcy modelu, żeby ci odpowiedzieć. Wysyłanie, publikowanie, kupowanie i usuwanie zawsze najpierw wymaga twojej zgody.</string>
-    <string name="onboarding_access_list_hint">Na liście: Pobrane aplikacje → Asystent Buddy → włącz.</string>
+    <string name="onboarding_access_list_hint">Na liście: Pobrane aplikacje → Asystent GT → włącz.</string>
     <string name="onboarding_access_open">Otwórz ustawienia ułatwień dostępu</string>
     <string name="onboarding_access_greyed_title">Przełącznik jest wyszarzony?</string>
     <string name="onboarding_access_greyed_text">Android blokuje to w aplikacjach zainstalowanych z pliku. Kliknij Informacje o aplikacji (poniżej), a potem ⋮ w prawym górnym rogu → Zezwól na ustawienia z ograniczonym dostępem i spróbuj ponownie.</string>
     <string name="onboarding_access_restricted_steps">1. Kliknij poniżej Informacje o aplikacji.\n2. Kliknij ⋮ w prawym górnym rogu → Zezwól na ustawienia z ograniczonym dostępem.\n3. Wróć tutaj i ponownie otwórz ustawienia ułatwień dostępu.</string>
     <string name="onboarding_app_info">Informacje o aplikacji</string>
 
-    <!-- Guide, step: install the agent inside Buddy and sign in. -->
+    <!-- Guide, step: install the agent inside GT and sign in. -->
     <string name="onboarding_agents_title">Instalacja i logowanie</string>
     <string name="onboarding_agents_done_title">Gotowe</string>
     <string name="onboarding_agents_done">%1$s jest zainstalowany i zalogowany.</string>
     <string name="onboarding_agents_done_both">Claude Code i Codex są zainstalowane i zalogowane.</string>
-    <string name="onboarding_agents_text">Buddy instaluje %1$s w aplikacji, a ty logujesz się tylko raz. Termux nie jest potrzebny.</string>
+    <string name="onboarding_agents_text">GT instaluje %1$s w aplikacji, a ty logujesz się tylko raz. Termux nie jest potrzebny.</string>
     <string name="onboarding_agent_names_both">Claude Code i Codex</string>
     <!-- Agent card status lines: small lowercase mono text, one line. -->
     <string name="onboarding_agent_ready">gotowy · %1$s</string>
@@ -76,11 +76,11 @@
     <string name="onboarding_agent_installed">zainstalowany · niezalogowany</string>
     <string name="onboarding_agent_not_installed">niezainstalowany</string>
     <!-- Agent card help text. -->
-    <string name="onboarding_agent_sign_in_claude">Zaloguj się kontem Claude. Otworzy się przeglądarka – kliknij Autoryzuj, a Buddy sam wróci.</string>
+    <string name="onboarding_agent_sign_in_claude">Zaloguj się kontem Claude. Otworzy się przeglądarka – kliknij Autoryzuj, a GT sam wróci.</string>
     <string name="onboarding_agent_checking_opencode">Sprawdzanie OpenCode…</string>
     <string name="onboarding_agent_sign_in_codex">Zaloguj się kontem ChatGPT w przeglądarce, a potem wróć.</string>
-    <string name="onboarding_agent_sign_in_agy">Zaloguj się kontem Google. Otworzy się przeglądarka – zaloguj się tam, a Buddy sam odczyta kod.</string>
-    <string name="onboarding_agent_sign_in_grok">Zaloguj się kontem Grok. Otworzy się przeglądarka – potwierdź tam kod, a Buddy sam wróci.</string>
+    <string name="onboarding_agent_sign_in_agy">Zaloguj się kontem Google. Otworzy się przeglądarka – zaloguj się tam, a GT sam odczyta kod.</string>
+    <string name="onboarding_agent_sign_in_grok">Zaloguj się kontem Grok. Otworzy się przeglądarka – potwierdź tam kod, a GT sam wróci.</string>
     <string name="onboarding_agent_download_claude">Jednorazowo pobiera ok. 235 MB (wbudowany Linux i Claude Code od Anthropic).</string>
     <string name="onboarding_agent_download_opencode">Jednorazowo pobiera ok. 230 MB (wbudowany Linux, Node.js i OpenCode). Konto nie jest potrzebne.</string>
     <string name="onboarding_agent_download_codex">Jednorazowo pobiera ok. 150 MB (wbudowany Linux, Node.js i Codex od OpenAI).</string>
@@ -95,29 +95,29 @@
     <string name="onboarding_agents_wifi">Jeśli możesz, użyj Wi-Fi. W trakcie instalacji możesz opuścić ten ekran.</string>
     <!-- Help questions and answers under "Stuck?". -->
     <string name="onboarding_stuck_sign_in_q">Po zalogowaniu nic się nie dzieje?</string>
-    <string name="onboarding_stuck_sign_in_a">Claude: na stronie Claude kliknij Kopiuj kod, a potem wróć do Buddy – sam odczyta kod ze schowka.</string>
+    <string name="onboarding_stuck_sign_in_a">Claude: na stronie Claude kliknij Kopiuj kod, a potem wróć do GT – sam odczyta kod ze schowka.</string>
     <string name="onboarding_stuck_install_q">Instalacja się nie udała?</string>
     <string name="onboarding_stuck_install_a">Sprawdź połączenie i ponownie kliknij Zainstaluj – instalacja wznowi się w miejscu, w którym się zatrzymała.</string>
 
-    <!-- Guide, step: let Buddy run in the background (Android's battery optimization). -->
+    <!-- Guide, step: let GT run in the background (Android's battery optimization). -->
     <string name="onboarding_background_title">Niech działa w tle</string>
-    <string name="onboarding_background_done">Buddy może działać w tle.</string>
-    <string name="onboarding_background_text">Żeby telefon nie zatrzymywał Buddy w celu oszczędzania baterii, gdy agent pracuje.</string>
+    <string name="onboarding_background_done">GT może działać w tle.</string>
+    <string name="onboarding_background_text">Żeby telefon nie zatrzymywał GT w celu oszczędzania baterii, gdy agent pracuje.</string>
     <string name="onboarding_allow">Zezwól</string>
     <string name="onboarding_skip_for_now">Na razie pomiń</string>
 
     <!-- Guide, step: how much the agent asks before acting. -->
     <string name="onboarding_safety_title">Jak często ma pytać?</string>
-    <string name="onboarding_safety_text">W aplikacjach do komunikacji, społecznościowych, zakupowych, płatniczych i bankowych Buddy zawsze potrzebuje twojej zgody, zanim coś wyśle, opublikuje, kupi lub usunie. W pozostałych aplikacjach:</string>
+    <string name="onboarding_safety_text">W aplikacjach do komunikacji, społecznościowych, zakupowych, płatniczych i bankowych GT zawsze potrzebuje twojej zgody, zanim coś wyśle, opublikuje, kupi lub usunie. W pozostałych aplikacjach:</string>
     <string name="onboarding_safety_ask_title">Najpierw mnie pytaj</string>
     <string name="onboarding_safety_ask_text">Agent pyta przed każdym ryzykownym krokiem, np. zmianą ustawienia. Bezpieczniej, ale więcej wyskakujących okienek.</string>
     <string name="onboarding_safety_auto_title">Działaj samodzielnie</string>
     <string name="onboarding_safety_auto_text">Bez wyskakujących okienek: agent po prostu robi to, o co prosisz, np. włącza kamerę lub światło.</string>
-    <string name="onboarding_safety_note">Możesz to w każdej chwili zmienić dla każdej aplikacji: Ustawienia → Bezpieczeństwo i zgody → Uprawnienia aplikacji. Ustaw aplikacji tryb Zaufany, by agent działał w niej bez wyskakujących okienek, lub Ścisły, by to Buddy sam cię pytał.</string>
+    <string name="onboarding_safety_note">Możesz to w każdej chwili zmienić dla każdej aplikacji: Ustawienia → Bezpieczeństwo i zgody → Uprawnienia aplikacji. Ustaw aplikacji tryb Zaufany, by agent działał w niej bez wyskakujących okienek, lub Ścisły, by to GT sam cię pytał.</string>
 
     <!-- Guide, last step: try a first task. -->
     <string name="onboarding_try_title">Wszystko gotowe</string>
-    <string name="onboarding_try_text">Wypróbuj pierwsze zadanie. Buddy otworzy Ustawienia i odczyta je za ciebie.</string>
+    <string name="onboarding_try_text">Wypróbuj pierwsze zadanie. GT otworzy Ustawienia i odczyta je za ciebie.</string>
     <string name="onboarding_try_prompt">Otwórz Ustawienia i powiedz mi, jaką mam wersję Androida</string>
     <string name="onboarding_try_prompt_quoted">„%1$s”</string>
     <string name="onboarding_try_tip">Wskazówka: dymek unosi się nad innymi aplikacjami. Przeciągnij go na ✕, by go ukryć.</string>
@@ -130,7 +130,7 @@
     <string name="main_status_setup">konfiguracja %1$d/%2$d</string>
     <string name="main_setup_title">Dokończ konfigurację, by uruchamiać czaty</string>
     <string name="main_setup_next">Następny krok: %1$s</string>
-    <string name="main_setup_next_accessibility">Następny krok: otwórz usługę ułatwień dostępu Buddy</string>
+    <string name="main_setup_next_accessibility">Następny krok: otwórz usługę ułatwień dostępu GT</string>
     <string name="main_section_working">W toku</string>
     <string name="main_section_recent">Ostatnie</string>
     <string name="main_empty_title">Nie masz jeszcze czatów</string>
@@ -167,27 +167,27 @@
 
     <!-- Notification shown after the bubble is dragged away to hide it. -->
     <string name="notice_channel_name">Ukryty dymek</string>
-    <string name="notice_hidden_title">Buddy jest ukryty</string>
+    <string name="notice_hidden_title">GT jest ukryty</string>
     <string name="notice_hidden_text">Kliknij, by znowu pokazać dymek.</string>
     <string name="notice_open_chats">Otwórz czaty</string>
 
-    <!-- Buddy's own updates (GitHub version): notification, update sheet and messages. -->
-    <string name="update_channel_name">Aktualizacje Buddy</string>
-    <string name="update_available_title">Dostępny jest Buddy %1$s</string>
+    <!-- GT's own updates (GitHub version): notification, update sheet and messages. -->
+    <string name="update_channel_name">Aktualizacje GT</string>
+    <string name="update_available_title">Dostępny jest GT %1$s</string>
     <string name="update_notification_text">Masz wersję %1$s. Kliknij, by zobaczyć nowości i zaktualizować – czaty zostaną.</string>
     <string name="update_action">Aktualizuj</string>
     <string name="update_mute">Nie powiadamiaj</string>
     <string name="update_muted">Koniec powiadomień o aktualizacjach. Możesz je znowu włączyć w Ustawieniach.</string>
     <string name="update_checking">Sprawdzanie aktualizacji…</string>
     <string name="update_check_failed">Nie udało się połączyć z GitHub. Spróbuj ponownie później.</string>
-    <string name="update_up_to_date">Buddy %1$s jest aktualny.</string>
+    <string name="update_up_to_date">GT %1$s jest aktualny.</string>
     <string name="update_sheet_text">Masz wersję %1$s. Aktualizacja zachowa czaty, ustawienia i zalogowania.</string>
     <string name="update_later">Później</string>
     <string name="update_downloading">Pobieranie…</string>
-    <string name="update_needs_permission">Zezwól Buddy na instalowanie aplikacji, a potem ponownie kliknij Aktualizuj.</string>
+    <string name="update_needs_permission">Zezwól GT na instalowanie aplikacji, a potem ponownie kliknij Aktualizuj.</string>
     <string name="update_error_no_apk">W tym wydaniu nie ma jeszcze pliku buddy.apk.</string>
     <string name="update_error_download">Pobieranie się nie udało (%1$s).</string>
-    <string name="update_error_not_newer">Pobrany plik nie jest nowszą wersją Buddy, więc nie został otwarty.</string>
+    <string name="update_error_not_newer">Pobrany plik nie jest nowszą wersją GT, więc nie został otwarty.</string>
     <string name="update_failed_manual">%1$s Możesz też pobrać aplikację ze strony %2$s (buddy.apk) albo użyć Obtainium, by otrzymywać aktualizacje automatycznie (zobacz %3$s).</string>
 
     <!-- Settings, Appearance: option names. -->
@@ -208,7 +208,7 @@
     <!-- ===== The bubble, its hold menu, chat panel and approval cards (Bubble, RadialMenu, ControlIndicator) ===== -->
 
     <!-- Floating bubble, read by TalkBack. -->
-    <string name="bubble_face_description">Buddy. Kliknij, by otworzyć, przytrzymaj, by zobaczyć opcje</string>
+    <string name="bubble_face_description">GT. Kliknij, by otworzyć, przytrzymaj, by zobaczyć opcje</string>
     <string name="bubble_show_actions">pokazać opcje</string>
 
     <!-- Status pill beside the bubble: at most two lines. -->
@@ -253,10 +253,10 @@
     <string name="bubble_tip_stop_voice">Wskazówka: przytrzymaj dymek, by wyciszyć głos</string>
     <string name="bubble_tip_hold_menu">Wskazówka: przytrzymaj dymek, by wstrzymać, zatrzymać lub dodać uwagę</string>
     <string name="bubble_stopping">Zatrzymuję…</string>
-    <string name="bubble_nothing_running">W czatach Buddy nic nie jest uruchomione.</string>
+    <string name="bubble_nothing_running">W czatach GT nic nie jest uruchomione.</string>
     <string name="bubble_nothing_running_chat">W tym czacie nic nie jest uruchomione.</string>
-    <string name="bubble_allow_mic_tap_mic">Zezwól Buddy na dostęp do mikrofonu, a potem ponownie kliknij mikrofon.</string>
-    <string name="bubble_allow_mic_tap_bubble">Zezwól Buddy na dostęp do mikrofonu, a potem ponownie kliknij dymek.</string>
+    <string name="bubble_allow_mic_tap_mic">Zezwól GT na dostęp do mikrofonu, a potem ponownie kliknij mikrofon.</string>
+    <string name="bubble_allow_mic_tap_bubble">Zezwól GT na dostęp do mikrofonu, a potem ponownie kliknij dymek.</string>
     <string name="bubble_note_added">Jasne: %1$s weźmie to pod uwagę</string>
     <string name="bubble_copied">Skopiowano</string>
 
@@ -313,7 +313,7 @@
     <string name="card_label_from">%1$s · OD %2$s</string>
     <string name="outside_terminal">Terminal tego telefonu</string>
     <string name="outside_computer">Komputer</string>
-    <string name="monitor_outside">Poza Buddy</string>
+    <string name="monitor_outside">Poza GT</string>
     <string name="monitor_outside_hidden">Na własnym ukrytym ekranie · ostatni krok %1$s</string>
     <string name="monitor_outside_screen">Na twoim ekranie · ostatni krok %1$s</string>
     <string name="monitor_outside_bring">Przenieś na mój ekran</string>
@@ -335,16 +335,16 @@
     <string name="card_note_skipped">Pominięto pytanie</string>
 
     <!-- Notification while an agent operates the phone. -->
-    <string name="control_channel_name">Buddy używa twojego telefonu</string>
+    <string name="control_channel_name">GT używa twojego telefonu</string>
     <string name="control_channel_description">Widoczne na pasku stanu, gdy agent obsługuje telefon.</string>
-    <string name="control_title">Buddy używa twojego telefonu</string>
+    <string name="control_title">GT używa twojego telefonu</string>
     <string name="control_text">Nie dotykaj ekranu, dopóki nie skończy, albo kliknij Zatrzymaj, by przejąć kontrolę.</string>
     <string name="control_stop">Zatrzymaj</string>
-    <string name="work_title">Buddy pracuje w tle</string>
-    <string name="pause_call_ended_title">Połączenie zakończone · Buddy wstrzymany</string>
+    <string name="work_title">GT pracuje w tle</string>
+    <string name="pause_call_ended_title">Połączenie zakończone · GT wstrzymany</string>
     <string name="pause_call_ended_text">Dotknij, by wznowić zadanie</string>
 
-    <!-- ===== Full-screen chat, agent progress lines, transcripts, shared UI, voice (ChatActivity, ChatHub, Ui, BuddyService, Voice) ===== -->
+    <!-- ===== Full-screen chat, agent progress lines, transcripts, shared UI, voice (ChatActivity, ChatHub, Ui, GTService, Voice) ===== -->
 
     <!-- Chat screen: app bar -->
     <string name="chat_back">Wstecz</string>
@@ -369,7 +369,7 @@
     <string name="chat_approvals_info">Jak ten czat pyta Cię, zanim jego agent coś zrobi. Zostaje tak, dopóki tego nie zmienisz; nowe czaty zaczynają od Pytaj.</string>
     <string name="chat_approvals_ask">Pytaj</string>
     <string name="chat_approvals_ask_info">Każda aplikacja działa zgodnie ze swoim ustawieniem w sekcji %1$s.</string>
-    <string name="chat_approvals_strict_info">Także w aplikacjach z ustawieniem %1$s Buddy pyta przed wysłaniem, opublikowaniem, zakupem lub usunięciem.</string>
+    <string name="chat_approvals_strict_info">Także w aplikacjach z ustawieniem %1$s GT pyta przed wysłaniem, opublikowaniem, zakupem lub usunięciem.</string>
     <string name="chat_approvals_apps_set">Gdzie agent działał, z ustawieniem każdej aplikacji w sekcji %1$s. Zmiana tutaj obowiązuje we wszystkich czatach.</string>
     <string name="chat_approvals_routine">Rutynowe dozwolone</string>
     <string name="chat_approvals_routine_info">Rutynowe kroki przechodzą w każdej aplikacji bez karty: wysłanie wiadomości albo krok, o który zapytałby recenzent. Każdy jest odnotowany w czacie. Płacenie, kupowanie, usuwanie, instalowanie, hasła i ustawienia zabezpieczeń nadal wymagają Twojej zgody, tak jak wszystko w aplikacjach bankowych i płatniczych, Ustawieniach i sklepach z aplikacjami.</string>
@@ -386,7 +386,7 @@
     <string name="schedule_title">Harmonogram</string>
     <string name="schedule_set">Ustaw harmonogram</string>
     <string name="schedule_set_info">Wysyłaj do tego czatu wiadomość samoczynnie o ustalonych porach, np. codziennie o 14:00.</string>
-    <string name="schedule_info">O ustalonej porze Buddy wysyła tę wiadomość do czatu, jakbyś ją wpisał, z agentem i opcjami tego czatu. Karty zgody nadal czekają na ciebie. Jeśli potrzebuje ekranu, gdy telefon jest zablokowany, prosi o odblokowanie.</string>
+    <string name="schedule_info">O ustalonej porze GT wysyła tę wiadomość do czatu, jakbyś ją wpisał, z agentem i opcjami tego czatu. Karty zgody nadal czekają na ciebie. Jeśli potrzebuje ekranu, gdy telefon jest zablokowany, prosi o odblokowanie.</string>
     <string name="schedule_time">Godzina</string>
     <string name="schedule_add_time">Dodaj godzinę</string>
     <string name="schedule_remove_time">Usuń %1$s</string>
@@ -398,7 +398,7 @@
     <string name="schedule_message_hint">Co wysłać, np. Otwórz aplikację i zrób dzisiejsze zameldowanie</string>
     <string name="schedule_wake">Wybudź telefon dla tego zadania</string>
     <string name="schedule_wake_info">Gdy potrzebuje ekranu, ekran się włącza (a ekran blokady bez PIN-u, wzoru czy odcisku palca się otwiera). Podczas działania każdy w pobliżu może zobaczyć ekran.</string>
-    <string name="schedule_inexact">Dokładne alarmy są wyłączone dla Buddy, więc może zacząć kilka minut później.</string>
+    <string name="schedule_inexact">Dokładne alarmy są wyłączone dla GT, więc może zacząć kilka minut później.</string>
     <string name="schedule_allow_exact">Zezwól na dokładne alarmy</string>
     <string name="schedule_save">Zapisz</string>
     <string name="schedule_remove">Usuń</string>
@@ -414,7 +414,7 @@
     <string name="schedule_skipped_title">Pominięto zaplanowane zadanie: %1$s</string>
     <string name="schedule_stopped_title">Zatrzymano zaplanowane zadanie: %1$s</string>
     <string name="schedule_skip_running">Ten czat wciąż pracował nad poprzednim zadaniem.</string>
-    <string name="schedule_skip_busy">Buddy był zajęty przez godzinę (inne zadanie, pauza lub brak internetu).</string>
+    <string name="schedule_skip_busy">GT był zajęty przez godzinę (inne zadanie, pauza lub brak internetu).</string>
     <string name="schedule_skip_screen">Telefon pozostał zablokowany przez godzinę.</string>
     <string name="schedule_marker">Zaplanowane</string>
 
@@ -455,7 +455,7 @@
     <string name="live_ended">Głos na żywo zakończony.</string>
     <string name="live_ended_why">Głos na żywo zakończony: %1$s</string>
     <string name="live_ended_screen_off">ekran się wyłączył</string>
-    <string name="live_ended_paused">Buddy został wstrzymany</string>
+    <string name="live_ended_paused">GT został wstrzymany</string>
     <string name="live_ended_idle">przez 5 minut nic nie powiedziano</string>
     <string name="live_notification_title">Głos na żywo z %1$sem</string>
     <string name="live_mic_busy">Głos na żywo używa mikrofonu. Najpierw go zakończ.</string>
@@ -517,7 +517,7 @@
     <string name="chat_edited">edytowano</string>
     <string name="setup_voice_pause">Przestań słuchać po przerwie</string>
     <string name="setup_voice_auto">Auto</string>
-    <string name="setup_voice_pause_info">Buddy przestaje i wysyła, gdy usłyszane słowa nie zmieniają się przez ten czas, nawet przy muzyce lub hałasie. Auto: decyduje silnik głosu, który czeka na ciszę.</string>
+    <string name="setup_voice_pause_info">GT przestaje i wysyła, gdy usłyszane słowa nie zmieniają się przez ten czas, nawet przy muzyce lub hałasie. Auto: decyduje silnik głosu, który czeka na ciszę.</string>
     <string name="setup_voice_max">Najdłuższe nagranie</string>
     <string name="setup_voice_no_limit">Bez limitu</string>
     <string name="chat_copy_whole_reply">Kopiuj całą odpowiedź</string>
@@ -528,27 +528,27 @@
         <item quantity="other">%1$d wywołania narzędzi</item>
     </plurals>
 
-    <!-- Notes Buddy posts into a chat, and the chat's status line -->
+    <!-- Notes GT posts into a chat, and the chat's status line -->
     <string name="hub_continuing">Kontynuuję wcześniejszą sesję %1$s. Jeśli jest wciąż otwarta w terminalu, najpierw ją tam zamknij.</string>
     <string name="hub_still_working_attachments">Ten czat wciąż pracuje. Wyślij załączniki, gdy skończy.</string>
     <string name="hub_service_off">Usługa %1$s jest wyłączona (Ustawienia → Agenci i modele → Klucze API). Włącz ją lub wybierz inny model dla tego czatu.</string>
-    <string name="hub_accessibility_dead">Usługa ułatwień dostępu Buddy nie działa, choć jest włączona: Android zatrzymał Buddy i nie uruchomił usługi ponownie, więc agenci nie mają dostępu do telefonu. Wyłącz i włącz Buddy w Ustawieniach Androida → Ułatwienia dostępu. Żeby to się nie powtórzyło: pozwól Buddy na autostart w ustawieniach aplikacji telefonu, jeśli je ma, i daj mikrofonowi „Podczas korzystania z aplikacji”, a nie „Tylko tym razem”.</string>
-    <string name="hub_accessibility_off">Usługa ułatwień dostępu Buddy jest wyłączona, więc agenci nie mają dostępu do telefonu. Włącz Buddy w Ustawieniach Androida → Ułatwienia dostępu.</string>
-    <string name="voice_mic_while_using">Wybierz „Podczas korzystania z aplikacji”: przy „Tylko tym razem” Android zatrzymuje Buddy minutę po tym, jak go opuścisz, nawet w trakcie zadania.</string>
+    <string name="hub_accessibility_dead">Usługa ułatwień dostępu GT nie działa, choć jest włączona: Android zatrzymał GT i nie uruchomił usługi ponownie, więc agenci nie mają dostępu do telefonu. Wyłącz i włącz GT w Ustawieniach Androida → Ułatwienia dostępu. Żeby to się nie powtórzyło: pozwól GT na autostart w ustawieniach aplikacji telefonu, jeśli je ma, i daj mikrofonowi „Podczas korzystania z aplikacji”, a nie „Tylko tym razem”.</string>
+    <string name="hub_accessibility_off">Usługa ułatwień dostępu GT jest wyłączona, więc agenci nie mają dostępu do telefonu. Włącz GT w Ustawieniach Androida → Ułatwienia dostępu.</string>
+    <string name="voice_mic_while_using">Wybierz „Podczas korzystania z aplikacji”: przy „Tylko tym razem” Android zatrzymuje GT minutę po tym, jak go opuścisz, nawet w trakcie zadania.</string>
     <string name="hub_thinking">Myślę…</string>
     <string name="hub_still_waiting">Wciąż czekam na odpowiedź modelu…</string>
     <string name="hub_still_reading_local">Wciąż czyta… Model na twoim komputerze może potrzebować kilku minut, zwłaszcza na pierwszą odpowiedź.</string>
     <string name="hub_no_answer">Model nie odpowiedział. Może być zajęty: spróbuj ponownie albo wybierz inny model u góry czatu.</string>
-    <string name="hub_helper_gone">To uruchomienie zostało przerwane: pomocnik uruchamiający agenta w Linuksie Buddy\'ego przestał działać. Wyślij wiadomość ponownie.</string>
+    <string name="hub_helper_gone">To uruchomienie zostało przerwane: pomocnik uruchamiający agenta w Linuksie GT\'ego przestał działać. Wyślij wiadomość ponownie.</string>
     <string name="hub_helper_killed">Android zakończył procesy agenta. Niektóre telefony zatrzymują procesy aplikacji w tle, gdy jest ich dużo, na przykład przy kilku podagentach. Aby mogły działać: Ustawienia → System → Opcje programisty → Wyłącz ograniczenia procesów podrzędnych.</string>
     <string name="hub_model_set">Model: %1$s</string>
     <string name="hub_effort_set">Wysiłek: %1$s</string>
     <string name="hub_effort_default">Wysiłek: domyślny</string>
     <string name="hub_stopping">Zatrzymuję…</string>
     <string name="hub_stopped">Zatrzymano.</string>
-    <string name="hub_interrupted">Android zamknął Buddy\'ego, gdy agent pracował, więc przerwał.</string>
+    <string name="hub_interrupted">Android zamknął GT\'ego, gdy agent pracował, więc przerwał.</string>
     <string name="hub_resume_message">Kontynuuj od miejsca, w którym przerwałeś</string>
-    <string name="chat_interrupted">Android zamknął Buddy\'ego, gdy %1$s nad tym pracował. Kontynuuj sprawdza, co zrobiono, i idzie dalej.</string>
+    <string name="chat_interrupted">Android zamknął GT\'ego, gdy %1$s nad tym pracował. Kontynuuj sprawdza, co zrobiono, i idzie dalej.</string>
     <string name="chat_interrupted_continue">Kontynuuj</string>
     <string name="chat_interrupted_dismiss">Odrzuć</string>
     <string name="hub_agent_stopped">%1$s przerwał pracę.</string>
@@ -640,8 +640,8 @@
     <string name="hub_tool_asking">Pytam: %1$s</string>
     <string name="hub_tool_point_out">Wskazuje: %1$s</string>
     <string name="hub_tool_point_out_any">Wskazuje coś na ekranie</string>
-    <string name="hub_tool_update_download">Pobieram aktualizację Buddy</string>
-    <string name="hub_tool_update_check">Sprawdzam, czy jest aktualizacja Buddy</string>
+    <string name="hub_tool_update_download">Pobieram aktualizację GT</string>
+    <string name="hub_tool_update_check">Sprawdzam, czy jest aktualizacja GT</string>
     <string name="hub_tool_web_search">Szukam w sieci: %1$s</string>
     <string name="hub_tool_web_fetch">Czytam %1$s</string>
     <string name="hub_tool_command">Uruchamiam: %1$s</string>
@@ -651,9 +651,9 @@
     <string name="hub_tool_read_file">Czytam %1$s</string>
     <string name="hub_tool_other">Używam narzędzia %1$s</string>
 
-    <!-- Transcript of an earlier agent session that isn't a Buddy chat (read-only) -->
+    <!-- Transcript of an earlier agent session that isn't a GT chat (read-only) -->
     <string name="transcript_loading">Wczytywanie…</string>
-    <string name="transcript_continue">Kontynuuj w Buddy</string>
+    <string name="transcript_continue">Kontynuuj w GT</string>
     <string name="transcript_empty">W tej sesji nie ma czytelnych wiadomości.</string>
     <plurals name="transcript_last_messages">
         <item quantity="one">ostatnia %1$d wiadomość · tylko do odczytu</item>
@@ -666,11 +666,11 @@
     <string name="ui_no_app_for_link">Żadna aplikacja nie może otworzyć tego linku</string>
 
     <!-- Accessibility disclosure, shown before Android's accessibility settings open (required by Google Play) -->
-    <string name="ui_a11y_title">Jak Buddy korzysta z ułatwień dostępu</string>
-    <string name="ui_a11y_what">Buddy korzysta z usługi ułatwień dostępu Androida, by robić w innych aplikacjach to, o co prosisz: odczytuje zawartość ekranu oraz klika, pisze i przewija za ciebie. Wyświetla też pływający dymek.</string>
+    <string name="ui_a11y_title">Jak GT korzysta z ułatwień dostępu</string>
+    <string name="ui_a11y_what">GT korzysta z usługi ułatwień dostępu Androida, by robić w innych aplikacjach to, o co prosisz: odczytuje zawartość ekranu oraz klika, pisze i przewija za ciebie. Wyświetla też pływający dymek.</string>
     <string name="ui_a11y_data">Podczas wykonywania zadania zawartość ekranu, która może obejmować dane osobowe, takie jak wiadomości, imiona i nazwiska czy adresy, jest wysyłana do usługi AI wybranego agenta (Anthropic w przypadku Claude Code, OpenAI w przypadku Codex, Google w przypadku Antigravity, xAI w przypadku Grok lub dostawcy modelu wybranego w OpenCode) wyłącznie w celu wykonania twojej prośby.</string>
-    <string name="ui_a11y_no_servers">Buddy nie ma własnych serwerów. Nie zbiera, nie sprzedaje ani nie udostępnia tych danych i nie wykorzystuje ich do reklam.</string>
-    <string name="ui_a11y_asks">Przed każdym wysłaniem, opublikowaniem, zakupem czy usunięciem Buddy prosi o twoją zgodę. Usługę możesz w każdej chwili wyłączyć w ustawieniach ułatwień dostępu Androida.</string>
+    <string name="ui_a11y_no_servers">GT nie ma własnych serwerów. Nie zbiera, nie sprzedaje ani nie udostępnia tych danych i nie wykorzystuje ich do reklam.</string>
+    <string name="ui_a11y_asks">Przed każdym wysłaniem, opublikowaniem, zakupem czy usunięciem GT prosi o twoją zgodę. Usługę możesz w każdej chwili wyłączyć w ustawieniach ułatwień dostępu Androida.</string>
     <string name="ui_privacy_policy">Polityka prywatności</string>
     <string name="ui_no_thanks">Nie, dziękuję</string>
     <string name="ui_agree_continue">Akceptuję i kontynuuję</string>
@@ -681,7 +681,7 @@
     <string name="ui_nav_settings">Ustawienia</string>
 
     <!-- Accessibility service: pause from the bubble's hold menu, Stop on the control indicator -->
-    <string name="service_pause_expired">Pauza trwała 5 minut, więc Buddy zatrzymał zadanie.</string>
+    <string name="service_pause_expired">Pauza trwała 5 minut, więc GT zatrzymał zadanie.</string>
     <string name="service_stopped_toast">Zatrzymano. Telefon znowu należy do ciebie.</string>
     <string name="service_paused_note">Wstrzymano: telefon jest twój, dopóki nie wznowisz</string>
     <string name="service_paused_toast">Wstrzymano. Korzystaj z telefonu, a potem dotknij „Wstrzymano” obok dymka, by wznowić.</string>
@@ -690,7 +690,7 @@
     <string name="service_autopaused_call">Wstrzymano z powodu połączenia. Dotknij „Wstrzymano” obok dymka, by wznowić.</string>
 
     <!-- Voice input and output -->
-    <string name="voice_mic_needed">Buddy potrzebuje mikrofonu. Otwórz aplikację Buddy i raz kliknij 🎙, by na to zezwolić.</string>
+    <string name="voice_mic_needed">GT potrzebuje mikrofonu. Otwórz aplikację GT i raz kliknij 🎙, by na to zezwolić.</string>
     <string name="voice_no_recognizer">Na tym telefonie nie ma usługi rozpoznawania mowy.</string>
     <string name="voice_starting">Uruchamianie…</string>
     <string name="voice_finishing">Kończenie…</string>
@@ -708,11 +708,11 @@
 
     <!-- Sign-in screen: the agent isn't installed yet. -->
     <string name="signin_install">Zainstaluj %1$s</string>
-    <string name="signin_install_sub_claude">Uruchamia Claude Code w Buddy w ramach twojej subskrypcji Claude.</string>
-    <string name="signin_install_sub_opencode">Uruchamia OpenCode w Buddy. Darmowe modele działają od razu, bez konta; własnych dostawców (Anthropic, OpenAI, GitHub Copilot…) możesz podłączyć w dowolnej chwili.</string>
-    <string name="signin_install_sub_codex">Uruchamia Codex w Buddy w ramach twojego planu ChatGPT.</string>
-    <string name="signin_install_sub_agy">Uruchamia Antigravity CLI od Google w Buddy na twoim koncie Google: darmowy plan, Google AI Pro lub Ultra.</string>
-    <string name="signin_install_sub_grok">Uruchamia Grok Build od xAI w Buddy na twoim koncie Grok (możesz logować się przez Google lub X).</string>
+    <string name="signin_install_sub_claude">Uruchamia Claude Code w GT w ramach twojej subskrypcji Claude.</string>
+    <string name="signin_install_sub_opencode">Uruchamia OpenCode w GT. Darmowe modele działają od razu, bez konta; własnych dostawców (Anthropic, OpenAI, GitHub Copilot…) możesz podłączyć w dowolnej chwili.</string>
+    <string name="signin_install_sub_codex">Uruchamia Codex w GT w ramach twojego planu ChatGPT.</string>
+    <string name="signin_install_sub_agy">Uruchamia Antigravity CLI od Google w GT na twoim koncie Google: darmowy plan, Google AI Pro lub Ultra.</string>
+    <string name="signin_install_sub_grok">Uruchamia Grok Build od xAI w GT na twoim koncie Grok (możesz logować się przez Google lub X).</string>
     <string name="signin_install_size_claude">Jednorazowo pobiera ok. 235 MB: wbudowany Linux i Claude Code od Anthropic. Jeśli możesz, użyj Wi-Fi.</string>
     <string name="signin_install_size_opencode">Jednorazowo pobiera ok. 230 MB: wbudowany Linux, Node.js i OpenCode. Jeśli możesz, użyj Wi-Fi.</string>
     <string name="signin_install_size_codex">Jednorazowo pobiera ok. 150 MB: wbudowany Linux, Node.js i Codex od OpenAI. Jeśli możesz, użyj Wi-Fi.</string>
@@ -729,10 +729,10 @@
     <string name="signin_title_chatgpt">Zaloguj się do ChatGPT</string>
     <string name="signin_title_google">Zaloguj się do Google</string>
     <string name="signin_title_grok">Zaloguj się do Grok</string>
-    <string name="signin_sub_claude">Użyj konta Claude (Pro lub Max). Otworzy się przeglądarka – zatwierdź tam, a Buddy sam wróci.</string>
-    <string name="signin_sub_chatgpt">Użyj konta ChatGPT (Plus, Pro lub Business). Otworzy się przeglądarka – zatwierdź tam, a Buddy sam wróci.</string>
-    <string name="signin_sub_agy">Użyj konta Google. Otworzy się przeglądarka – zaloguj się tam, a Buddy sam odczyta kod. Antigravity czeka około minuty.</string>
-    <string name="signin_sub_grok">Użyj konta Grok; logowanie przez Google lub X też działa. Otworzy się przeglądarka z kodem – potwierdź go tam, a Buddy sam wróci.</string>
+    <string name="signin_sub_claude">Użyj konta Claude (Pro lub Max). Otworzy się przeglądarka – zatwierdź tam, a GT sam wróci.</string>
+    <string name="signin_sub_chatgpt">Użyj konta ChatGPT (Plus, Pro lub Business). Otworzy się przeglądarka – zatwierdź tam, a GT sam wróci.</string>
+    <string name="signin_sub_agy">Użyj konta Google. Otworzy się przeglądarka – zaloguj się tam, a GT sam odczyta kod. Antigravity czeka około minuty.</string>
+    <string name="signin_sub_grok">Użyj konta Grok; logowanie przez Google lub X też działa. Otworzy się przeglądarka z kodem – potwierdź go tam, a GT sam wróci.</string>
     <string name="signin_with_claude">Zaloguj się przez Claude</string>
     <string name="signin_with_chatgpt">Zaloguj się przez ChatGPT</string>
     <string name="signin_with_google">Zaloguj się przez Google</string>
@@ -749,10 +749,10 @@
     <string name="signin_sign_in">Logowanie</string>
     <string name="signin_starting">Rozpoczynanie logowania…</string>
     <string name="signin_approve_title">Zatwierdź w przeglądarce</string>
-    <string name="signin_approve_claude">Kliknij Autoryzuj na stronie Claude. Buddy odczyta kod i sam wróci.</string>
-    <string name="signin_approve_codex">Zaloguj się i zezwól Codex na dostęp. Potem wróć do Buddy – dokończy sam.</string>
-    <string name="signin_approve_agy">Zaloguj się i zezwól Antigravity na dostęp. Buddy odczyta kod widoczny na stronie i sam wróci. Jeśli potrwa to dłużej niż minutę, rozpocznij logowanie od nowa.</string>
-    <string name="signin_approve_grok">Sprawdź, czy strona pokazuje %1$s, a potem potwierdź i zaloguj się. Buddy sam wróci.</string>
+    <string name="signin_approve_claude">Kliknij Autoryzuj na stronie Claude. GT odczyta kod i sam wróci.</string>
+    <string name="signin_approve_codex">Zaloguj się i zezwól Codex na dostęp. Potem wróć do GT – dokończy sam.</string>
+    <string name="signin_approve_agy">Zaloguj się i zezwól Antigravity na dostęp. GT odczyta kod widoczny na stronie i sam wróci. Jeśli potrwa to dłużej niż minutę, rozpocznij logowanie od nowa.</string>
+    <string name="signin_approve_grok">Sprawdź, czy strona pokazuje %1$s, a potem potwierdź i zaloguj się. GT sam wróci.</string>
     <string name="signin_open_again">Otwórz ponownie stronę logowania</string>
     <string name="signin_signing_in">Trwa logowanie</string>
     <string name="signin_finishing">Kończenie logowania…</string>
@@ -761,9 +761,9 @@
     <!-- Sign-in screen: signing in from another device. -->
     <string name="signin_remote_claude">Otwórz ten link na dowolnym urządzeniu i zatwierdź. Następnie skopiuj kod widoczny na stronie i wklej go poniżej.</string>
     <string name="signin_enter_code">Wpisz ten kod</string>
-    <string name="signin_remote_codex">Na dowolnym urządzeniu otwórz poniższy link, zaloguj się do ChatGPT i wpisz kod. Buddy dokończy sam.</string>
+    <string name="signin_remote_codex">Na dowolnym urządzeniu otwórz poniższy link, zaloguj się do ChatGPT i wpisz kod. GT dokończy sam.</string>
     <string name="signin_remote_agy">Otwórz ten link na dowolnym urządzeniu i zaloguj się. Następnie skopiuj kod widoczny na stronie i wklej go poniżej w ciągu około minuty.</string>
-    <string name="signin_remote_grok">Na dowolnym urządzeniu otwórz poniższy link, zaloguj się do Grok i potwierdź kod. Buddy dokończy sam.</string>
+    <string name="signin_remote_grok">Na dowolnym urządzeniu otwórz poniższy link, zaloguj się do Grok i potwierdź kod. GT dokończy sam.</string>
     <string name="signin_copy_code">Kopiuj kod</string>
     <string name="signin_code_copied">Skopiowano kod</string>
     <string name="signin_code_expiry">Kod jest ważny przez 15 minut.</string>
@@ -777,8 +777,8 @@
 
     <!-- Sign-in screen: fold-out box for pasting Claude's sign-in code by hand. -->
     <string name="signin_paste_instead">Wklej kod ręcznie</string>
-    <string name="signin_paste_help">Jeśli Buddy nie wróci sam: kliknij Kopiuj kod na stronie Claude, a potem wklej go tutaj.</string>
-    <string name="signin_paste_help_agy">Jeśli Buddy nie wróci sam: kliknij „Copy to Clipboard” na stronie Antigravity, a potem wklej kod tutaj.</string>
+    <string name="signin_paste_help">Jeśli GT nie wróci sam: kliknij Kopiuj kod na stronie Claude, a potem wklej go tutaj.</string>
+    <string name="signin_paste_help_agy">Jeśli GT nie wróci sam: kliknij „Copy to Clipboard” na stronie Antigravity, a potem wklej kod tutaj.</string>
     <string name="signin_code_hint">kod</string>
     <string name="signin_use_code">Użyj</string>
     <string name="signin_start_again">Najpierw ponownie rozpocznij logowanie.</string>
@@ -789,11 +789,11 @@
     <string name="signin_done">Gotowe</string>
     <string name="signin_sign_out">Wyloguj się</string>
     <string name="signin_sign_out_title">Wylogować się z %1$s?</string>
-    <string name="signin_sign_out_text">%1$s w Buddy przestanie działać, dopóki nie zalogujesz się ponownie.</string>
+    <string name="signin_sign_out_text">%1$s w GT przestanie działać, dopóki nie zalogujesz się ponownie.</string>
     <string name="signin_opencode_ready">OpenCode jest gotowy</string>
     <string name="signin_opencode_free">Korzystasz z darmowych modeli OpenCode. Wybierz model dla każdego czatu przyciskiem modelu albo podłącz własnego dostawcę.</string>
     <string name="signin_opencode_connected">Podłączono: %1$s. Darmowe modele OpenCode nadal są dostępne.</string>
-    <string name="signin_opencode_connect_note">Podłączenie dostawcy otwiera terminal Buddy z poleceniem %1$s: wybierz dostawcę i wykonaj kolejne kroki. Aby później go usunąć, uruchom tam %2$s.</string>
+    <string name="signin_opencode_connect_note">Podłączenie dostawcy otwiera terminal GT z poleceniem %1$s: wybierz dostawcę i wykonaj kolejne kroki. Aby później go usunąć, uruchom tam %2$s.</string>
     <string name="signin_connect_provider">Podłącz dostawcę</string>
     <string name="signin_version">%1$s %2$s.</string>
     <string name="signin_version_old_opencode">OpenCode %1$s. Jest już OpenCode 2: zaktualizuj, by dalej dostawać nowe wersje. Podłączeni dostawcy zostaną zachowani.</string>
@@ -818,7 +818,7 @@
     <string name="account_check_failed">Nie udało się sprawdzić %1$s: %2$s</string>
     <string name="account_install_failed">Instalacja nie powiodła się: %1$s</string>
     <string name="account_install_no_space">Na telefonie jest za mało wolnego miejsca. Zwolnij około 1 GB i spróbuj ponownie.</string>
-    <string name="account_install_network">Buddy nie mógł połączyć się z serwerem pobierania. Sprawdź Wi-Fi lub dane komórkowe (albo VPN czy prywatny DNS, który go blokuje) i spróbuj ponownie.</string>
+    <string name="account_install_network">GT nie mógł połączyć się z serwerem pobierania. Sprawdź Wi-Fi lub dane komórkowe (albo VPN czy prywatny DNS, który go blokuje) i spróbuj ponownie.</string>
     <string name="account_install_refused">Serwer pobierania odrzucił żądanie lub poprosił o zwolnienie tempa. Spróbuj ponownie za kilka minut.</string>
     <string name="account_install_space_needed">Tylko %1$s wolne. Instalacja agenta wymaga około 1 GB: zwolnij miejsce i spróbuj ponownie.</string>
     <string name="signin_details">Szczegóły</string>
@@ -868,65 +868,65 @@
     <string name="remote_start_failed">Nie udało się uruchomić: %1$s</string>
     <string name="remote_keeps_stopping">Sesja wciąż się zatrzymuje. Wyłącz ją i włącz ponownie albo sprawdź logowanie do Claude Code.</string>
     <string name="codex_pair_getting">Pobieranie kodu…</string>
-    <string name="codex_pair_text">Wpisz ten kod w ChatGPT: w Codex na telefonie albo w Ustawienia → Połączenia → Steruj innymi urządzeniami na komputerze. Działa raz, do %1$s. Buddy widnieje tam jako „localhost”.</string>
+    <string name="codex_pair_text">Wpisz ten kod w ChatGPT: w Codex na telefonie albo w Ustawienia → Połączenia → Steruj innymi urządzeniami na komputerze. Działa raz, do %1$s. GT widnieje tam jako „localhost”.</string>
     <string name="codex_pair_failed">Nie udało się pobrać kodu parowania: %1$s</string>
     <string name="codex_keeps_stopping">Sesja Codex wciąż się zatrzymuje: %1$s</string>
     <string name="ssh_keeps_stopping">Serwer SSH wciąż się zatrzymuje: %1$s</string>
-    <string name="ssh_key_added">Gotowe. Aby otworzyć system Linux w Buddy z Termux, wpisz ssh buddy.</string>
-    <string name="ssh_code_expired">To polecenie zostało już użyte albo ma ponad 10 minut. Skopiuj je ponownie w Ustawieniach Buddy.</string>
+    <string name="ssh_key_added">Gotowe. Aby otworzyć system Linux w GT z Termux, wpisz ssh buddy.</string>
+    <string name="ssh_code_expired">To polecenie zostało już użyte albo ma ponad 10 minut. Skopiuj je ponownie w Ustawieniach GT.</string>
 
     <!-- ===== Settings, the built-in Linux, terminal and sessions (SetupActivity, Linux, Terminal*, MonitorActivity) ===== -->
 
     <!-- Settings screen: header. -->
     <string name="setup_settings_title">Ustawienia</string>
-    <string name="setup_settings_subtitle">Buddy uruchamia Claude Code, Codex, OpenCode, Antigravity lub Grok w aplikacji, w ramach twojej własnej subskrypcji (albo na darmowych modelach OpenCode i darmowym planie Antigravity).</string>
+    <string name="setup_settings_subtitle">GT uruchamia Claude Code, Codex, OpenCode, Antigravity lub Grok w aplikacji, w ramach twojej własnej subskrypcji (albo na darmowych modelach OpenCode i darmowym planie Antigravity).</string>
     <string name="settings_agents">Agenci i modele</string>
     <string name="settings_agents_sub">Domyślny agent, logowanie, klucze API, domyślne modele, GitHub, serwer pobierania</string>
     <string name="settings_bubble">Dymek i czat</string>
     <string name="settings_bubble_sub">Pokazywanie dymka, działanie dotknięcia, rozmiar panelu</string>
     <string name="settings_voice_sub">Wejście i wyjście głosowe, języki, głos na żywo, czytanie odpowiedzi na głos</string>
     <string name="settings_safety">Bezpieczeństwo i zgody</string>
-    <string name="settings_safety_sub">Uprawnienia aplikacji, reguły powiadomień, narzędzia Linuksa, ekrany Buddy\'ego</string>
+    <string name="settings_safety_sub">Uprawnienia aplikacji, reguły powiadomień, narzędzia Linuksa, ekrany GT\'ego</string>
     <string name="settings_background">Tło i automatyzacja</string>
     <string name="settings_background_sub">Tryb w tle, zaplanowane zadania, przeglądarka w tle</string>
     <string name="settings_tools">Narzędzia i połączenia</string>
     <string name="settings_tools_sub">Serwery MCP, umiejętności, narzędzia telefonu dla innych terminali, Remote Control, SSH</string>
-    <string name="settings_appearance_sub">Jasny lub ciemny, kolor akcentu, powierzchnia, wygląd Buddy\'ego</string>
+    <string name="settings_appearance_sub">Jasny lub ciemny, kolor akcentu, powierzchnia, wygląd GT\'ego</string>
     <string name="settings_about">Kopia zapasowa i informacje</string>
     <string name="settings_about_sub">Kopia i przenoszenie, aktualizacje, przewodnik, sprawdzenie konfiguracji</string>
 
     <!-- Settings screen: the setup checklist card (5 steps). -->
     <string name="setup_card_title">Konfiguracja</string>
     <string name="setup_open_guide">Otwórz przewodnik krok po kroku</string>
-    <string name="setup_all_set">Wszystko skonfigurowane. Buddy jest gotowy.</string>
+    <string name="setup_all_set">Wszystko skonfigurowane. GT jest gotowy.</string>
     <string name="setup_next_step">Następny krok: %1$s</string>
-    <string name="setup_step_a11y_title">Włącz usługę ułatwień dostępu Buddy</string>
-    <string name="setup_step_a11y_body">Wyświetla dymek i pozwala Buddy odczytywać ekran, klikać i pisać za ciebie.</string>
+    <string name="setup_step_a11y_title">Włącz usługę ułatwień dostępu GT</string>
+    <string name="setup_step_a11y_body">Wyświetla dymek i pozwala GT odczytywać ekran, klikać i pisać za ciebie.</string>
     <string name="setup_step_a11y_restricted">Przełącznik jest wyszarzony („Ustawienie z ograniczonym dostępem”)? Android blokuje to w aplikacjach zainstalowanych z pliku. Kliknij Informacje o aplikacji, a potem ⋮ w prawym górnym rogu → Zezwól na ustawienia z ograniczonym dostępem i spróbuj ponownie.</string>
     <string name="setup_open_settings">Otwórz ustawienia</string>
     <string name="setup_app_info">Informacje o aplikacji</string>
     <string name="setup_step_install_title">Zainstaluj %1$s</string>
-    <string name="setup_step_install_done">%1$s jest zainstalowany w Buddy.</string>
-    <string name="setup_step_install_claude">Buddy pobiera własny mały system Linux i %1$s od Anthropic (ok. 235 MB).</string>
-    <string name="setup_step_install_opencode">Buddy pobiera własny mały system Linux i %1$s (ok. 230 MB z Node.js).</string>
-    <string name="setup_step_install_codex">Buddy pobiera własny mały system Linux i %1$s od OpenAI (ok. 150 MB).</string>
-    <string name="setup_step_install_grok">Buddy pobiera własny mały system Linux i %1$s od xAI (ok. 170 MB).</string>
+    <string name="setup_step_install_done">%1$s jest zainstalowany w GT.</string>
+    <string name="setup_step_install_claude">GT pobiera własny mały system Linux i %1$s od Anthropic (ok. 235 MB).</string>
+    <string name="setup_step_install_opencode">GT pobiera własny mały system Linux i %1$s (ok. 230 MB z Node.js).</string>
+    <string name="setup_step_install_codex">GT pobiera własny mały system Linux i %1$s od OpenAI (ok. 150 MB).</string>
+    <string name="setup_step_install_grok">GT pobiera własny mały system Linux i %1$s od xAI (ok. 170 MB).</string>
     <string name="setup_install">Zainstaluj</string>
     <string name="setup_step_signin_title">Zaloguj się</string>
     <string name="setup_step_signin_opencode_done">Logowanie nie jest potrzebne: darmowe modele OpenCode działają od razu. Własnych dostawców możesz podłączyć w dowolnej chwili.</string>
     <string name="setup_step_signin_opencode">Darmowe modele OpenCode nie wymagają logowania.</string>
     <string name="setup_step_signin_done">Zalogowano.</string>
     <string name="setup_step_signin_done_email">Zalogowano jako %1$s.</string>
-    <string name="setup_step_signin_claude">Kontem Claude (Pro lub Max). Otworzy się przeglądarka – zatwierdź tam, a Buddy sam wróci.</string>
-    <string name="setup_step_signin_codex">Kontem ChatGPT. Otworzy się przeglądarka – zatwierdź tam, a Buddy sam wróci.</string>
-    <string name="setup_step_signin_grok">Kontem Grok. Otworzy się przeglądarka – potwierdź tam kod, a Buddy sam wróci.</string>
+    <string name="setup_step_signin_claude">Kontem Claude (Pro lub Max). Otworzy się przeglądarka – zatwierdź tam, a GT sam wróci.</string>
+    <string name="setup_step_signin_codex">Kontem ChatGPT. Otworzy się przeglądarka – zatwierdź tam, a GT sam wróci.</string>
+    <string name="setup_step_signin_grok">Kontem Grok. Otworzy się przeglądarka – potwierdź tam kod, a GT sam wróci.</string>
     <string name="setup_sign_in">Zaloguj się</string>
-    <string name="setup_step_background_title">Pozwól Buddy działać w tle</string>
+    <string name="setup_step_background_title">Pozwól GT działać w tle</string>
     <string name="setup_step_background_done">Zezwolono.</string>
-    <string name="setup_step_background_body">Żeby telefon nie zatrzymywał Buddy w celu oszczędzania baterii, gdy agent pracuje.</string>
+    <string name="setup_step_background_body">Żeby telefon nie zatrzymywał GT w celu oszczędzania baterii, gdy agent pracuje.</string>
     <string name="setup_allow">Zezwól</string>
     <string name="setup_step_try_title">Wypróbuj</string>
-    <string name="setup_step_try_done">Buddy już ci odpowiedział. Kliknij dymek w dowolnej chwili, by poprosić o więcej.</string>
+    <string name="setup_step_try_done">GT już ci odpowiedział. Kliknij dymek w dowolnej chwili, by poprosić o więcej.</string>
     <string name="setup_step_try_body">Kliknij dymek przy krawędzi ekranu i poproś np. „otwórz Messengera” albo zacznij czat tutaj.</string>
     <string name="setup_step_try_wait">Najpierw wykonaj powyższe kroki.</string>
     <!-- Short names of the setup steps, shown after "Next:" in the Chats header. -->
@@ -939,17 +939,17 @@
     <string name="setup_theme_mode">Tryb</string>
     <string name="setup_accent">Kolor akcentu</string>
     <string name="setup_surface">Tło</string>
-    <string name="setup_surface_note">Ciepły to oryginalny odcień Buddy. Czarny (czysta czerń) działa tylko w trybie ciemnym.</string>
-    <string name="setup_face">Wygląd Buddy\'ego</string>
+    <string name="setup_surface_note">Ciepły to oryginalny odcień GT. Czarny (czysta czerń) działa tylko w trybie ciemnym.</string>
+    <string name="setup_face">Wygląd GT\'ego</string>
     <string name="setup_face_buddy">Oryginalny</string>
     <string name="setup_face_picture">Twój obrazek</string>
-    <string name="setup_face_note">Najlepiej sprawdzi się PNG lub WebP z przezroczystym tłem. Pojawia się na dymku i obok odpowiedzi Buddy\'ego.</string>
+    <string name="setup_face_note">Najlepiej sprawdzi się PNG lub WebP z przezroczystym tłem. Pojawia się na dymku i obok odpowiedzi GT\'ego.</string>
     <string name="setup_face_change">Wybierz inny obrazek</string>
     <string name="setup_face_unreadable">Nie udało się odczytać tego obrazka. Spróbuj PNG lub WebP.</string>
     <string name="setup_custom_colour">Własny kolor</string>
     <string name="setup_mirror">Serwer pobierania</string>
     <string name="setup_mirror_default">Domyślny</string>
-    <string name="setup_mirror_info">Skąd pobierane są Linux Buddy\'ego, jego pakiety i agenci instalowani przez npm (Codex, OpenCode). Zostaw Domyślny, chyba że u Ciebie instalacje się nie udają albo trwają bardzo długo. Z innym serwerem Linux Buddy\'ego korzysta też z serwerów DNS Twojej sieci.</string>
+    <string name="setup_mirror_info">Skąd pobierane są Linux GT\'ego, jego pakiety i agenci instalowani przez npm (Codex, OpenCode). Zostaw Domyślny, chyba że u Ciebie instalacje się nie udają albo trwają bardzo długo. Z innym serwerem Linux GT\'ego korzysta też z serwerów DNS Twojej sieci.</string>
     <string name="setup_mirror_default_sub">Własne serwery Alpine i npm</string>
     <string name="setup_mirror_china">Chiny kontynentalne</string>
     <string name="setup_mirror_russia">Rosja</string>
@@ -983,7 +983,7 @@
 
     <!-- Settings screen: Phone tools in your own sessions (MCP server). -->
     <string name="setup_phone_tools">Narzędzia telefonu we własnych sesjach</string>
-    <string name="setup_phone_tools_info">Narzędzia telefonu Buddy to zwykły serwer MCP na tym telefonie. Uruchom to raz w terminalu na telefonie (np. w Termux), a ten agent dostanie narzędzia telefonu w każdej sesji, nawet bez dymka.</string>
+    <string name="setup_phone_tools_info">Narzędzia telefonu GT to zwykły serwer MCP na tym telefonie. Uruchom to raz w terminalu na telefonie (np. w Termux), a ten agent dostanie narzędzia telefonu w każdej sesji, nawet bez dymka.</string>
     <string name="setup_copy_command">Kopiuj polecenie</string>
     <string name="setup_command_copied">Skopiowano. Wklej je w terminalu.</string>
     <string name="setup_outside_background">Pracuj w tle</string>
@@ -994,12 +994,12 @@
     <string name="setup_tailnet_no_address">Tailscale nie jest połączony na tym telefonie, więc komputery teraz go nie osiągną.</string>
     <string name="setup_tailnet_computer">Komputer %1$d</string>
     <string name="setup_tailnet_pair_info">Na komputerze, z włączonym Tailscale, uruchom to w terminalu. Ten telefon poprosi cię wtedy o zgodę, a Claude Code na komputerze dostanie narzędzia telefonu z własnym kluczem.</string>
-    <string name="tools_card_pair">Sparować komputer „%1$s” (Tailscale %2$s)? Dostanie narzędzia telefonu Buddy z własnym kluczem, który możesz usunąć w Ustawieniach.</string>
+    <string name="tools_card_pair">Sparować komputer „%1$s” (Tailscale %2$s)? Dostanie narzędzia telefonu GT z własnym kluczem, który możesz usunąć w Ustawieniach.</string>
 
     <!-- Settings screen: Voice. -->
     <string name="setup_voice">Głos</string>
-    <string name="setup_assist">Gdy Buddy jest asystentem telefonu</string>
-    <string name="setup_assist_info">Wybierz Buddy w Ustawieniach Androida → Aplikacje → Aplikacje domyślne → Aplikacja asystenta cyfrowego. Przytrzymanie przycisku zasilania uruchomi wtedy Buddy: Mów wysyła jedną prośbę, Głos na żywo zaczyna rozmowę głosową (wymaga zalogowanego Codex, inaczej Mów).</string>
+    <string name="setup_assist">Gdy GT jest asystentem telefonu</string>
+    <string name="setup_assist_info">Wybierz GT w Ustawieniach Androida → Aplikacje → Aplikacje domyślne → Aplikacja asystenta cyfrowego. Przytrzymanie przycisku zasilania uruchomi wtedy GT: Mów wysyła jedną prośbę, Głos na żywo zaczyna rozmowę głosową (wymaga zalogowanego Codex, inaczej Mów).</string>
     <string name="setup_live_agent">Głos na żywo używa</string>
     <string name="setup_live_agent_default">Domyślny</string>
     <string name="setup_live_agent_info">Głos na żywo z przytrzymanej bańki lub przycisku zasilania zaczyna nowy czat z tym agentem. Domyślny to twój domyślny agent (teraz %1$s).</string>
@@ -1007,13 +1007,13 @@
     <string name="setup_live_continue_info">Wł.: głos na żywo wraca do twojego ostatniego czatu z tym agentem. Wył.: za każdym razem nowy czat.</string>
     <string name="setup_voice_input">Wprowadzanie głosowe</string>
     <string name="setup_voice_phone">Telefon</string>
-    <string name="setup_voice_input_claude">Dyktowanie Claude Code w ramach planu Claude: bardzo dokładne. Obsługuje angielski, francuski, niemiecki, hiszpański, włoski, portugalski, niderlandzki, turecki, rosyjski, japoński i inne języki, ale nie arabski – dla arabskiego Buddy używa rozpoznawania mowy w telefonie. Tekst pojawia się, gdy robisz pauzę.</string>
+    <string name="setup_voice_input_claude">Dyktowanie Claude Code w ramach planu Claude: bardzo dokładne. Obsługuje angielski, francuski, niemiecki, hiszpański, włoski, portugalski, niderlandzki, turecki, rosyjski, japoński i inne języki, ale nie arabski – dla arabskiego GT używa rozpoznawania mowy w telefonie. Tekst pojawia się, gdy robisz pauzę.</string>
     <string name="setup_voice_input_chatgpt">Głos ChatGPT przez Codex, w ramach planu ChatGPT. Rozumie każdy język, nawet kilka w jednym zdaniu. Używane są tylko twoje słowa: odpowiedzi głosowe ChatGPT są wyciszone i nie może on niczego uruchamiać.</string>
     <string name="setup_voice_input_phone">Rozpoznawanie mowy w telefonie (na większości telefonów Google). Tekst pojawia się na żywo, gdy mówisz; rozpoznaje, w którym z twoich języków mówisz.</string>
     <string name="setup_voice_output">Czytanie na głos</string>
     <string name="setup_voice_output_chatgpt">Odpowiedzi są czytane naturalnym głosem ChatGPT (w ramach planu ChatGPT, przez Codex). Wlicza się to do limitu głosu ChatGPT; gdy jest niedostępny, czyta głos telefonu.</string>
     <string name="setup_voice_output_phone">Głosy syntezy mowy w telefonie, w języku odpowiedzi.</string>
-    <string name="setup_voice_sample">Hello! Cześć, jestem Buddy. Tak brzmi mój głos.</string>
+    <string name="setup_voice_sample">Hello! Cześć, jestem GT. Tak brzmi mój głos.</string>
     <string name="setup_languages">Języki</string>
     <string name="setup_languages_hint">Kliknij, by wybrać języki, którymi mówisz. Przytrzymaj język, by ustawić go jako domyślny. W czacie przytrzymaj mikrofon, by zmienić język.</string>
     <string name="setup_sign_in_first">Najpierw zaloguj się do %1$s</string>
@@ -1024,7 +1024,7 @@
     <!-- Settings screen: Remote Control (a Claude Code session you continue from the Claude app). -->
     <string name="setup_remote_control">Remote Control</string>
     <string name="setup_remote_session">Sesja Claude Code</string>
-    <string name="setup_remote_session_info">Sesja Claude Code działająca w Buddy, z narzędziami telefonu. Kontynuuj ją z aplikacji Claude (Code) na tym telefonie lub gdziekolwiek indziej.</string>
+    <string name="setup_remote_session_info">Sesja Claude Code działająca w GT, z narzędziami telefonu. Kontynuuj ją z aplikacji Claude (Code) na tym telefonie lub gdziekolwiek indziej.</string>
     <string name="setup_remote_sign_in_first">Najpierw zaloguj się do Claude Code.</string>
     <string name="setup_remote_active">aktywna · „%1$s” w aplikacji Claude</string>
     <string name="setup_remote_starting">uruchamianie…</string>
@@ -1032,21 +1032,21 @@
     <string name="setup_remote_open">Otwórz w aplikacji Claude</string>
     <string name="setup_remote_open_failed">Nie udało się otworzyć.</string>
     <string name="setup_codex_session">Sesja Codex</string>
-    <string name="setup_codex_session_info">Codex z narzędziami telefonu, działający w Buddy. Korzystaj z niego w aplikacji ChatGPT (Codex) na tym telefonie lub na komputerze. Piaskownica Codex nie działa tutaj, więc przy domyślnych uprawnieniach pyta przed każdym poleceniem.</string>
+    <string name="setup_codex_session_info">Codex z narzędziami telefonu, działający w GT. Korzystaj z niego w aplikacji ChatGPT (Codex) na tym telefonie lub na komputerze. Piaskownica Codex nie działa tutaj, więc przy domyślnych uprawnieniach pyta przed każdym poleceniem.</string>
     <string name="setup_codex_active">aktywna · „localhost” w ChatGPT</string>
     <string name="setup_codex_pair">Sparuj urządzenie</string>
     <string name="setup_ssh">SSH z Termux</string>
-    <string name="setup_ssh_info">Korzystaj z systemu Linux w Buddy z poziomu Termux, przez SSH. Połączyć mogą się tylko aplikacje na tym telefonie i tylko z kluczem.</string>
+    <string name="setup_ssh_info">Korzystaj z systemu Linux w GT z poziomu Termux, przez SSH. Połączyć mogą się tylko aplikacje na tym telefonie i tylko z kluczem.</string>
     <string name="setup_ssh_active">działa · port %1$d</string>
-    <string name="setup_ssh_how">Skopiuj to polecenie i uruchom je raz w Termux, w ciągu 10 minut. Potem wpisz ssh buddy w Termux, aby otworzyć system Linux w Buddy.</string>
+    <string name="setup_ssh_how">Skopiuj to polecenie i uruchom je raz w Termux, w ciągu 10 minut. Potem wpisz ssh buddy w Termux, aby otworzyć system Linux w GT.</string>
 
-    <!-- Settings screen: chats left over from when Buddy ran its agents in Termux. -->
+    <!-- Settings screen: chats left over from when GT ran its agents in Termux. -->
     <string name="setup_old_chats_title">Usuń stare czaty z Termux</string>
     <plurals name="setup_old_chats_body">
-        <item quantity="one">%1$d czat z czasów, gdy Buddy nie miał jeszcze własnego systemu Linux. Agenci nie mogą go kontynuować.</item>
-        <item quantity="few">%1$d czaty z czasów, gdy Buddy nie miał jeszcze własnego systemu Linux. Agenci nie mogą ich kontynuować.</item>
-        <item quantity="many">%1$d czatów z czasów, gdy Buddy nie miał jeszcze własnego systemu Linux. Agenci nie mogą ich kontynuować.</item>
-        <item quantity="other">%1$d czatu z czasów, gdy Buddy nie miał jeszcze własnego systemu Linux. Agenci nie mogą ich kontynuować.</item>
+        <item quantity="one">%1$d czat z czasów, gdy GT nie miał jeszcze własnego systemu Linux. Agenci nie mogą go kontynuować.</item>
+        <item quantity="few">%1$d czaty z czasów, gdy GT nie miał jeszcze własnego systemu Linux. Agenci nie mogą ich kontynuować.</item>
+        <item quantity="many">%1$d czatów z czasów, gdy GT nie miał jeszcze własnego systemu Linux. Agenci nie mogą ich kontynuować.</item>
+        <item quantity="other">%1$d czatu z czasów, gdy GT nie miał jeszcze własnego systemu Linux. Agenci nie mogą ich kontynuować.</item>
     </plurals>
     <plurals name="setup_old_chats_remove">
         <item quantity="one">Usunąć %1$d stary czat?</item>
@@ -1054,7 +1054,7 @@
         <item quantity="many">Usunąć %1$d starych czatów?</item>
         <item quantity="other">Usunąć %1$d starego czatu?</item>
     </plurals>
-    <string name="setup_old_chats_remove_body">Usuwa je z listy czatów Buddy. Tej operacji nie można cofnąć.</string>
+    <string name="setup_old_chats_remove_body">Usuwa je z listy czatów GT. Tej operacji nie można cofnąć.</string>
     <string name="setup_remove">Usuń</string>
     <string name="setup_removed">Usunięto.</string>
 
@@ -1066,37 +1066,37 @@
     <string name="setup_tap_talk">Mów</string>
     <string name="setup_tap_app">Aplikacja</string>
     <string name="setup_tap_panel_info">Otwiera pływający czat nad aplikacją, której używasz. Przytrzymaj dymek, by zobaczyć więcej opcji.</string>
-    <string name="setup_tap_app_info">Otwiera czat na pełnym ekranie w Buddy. Przytrzymaj dymek, by zobaczyć więcej opcji.</string>
+    <string name="setup_tap_app_info">Otwiera czat na pełnym ekranie w GT. Przytrzymaj dymek, by zobaczyć więcej opcji.</string>
     <string name="setup_panel_size">Rozmiar panelu czatu</string>
     <string name="setup_panel_full">Pełny</string>
     <string name="setup_panel_compact">Kompaktowy</string>
     <string name="setup_panel_size_info">Pełny sięga od krawędzi do krawędzi. Kompaktowy jest mniejszy i nie zachodzi na krawędzie ekranu, więc gesty z boku nadal działają.</string>
     <string name="setup_tap_to_talk_info">Jedno kliknięcie włącza mikrofon: powiedz, czego chcesz, a wiadomość wyśle się, gdy zrobisz pauzę. Przytrzymaj dymek, by otworzyć czat i inne opcje.</string>
     <string name="setup_read_aloud">Czytaj odpowiedzi na głos</string>
-    <string name="setup_read_aloud_info">Buddy czyta na głos odpowiedzi agentów, używając głosu wybranego w sekcji Głos.</string>
+    <string name="setup_read_aloud_info">GT czyta na głos odpowiedzi agentów, używając głosu wybranego w sekcji Głos.</string>
     <string name="setup_pause_media">Wstrzymuj multimedia podczas czytania na głos</string>
-    <string name="setup_pause_media_info">Odtwarzana muzyka lub film są wstrzymywane, gdy Buddy czyta odpowiedź, a potem wznawiane. Buddy wznawia tylko to, co sam wstrzymał, i nie robi tego, jeśli w międzyczasie zmieniono odtwarzanie. Wymaga opcji „Czytaj odpowiedzi na głos” i dostępu do powiadomień.</string>
+    <string name="setup_pause_media_info">Odtwarzana muzyka lub film są wstrzymywane, gdy GT czyta odpowiedź, a potem wznawiane. GT wznawia tylko to, co sam wstrzymał, i nie robi tego, jeśli w międzyczasie zmieniono odtwarzanie. Wymaga opcji „Czytaj odpowiedzi na głos” i dostępu do powiadomień.</string>
     <string name="setup_pause_listening">Wstrzymuj multimedia podczas słuchania</string>
-    <string name="setup_pause_listening_info">Muzyka lub film są wstrzymywane, gdy Buddy cię słucha, żeby słyszał twój głos, a nie film, a potem wznawiane. Jeśli włączone jest też „Wstrzymuj multimedia podczas czytania na głos”, pozostają wstrzymane, aż odpowiedź zostanie przeczytana. Buddy wznawia tylko to, co sam wstrzymał, i nie robi tego, jeśli w międzyczasie zmieniłeś odtwarzanie. Wymaga dostępu do powiadomień.</string>
+    <string name="setup_pause_listening_info">Muzyka lub film są wstrzymywane, gdy GT cię słucha, żeby słyszał twój głos, a nie film, a potem wznawiane. Jeśli włączone jest też „Wstrzymuj multimedia podczas czytania na głos”, pozostają wstrzymane, aż odpowiedź zostanie przeczytana. GT wznawia tylko to, co sam wstrzymał, i nie robi tego, jeśli w międzyczasie zmieniłeś odtwarzanie. Wymaga dostępu do powiadomień.</string>
     <string name="setup_voice_cards">Odpowiadaj na karty głosem</string>
-    <string name="setup_voice_cards_info">Po odczytaniu karty na głos Buddy słucha: powiedz „zatwierdź” albo „odrzuć”, albo wybraną opcję. Wymaga opcji „Czytaj odpowiedzi na głos”. Nie działa przy zablokowanym telefonie. Odpowiedzieć może każdy, kto jest w zasięgu głosu.</string>
-    <string name="voice_card_approval">Buddy potrzebuje twojej zgody. %1$s</string>
-    <string name="voice_card_question">Buddy pyta: %1$s Opcje: %2$s</string>
+    <string name="setup_voice_cards_info">Po odczytaniu karty na głos GT słucha: powiedz „zatwierdź” albo „odrzuć”, albo wybraną opcję. Wymaga opcji „Czytaj odpowiedzi na głos”. Nie działa przy zablokowanym telefonie. Odpowiedzieć może każdy, kto jest w zasięgu głosu.</string>
+    <string name="voice_card_approval">GT potrzebuje twojej zgody. %1$s</string>
+    <string name="voice_card_question">GT pyta: %1$s Opcje: %2$s</string>
     <string name="voice_card_hint">Powiedz zatwierdź albo odrzuć.</string>
     <string name="voice_card_yes">zatwierdź,zatwierdzam,tak,okej,ok,dobrze,zrób to</string>
     <string name="voice_card_no">odrzuć,odrzucam,nie,stop,anuluj</string>
     <string name="setup_update_notices">Powiadomienia o aktualizacjach</string>
-    <string name="setup_update_notices_info">Buddy raz dziennie sprawdza GitHub i powiadamia cię, gdy pojawi się nowa wersja.</string>
+    <string name="setup_update_notices_info">GT raz dziennie sprawdza GitHub i powiadamia cię, gdy pojawi się nowa wersja.</string>
     <string name="setup_check_updates">Sprawdź aktualizacje</string>
-    <string name="setup_check_updates_info">Masz Buddy %1$s. Możesz też poprosić dowolnego agenta: „zaktualizuj się”.</string>
+    <string name="setup_check_updates_info">Masz GT %1$s. Możesz też poprosić dowolnego agenta: „zaktualizuj się”.</string>
     <string name="setup_app_permissions">Uprawnienia aplikacji</string>
-    <string name="setup_app_permissions_info">Wybierz dla każdej aplikacji: Zaufany pozwala agentowi działać w niej bez wyskakujących okienek; Ścisły oznacza, że to Buddy pyta cię przed Wyślij, Zapłać, Usuń…</string>
+    <string name="setup_app_permissions_info">Wybierz dla każdej aplikacji: Zaufany pozwala agentowi działać w niej bez wyskakujących okienek; Ścisły oznacza, że to GT pyta cię przed Wyślij, Zapłać, Usuń…</string>
     <string name="setup_dev_mode">Narzędzia Linux w nowych czatach</string>
     <string name="setup_dev_mode_info">Z narzędziami Linux agent może uruchamiać polecenia, instalować pakiety i edytować pliki w ~/.buddy/work, by tworzyć aplikacje. Nowe czaty dostają to ustawienie; każdy czat może je zmienić pod swoim tytułem.</string>
-    <string name="setup_agents_tap">Pozwól agentom klikać ekrany Buddy</string>
-    <string name="setup_agents_tap_info">Do testowania Buddy\'ego z agentem (na przykład Claude Code w Termuksie z narzędziami telefonu). Agenci mogą wtedy używać listy czatów, czatu i tego ekranu Ustawień. Wszystko, co decyduje o tym, co im wolno, pozostaje twoje: dymek, karty zatwierdzania, narzędzia Linux, opcje czatu i harmonogramy oraz ekrany uprawnień aplikacji, kluczy, reguł, umiejętności, trybu w tle i kopii zapasowej.</string>
+    <string name="setup_agents_tap">Pozwól agentom klikać ekrany GT</string>
+    <string name="setup_agents_tap_info">Do testowania GT\'ego z agentem (na przykład Claude Code w Termuksie z narzędziami telefonu). Agenci mogą wtedy używać listy czatów, czatu i tego ekranu Ustawień. Wszystko, co decyduje o tym, co im wolno, pozostaje twoje: dymek, karty zatwierdzania, narzędzia Linux, opcje czatu i harmonogramy oraz ekrany uprawnień aplikacji, kluczy, reguł, umiejętności, trybu w tle i kopii zapasowej.</string>
     <string name="setup_ask_new_apps">Pytaj o każdą nową aplikację</string>
-    <string name="setup_ask_new_apps_info">Gdy agent pierwszy raz działa w aplikacji, której nie ustawiono w sekcji %1$s, Buddy pyta, czy może tam działać samodzielnie, czy ma najpierw zapytać, i zapamiętuje odpowiedź dla tej aplikacji. Tylko w czatach w trybie Pytaj i nigdy dla aplikacji bankowych i płatniczych, Ustawień ani sklepów z aplikacjami, które pytają zawsze.</string>
+    <string name="setup_ask_new_apps_info">Gdy agent pierwszy raz działa w aplikacji, której nie ustawiono w sekcji %1$s, GT pyta, czy może tam działać samodzielnie, czy ma najpierw zapytać, i zapamiętuje odpowiedź dla tej aplikacji. Tylko w czatach w trybie Pytaj i nigdy dla aplikacji bankowych i płatniczych, Ustawień ani sklepów z aplikacjami, które pytają zawsze.</string>
     <string name="first_app_question">Agent pierwszy raz działa w aplikacji %1$s. Może działać tam samodzielnie, czy ma najpierw zapytać? Możesz to później zmienić w sekcji %2$s.</string>
     <string name="first_app_trust">%1$s: działa samodzielnie</string>
     <string name="first_app_hard">%1$s: najpierw pyta</string>
@@ -1106,7 +1106,7 @@
     <string name="setup_licences">Licencje open source</string>
     <string name="setup_privacy_policy">Polityka prywatności</string>
 
-    <!-- Errors while installing Buddy's built-in Linux (Alpine). Shown after "Install failed:". -->
+    <!-- Errors while installing GT's built-in Linux (Alpine). Shown after "Install failed:". -->
     <string name="linux_download_corrupt">Pobrany plik Alpine jest uszkodzony (sha256 %1$s)</string>
     <string name="linux_move_failed">Nie udało się przenieść Alpine na miejsce</string>
     <string name="linux_download_failed_http">Pobieranie nie powiodło się: HTTP %1$d</string>
@@ -1114,7 +1114,7 @@
     <string name="linux_symlink_failed">symlink %1$s: %2$s</string>
     <string name="linux_truncated_archive">Archiwum jest niekompletne</string>
 
-    <!-- Terminal screen (a shell in Buddy's Linux, in tabs). -->
+    <!-- Terminal screen (a shell in GT's Linux, in tabs). -->
     <string name="terminal_title">Terminal</string>
     <string name="terminal_back">Wstecz</string>
     <string name="terminal_hide_keyboard">Ukryj klawiaturę</string>
@@ -1160,9 +1160,9 @@
     <string name="monitor_checking">Sprawdzanie…</string>
     <string name="monitor_recent">Ostatnie</string>
     <string name="monitor_loading">Wczytywanie…</string>
-    <string name="monitor_service_off">Usługa ułatwień dostępu Buddy jest wyłączona, więc nie można sprawdzić sesji. Włącz ją w Ustawieniach.</string>
+    <string name="monitor_service_off">Usługa ułatwień dostępu GT jest wyłączona, więc nie można sprawdzić sesji. Włącz ją w Ustawieniach.</string>
     <string name="monitor_nothing_running">Nic nie działa.</string>
-    <string name="monitor_deleted_chat">Usunięty czat Buddy</string>
+    <string name="monitor_deleted_chat">Usunięty czat GT</string>
     <string name="monitor_background_session">Sesja w tle</string>
     <string name="monitor_terminal_session">Sesja terminala</string>
     <string name="monitor_tag_background">w tle</string>
@@ -1172,8 +1172,8 @@
     <string name="monitor_open_chat">Otwórz czat</string>
     <string name="monitor_stop">Zatrzymaj</string>
     <string name="monitor_stop_title">Zatrzymać tę sesję %1$s?</string>
-    <string name="monitor_stop_background_body">Działa w tle, np. jako czat kontynuowany z aplikacji Claude. Może to być nawet ta sesja, która steruje Buddy. Zatrzymanie jej przerwie bieżącą pracę w tej rozmowie.</string>
-    <string name="monitor_stop_terminal_body">Może to być sesja, której właśnie używasz w terminalu. Może to być nawet ta, która steruje Buddy. Zatrzymanie jej przerwie bieżącą pracę w tej rozmowie.</string>
+    <string name="monitor_stop_background_body">Działa w tle, np. jako czat kontynuowany z aplikacji Claude. Może to być nawet ta sesja, która steruje GT. Zatrzymanie jej przerwie bieżącą pracę w tej rozmowie.</string>
+    <string name="monitor_stop_terminal_body">Może to być sesja, której właśnie używasz w terminalu. Może to być nawet ta, która steruje GT. Zatrzymanie jej przerwie bieżącą pracę w tej rozmowie.</string>
     <string name="monitor_stopping">Zatrzymywanie…</string>
     <string name="monitor_service_title">Usługa w tle Claude Code</string>
     <string name="monitor_service_meta">pid %1$d · działa od %2$s · obsługuje sesje w tle</string>
@@ -1188,7 +1188,7 @@
     <string name="perms_mode_trust">Zaufany</string>
     <string name="perms_mode_hard">Ścisły</string>
     <string name="perms_mode_smart">Smart</string>
-    <string name="perms_modes_intro">Zaufany: agent działa tu samodzielnie, bez okienek z prośbą o zgodę.\nŚcisły: decydują twoje reguły przycisków. Wyślij, Zapłać, Usuń… wymagają twojej zgody na karcie.\nSmart: najpierw reguły, a potem osobny weryfikator AI sprawdza każde inne kliknięcie pod kątem twojej prośby.\nAgent nigdy nie może klikać dymka, kart ani ustawień Buddy.</string>
+    <string name="perms_modes_intro">Zaufany: agent działa tu samodzielnie, bez okienek z prośbą o zgodę.\nŚcisły: decydują twoje reguły przycisków. Wyślij, Zapłać, Usuń… wymagają twojej zgody na karcie.\nSmart: najpierw reguły, a potem osobny weryfikator AI sprawdza każde inne kliknięcie pod kątem twojej prośby.\nAgent nigdy nie może klikać dymka, kart ani ustawień GT.</string>
     <string name="perms_smart_reviewer">Weryfikator trybu Smart</string>
     <string name="perms_reviewer_same">Jak w czacie</string>
     <string name="perms_reviewer_sign_in">Najpierw zaloguj się do %1$s (Ustawienia).</string>
@@ -1205,7 +1205,7 @@
     <!-- Button rules screen: buttons that always or never need the user's OK. -->
     <string name="perms_rules_intro">Dotyczy aplikacji, które mają tryb Ścisły lub Smart. Reguła wybrana z sugestii dotyczy tej aplikacji; wpisany tekst dotyczy wszystkich aplikacji. Kliknij regułę, by ją usunąć.</string>
     <string name="perms_builtin_title">Wbudowane ryzykowne słowa</string>
-    <string name="perms_builtin_sub">Wyślij, Opublikuj, Zapłać, Kup, Zamów, Usuń, Zadzwoń, Wyloguj… zawsze wymagają twojej zgody, w każdym języku Buddy.</string>
+    <string name="perms_builtin_sub">Wyślij, Opublikuj, Zapłać, Kup, Zamów, Usuń, Zadzwoń, Wyloguj… zawsze wymagają twojej zgody, w każdym języku GT.</string>
     <string name="perms_always_ask">Zawsze pytaj</string>
     <string name="perms_never_ask">Nigdy nie pytaj</string>
     <string name="perms_ask">Pytaj</string>
@@ -1232,7 +1232,7 @@
     <string name="tools_card_enter_in">Naciśnij Enter, by wysłać w aplikacji %1$s</string>
     <string name="tools_card_detail">%1$s:\n%2$s</string>
     <string name="tools_card_quote">„%1$s”</string>
-    <string name="tools_card_no_reviewer">Żaden weryfikator nie jest zalogowany, więc Buddy pyta ciebie.</string>
+    <string name="tools_card_no_reviewer">Żaden weryfikator nie jest zalogowany, więc GT pyta ciebie.</string>
     <string name="tools_card_reviewer_block">%1$s odradza: %2$s</string>
     <string name="tools_card_reviewer_ask">%1$s radzi zapytać ciebie: %2$s</string>
 
@@ -1241,14 +1241,14 @@
     <string name="tools_status_tap_install">Kliknij Zainstaluj, a potem potwierdź</string>
     <string name="tools_status_tap_update">Kliknij Aktualizuj, a potem potwierdź</string>
     <string name="tools_status_installed">Zainstalowano</string>
-    <string name="tools_status_downloading">Pobieranie Buddy %1$s…</string>
+    <string name="tools_status_downloading">Pobieranie GT %1$s…</string>
 
     <!-- Smart reviewer: its reason when it fails (starts lowercase). -->
     <string name="reviewer_failed">weryfikator nie mógł odpowiedzieć (%1$s)</string>
     <string name="reviewer_no_answer">brak odpowiedzi</string>
     <string name="reviewer_timed_out">przekroczono limit czasu</string>
 
-    <!-- Error when a chat can't start because Buddy's built-in Linux isn't set up yet. -->
+    <!-- Error when a chat can't start because GT's built-in Linux isn't set up yet. -->
     <string name="helper_linux_missing">Wbudowany system Linux nie jest jeszcze zainstalowany. Otwórz Ustawienia, by go skonfigurować.</string>
 
     <!-- Voice input (dictation): "głos Claude" and "głos ChatGPT" are the two voice input options. -->
@@ -1290,11 +1290,11 @@
     <string name="tools_card_clipboard">Pozwolić agentowi odczytać to, co ostatnio skopiowano?</string>
     <string name="tools_card_location">Udostępnić agentowi lokalizację tego telefonu?</string>
     <string name="tools_photo_why">Zrób zdjęcie: %1$s</string>
-    <string name="rules_service_label">Reguły powiadomień Buddy</string>
+    <string name="rules_service_label">Reguły powiadomień GT</string>
     <string name="rules_title">Reguły powiadomień</string>
-    <string name="rules_intro">Gdy przychodzi wybrane przez ciebie powiadomienie, Buddy przekazuje twoją instrukcję agentowi jak zwykłą wiadomość wpisaną w czacie. Powiadomienia, do których nie pasuje żadna reguła, są ignorowane.</string>
+    <string name="rules_intro">Gdy przychodzi wybrane przez ciebie powiadomienie, GT przekazuje twoją instrukcję agentowi jak zwykłą wiadomość wpisaną w czacie. Powiadomienia, do których nie pasuje żadna reguła, są ignorowane.</string>
     <string name="rules_access_off_title">Dostęp do powiadomień jest wyłączony</string>
-    <string name="rules_access_off_text">Buddy potrzebuje go, by widzieć powiadomienia obserwowane przez twoje reguły.</string>
+    <string name="rules_access_off_text">GT potrzebuje go, by widzieć powiadomienia obserwowane przez twoje reguły.</string>
     <string name="rules_access_turn_on">Włącz</string>
     <string name="rules_run">Uruchamiaj reguły</string>
     <string name="rules_run_info">Wyłącz, by wstrzymać wszystkie reguły.</string>
@@ -1340,12 +1340,12 @@
     <string name="waiting_open_chat">Otwórz czat</string>
     <string name="waiting_state_wrote_again">Od tego czasu przyszła nowa wiadomość od %1$s: ta odpowiedź może być nieaktualna.</string>
     <string name="waiting_state_answered">W %1$s jest już Twoja odpowiedź.</string>
-    <string name="waiting_state_gone">Powiadomienie zniknęło: Buddy kopiuje odpowiedź i otwiera %1$s, żeby ją wkleić.</string>
+    <string name="waiting_state_gone">Powiadomienie zniknęło: GT kopiuje odpowiedź i otwiera %1$s, żeby ją wkleić.</string>
     <string name="waiting_sent">Wysłano do %1$s</string>
     <string name="waiting_copied">Skopiowano. Wklej w %1$s.</string>
     <string name="waiting_note_sent">✓ Wysłano z „Czeka na Ciebie”: %1$s</string>
     <string name="rules_log_error">Nie uruchomiono: %1$s</string>
-    <string name="rules_log_no_service">usługa ułatwień dostępu Buddy jest wyłączona</string>
+    <string name="rules_log_no_service">usługa ułatwień dostępu GT jest wyłączona</string>
     <string name="rules_log_not_signed_in">%1$s nie jest zalogowany</string>
     <string name="rules_new">Nowa reguła</string>
     <string name="rules_edit">Edytuj regułę</string>
@@ -1356,7 +1356,7 @@
     <string name="rules_from_hint">Dowolny nadawca albo imiona oddzielone przecinkami</string>
     <string name="rules_words">Zawiera (opcjonalnie)</string>
     <string name="rules_words_hint">Dowolna treść albo słowa oddzielone przecinkami</string>
-    <string name="rules_instruction">Co ma zrobić Buddy?</string>
+    <string name="rules_instruction">Co ma zrobić GT?</string>
     <string name="rules_instruction_hint">Na przykład: Odpowiadaj w moim stylu. Pracujemy od 8 do 18, w niedziele mamy zamknięte.</string>
     <string name="rules_example_reply">Odpowiadaj za mnie</string>
     <string name="rules_example_reply_text">Odpowiadaj w moim stylu, krótko i przyjaźnie.</string>
@@ -1379,11 +1379,11 @@
     <string name="rules_delete">Usuń</string>
     <string name="rules_delete_title">Usunąć tę regułę?</string>
     <string name="rules_need_app">Najpierw wybierz aplikację.</string>
-    <string name="rules_need_instruction">Napisz, co ma zrobić Buddy.</string>
+    <string name="rules_need_instruction">Napisz, co ma zrobić GT.</string>
     <string name="rules_access_title">Zezwolić na dostęp do powiadomień?</string>
-    <string name="rules_access_what">Buddy sprawdza każde powiadomienie pod kątem twoich reguł. Powiadomienia, do których nie pasuje żadna reguła, są od razu ignorowane: nie są nigdzie zapisywane ani wysyłane.</string>
+    <string name="rules_access_what">GT sprawdza każde powiadomienie pod kątem twoich reguł. Powiadomienia, do których nie pasuje żadna reguła, są od razu ignorowane: nie są nigdzie zapisywane ani wysyłane.</string>
     <string name="rules_access_data">Gdy któreś pasuje, jego aplikacja, nadawca i treść trafiają razem z twoją instrukcją do agenta danej reguły (Claude Code, Codex lub OpenCode).</string>
-    <string name="rules_access_reply">Buddy może odpowiedzieć przyciskiem Odpowiedz w powiadomieniu. Najpierw pyta ciebie, chyba że ustawisz dla reguły odliczanie.</string>
+    <string name="rules_access_reply">GT może odpowiedzieć przyciskiem Odpowiedz w powiadomieniu. Najpierw pyta ciebie, chyba że ustawisz dla reguły odliczanie.</string>
     <string name="rules_chat_shown">🔔 %1$s · %2$s: %3$s\n⚡ %4$s</string>
     <string name="rules_status_checking">Sprawdzam zgodność z twoją regułą…</string>
     <string name="rules_channel_results">Reguły powiadomień: wyniki</string>
@@ -1395,7 +1395,7 @@
     <!-- Background browser -->
     <string name="browser_section">Przeglądarka w tle</string>
     <string name="browser_switch">Przeglądarka w tle</string>
-    <string name="browser_switch_info">Przeglądarka w Buddy, z której agenci korzystają do stron internetowych, nie zajmując twojego telefonu. Możesz ją oglądać i używać w czacie. Za pierwszym razem Buddy pobiera Chromium (ok. 300 MB).</string>
+    <string name="browser_switch_info">Przeglądarka w GT, z której agenci korzystają do stron internetowych, nie zajmując twojego telefonu. Możesz ją oglądać i używać w czacie. Za pierwszym razem GT pobiera Chromium (ok. 300 MB).</string>
     <string name="browser_state_installing">instalowanie Chromium…</string>
     <string name="browser_state_starting">uruchamianie…</string>
     <string name="browser_state_running">działa</string>
@@ -1448,8 +1448,8 @@
     <string name="hub_tool_cancel_scheduled">Anuluje zaplanowaną wiadomość</string>
     <string name="later_title">Wiadomość agenta na %1$s</string>
     <string name="later_cancel">Anuluj wiadomość</string>
-    <string name="share_label">Zapytaj Buddy</string>
-    <string name="share_title">Udostępnij Buddy</string>
+    <string name="share_label">Zapytaj GT</string>
+    <string name="share_title">Udostępnij GT</string>
     <string name="share_new_chat">Nowy czat z %1$s</string>
     <string name="usage_five">5 godz. %1$d%% · reset %2$s</string>
     <string name="usage_week">tydzień %1$d%% · reset %2$s</string>
@@ -1457,24 +1457,24 @@
     <string name="usage_week_short">tydzień %1$d%%</string>
     <string name="usage_warn_five">Wykorzystano %1$d%% 5-godzinnego limitu planu. Zresetuje się o %2$s.</string>
     <string name="usage_warn_week">Wykorzystano %1$d%% tygodniowego limitu planu. Zresetuje się %2$s.</string>
-    <string name="check_title">Sprawdź Buddy</string>
-    <string name="check_info">Testuje teraz każdą część Buddy i mówi, jak naprawić to, co nie działa</string>
+    <string name="check_title">Sprawdź GT</string>
+    <string name="check_info">Testuje teraz każdą część GT i mówi, jak naprawić to, co nie działa</string>
     <string name="check_running">Sprawdzanie…</string>
     <string name="check_all_ok">Wszystko działa</string>
     <string name="check_a11y">Usługa ułatwień dostępu</string>
-    <string name="check_a11y_bad">Nie działa, więc Buddy nie widzi ekranu ani go nie obsługuje. Włącz Buddy w ustawieniach ułatwień dostępu.</string>
+    <string name="check_a11y_bad">Nie działa, więc GT nie widzi ekranu ani go nie obsługuje. Włącz GT w ustawieniach ułatwień dostępu.</string>
     <string name="check_notifications">Dostęp do powiadomień</string>
     <string name="check_notifications_bad">Twoje reguły powiadomień go potrzebują, a jest wyłączony.</string>
     <string name="check_battery">Optymalizacja baterii</string>
-    <string name="check_battery_bad">Włączona dla Buddy: Android może go zatrzymać w tle, a zaplanowane zadania mogą się nie uruchomić.</string>
-    <string name="check_linux">Linux Buddy</string>
+    <string name="check_battery_bad">Włączona dla GT: Android może go zatrzymać w tle, a zaplanowane zadania mogą się nie uruchomić.</string>
+    <string name="check_linux">Linux GT</string>
     <string name="check_linux_ok">Uruchamia się w %1$.1f s</string>
     <string name="check_linux_bad">Nie uruchamia się: %1$s</string>
     <string name="check_linux_missing">Jeszcze nie zainstalowany. Skonfiguruj go w Ustawieniach.</string>
-    <string name="check_helper">Pomocnik Buddy</string>
-    <string name="check_helper_bad">Linux ma starszą kopię niż ta wersja Buddy.</string>
+    <string name="check_helper">Pomocnik GT</string>
+    <string name="check_helper_bad">Linux ma starszą kopię niż ta wersja GT.</string>
     <string name="check_server">Serwer narzędzi telefonu</string>
-    <string name="check_server_bad">Nie odpowiada na 127.0.0.1:%1$d. Wyłącz i włącz Buddy w ustawieniach ułatwień dostępu.</string>
+    <string name="check_server_bad">Nie odpowiada na 127.0.0.1:%1$d. Wyłącz i włącz GT w ustawieniach ułatwień dostępu.</string>
     <string name="check_agent_version">Wersja %1$s</string>
     <string name="check_network">Internet</string>
     <string name="check_network_bad">Nie można znaleźć %1$s. Sprawdź Wi-Fi lub dane komórkowe albo VPN czy prywatny DNS, który to blokuje.</string>
@@ -1500,10 +1500,10 @@
     <string name="background_title">Tryb w tle</string>
     <string name="background_row">Agenci pracują na własnym ekranie, a ty korzystasz z telefonu</string>
     <string name="background_intro">W trybie w tle agent pracuje na własnym ekranie, którego nie widzisz. Twój ekran, klawiatura i przycisk Wstecz zostają dla ciebie, a praca trwa także wtedy, gdy telefon jest zablokowany.</string>
-    <string name="background_how">Android pozwala utworzyć taki ekran tylko przez Debugowanie bezprzewodowe, więc Buddy paruje się z nim raz, tutaj, na tym telefonie. Komputer nie jest potrzebny.</string>
-    <string name="background_step1">1. Kliknij Skonfiguruj. Buddy otworzy Opcje programisty i znajdzie za ciebie Debugowanie bezprzewodowe.</string>
+    <string name="background_how">Android pozwala utworzyć taki ekran tylko przez Debugowanie bezprzewodowe, więc GT paruje się z nim raz, tutaj, na tym telefonie. Komputer nie jest potrzebny.</string>
+    <string name="background_step1">1. Kliknij Skonfiguruj. GT otworzy Opcje programisty i znajdzie za ciebie Debugowanie bezprzewodowe.</string>
     <string name="background_step2">2. Włączy Debugowanie bezprzewodowe (telefon musi być połączony z Wi-Fi) i otworzy „Sparuj urządzenie przy pomocy kodu parowania”.</string>
-    <string name="background_step3">3. Odczyta kod, sparuje się i wróci z tobą tutaj. Jeśli gdzieś się zatrzyma, wykonaj ten krok samodzielnie, a Buddy zajmie się resztą.</string>
+    <string name="background_step3">3. Odczyta kod, sparuje się i wróci z tobą tutaj. Jeśli gdzieś się zatrzyma, wykonaj ten krok samodzielnie, a GT zajmie się resztą.</string>
     <string name="background_setup">Skonfiguruj</string>
     <string name="background_open_options">Otwórz Opcje programisty</string>
     <string name="background_installing">Pobieranie adb dla wbudowanego Linuksa…</string>
@@ -1513,15 +1513,15 @@
     <string name="background_ready">Gotowe</string>
     <string name="background_ready_info">Włącz go osobno w każdym czacie: Opcje czatu → Pracuj w tle.</string>
     <string name="background_paired">Sparowano</string>
-    <string name="background_asleep">Pomocnik nie jest uruchomiony. Uruchomi się przy pierwszym zadaniu w tle albo teraz. Po ponownym uruchomieniu telefonu kliknij Uruchom teraz: Buddy włączy w tym celu Debugowanie bezprzewodowe (telefon musi być połączony z Wi-Fi).</string>
+    <string name="background_asleep">Pomocnik nie jest uruchomiony. Uruchomi się przy pierwszym zadaniu w tle albo teraz. Po ponownym uruchomieniu telefonu kliknij Uruchom teraz: GT włączy w tym celu Debugowanie bezprzewodowe (telefon musi być połączony z Wi-Fi).</string>
     <string name="background_start_now">Uruchom teraz</string>
     <string name="background_failed">Nie udało się: %1$s</string>
     <string name="background_needs_linux">Tryb w tle wymaga wbudowanego systemu Linux. Najpierw zainstaluj agenta.</string>
     <string name="background_needs_dev">Najpierw włącz Opcje programisty: Ustawienia → Informacje o telefonie → kliknij 7 razy Numer kompilacji.</string>
-    <string name="background_needs_service">Najpierw włącz usługę ułatwień dostępu Buddy.</string>
-    <string name="background_no_dialog">Buddy nie zobaczył na czas okna parowania. Spróbuj ponownie.</string>
+    <string name="background_needs_service">Najpierw włącz usługę ułatwień dostępu GT.</string>
+    <string name="background_no_dialog">GT nie zobaczył na czas okna parowania. Spróbuj ponownie.</string>
     <string name="background_remove">Usuń</string>
-    <string name="background_remove_text">Buddy zapomni parowanie i zatrzyma pomocnika. Czaty znów będą pracować na prawdziwym ekranie.</string>
+    <string name="background_remove_text">GT zapomni parowanie i zatrzyma pomocnika. Czaty znów będą pracować na prawdziwym ekranie.</string>
     <string name="background_default">Nowe czaty pracują w tle</string>
     <string name="background_default_info">Każdy czat nadal ma własny przełącznik w Opcjach czatu.</string>
     <string name="chat_bg_connected">Połączono</string>
@@ -1541,13 +1541,13 @@
     <string name="helper_stopped">Zatrzymano</string>
     <string name="helper_of">Podagent czatu „%1$s”</string>
     <string name="helper_this_chat">Ten czat</string>
-    <string name="background_security">Debugowanie bezprzewodowe pozwala sparowanym urządzeniom sterować tym telefonem. Buddy paruje tylko siebie, na tym telefonie, a jego pomocnik nasłuchuje tylko tutaj.</string>
+    <string name="background_security">Debugowanie bezprzewodowe pozwala sparowanym urządzeniom sterować tym telefonem. GT paruje tylko siebie, na tym telefonie, a jego pomocnik nasłuchuje tylko tutaj.</string>
     <string name="background_brought">Przeniesiono na twój ekran: ten krok wymaga ciebie. Tryb w tle jest teraz wyłączony w tym czacie.</string>
     <string name="chat_background">Pracuj w tle</string>
     <string name="chat_background_info">Agent korzysta z własnego ekranu, a ty dalej używasz telefonu. Krok, który wymaga ciebie, np. logowanie, trafia na twój ekran.</string>
     <string name="background_preview">Ekran w tle</string>
     <string name="background_show">Pokaż na moim ekranie</string>
-    <string name="background_usb_note">Buddy włącza też Debugowanie USB. Dzięki temu pomocnik działa dalej, gdy Wi-Fi się rozłączy i Android wyłączy Debugowanie bezprzewodowe. Zostaw je włączone.</string>
+    <string name="background_usb_note">GT włącza też Debugowanie USB. Dzięki temu pomocnik działa dalej, gdy Wi-Fi się rozłączy i Android wyłączy Debugowanie bezprzewodowe. Zostaw je włączone.</string>
     <string name="background_shell">Polecenia na telefonie</string>
     <string name="background_shell_switch">Agenci mogą uruchamiać polecenia na telefonie</string>
     <string name="background_shell_info">W czatach z narzędziami Linux agent może uruchamiać polecenia na samym telefonie, tak jak robi to „adb shell”: instalować i uruchamiać aplikacje, zmieniać ustawienia, czytać logi i pliki. Wiadomość lub strona, którą czyta, może próbować nakłonić go do uruchomienia polecenia.</string>
@@ -1562,7 +1562,7 @@
     <string name="chat_earlier_gone">Wcześniejsze wiadomości nie są już przechowywane: czat zachowuje ostatnie %1$d.</string>
     <string name="rules_recheck">Sprawdź ponownie</string>
     <string name="setup_help">Pomoc</string>
-    <string name="setup_help_info">Przewodnik po Buddy na GitHubie. Możesz też zapytać dowolnego agenta, jak działa Buddy.</string>
+    <string name="setup_help_info">Przewodnik po GT na GitHubie. Możesz też zapytać dowolnego agenta, jak działa GT.</string>
     <string name="signin_api_key">Użyj klucza API</string>
     <string name="signin_api_base_bad">Wpisz adres zaczynający się od https:// (lub http:// na tym telefonie albo w Twojej sieci)</string>
     <string name="account_plan_api_key_at">Klucz API · %1$s</string>
@@ -1575,7 +1575,7 @@
     <string name="skills_title">Skille</string>
     <string name="skills_row_none">Instrukcje wspólne dla agentów</string>
     <string name="skills_intro">Skille to instrukcje, których agent trzyma się przy danym rodzaju zadań: styl pisania, lista kontrolna, kroki w aplikacji. Claude Code, Codex i OpenCode używają skilla, gdy pasuje do zadania, albo gdy wpiszesz / w polu wiadomości i go wybierzesz. Korzystają z formatu SKILL.md, więc skille z Claude czy ChatGPT też tu działają.</string>
-    <string name="skills_need_linux">Skille są w Linuksie Buddy: najpierw skonfiguruj agenta.</string>
+    <string name="skills_need_linux">Skille są w Linuksie GT: najpierw skonfiguruj agenta.</string>
     <string name="skills_none">Nie ma jeszcze skilli.</string>
     <string name="skills_import">Importuj</string>
     <string name="skills_write">Napisz własny</string>
@@ -1594,7 +1594,7 @@
     <string name="skills_bad_file">To nie jest skill: potrzebny jest SKILL.md z nazwą.</string>
     <string name="skills_slash_none">Brak skilla o tej nazwie. Kliknij, aby dodać skille.</string>
     <string name="github_row_none">Pozwól agentom pushować do twoich repozytoriów</string>
-    <string name="github_intro">Zaloguj się do GitHuba dla narzędzi Linux: Buddy instaluje git i GitHub CLI w swoim Linuksie, loguje je na twoje konto i ustawia w git twoje imię oraz prywatny adres noreply.</string>
+    <string name="github_intro">Zaloguj się do GitHuba dla narzędzi Linux: GT instaluje git i GitHub CLI w swoim Linuksie, loguje je na twoje konto i ustawia w git twoje imię oraz prywatny adres noreply.</string>
     <string name="github_risk">Agenci w czatach z narzędziami Linux będą wtedy mogli klonować, commitować i pushować z twojego konta oraz otwierać issues i pull requesty. Mają polecenie, by zapytać cię, zanim cokolwiek wypchną lub opublikują.</string>
     <string name="github_sign_in">Zaloguj się przez GitHub</string>
     <string name="github_installing">Instaluję git i GitHub CLI…</string>
@@ -1606,24 +1606,24 @@
     <string name="github_signed_in">Zalogowano jako @%1$s</string>
     <string name="github_signed_in_info">Agenci w czatach z narzędziami Linux mogą używać git i gh z tym kontem.</string>
     <string name="github_sign_out_title">Wylogować z GitHuba?</string>
-    <string name="github_sign_out_text">git i GitHub CLI w Linuksie Buddy stracą dostęp do twojego konta.</string>
+    <string name="github_sign_out_text">git i GitHub CLI w Linuksie GT stracą dostęp do twojego konta.</string>
     <string name="backup_title">Kopia i przeniesienie</string>
     <string name="backup_row">Twoje czaty i ustawienia w jednym pliku</string>
-    <string name="backup_intro">Zapisuje twoje czaty, ustawienia, reguły, obrazy, skille, projekty agentów i to, co zachowują z każdej rozmowy, w jednym pliku w Downloads/Buddy. Przywróć go tutaj lub na innym telefonie.</string>
+    <string name="backup_intro">Zapisuje twoje czaty, ustawienia, reguły, obrazy, skille, projekty agentów i to, co zachowują z każdej rozmowy, w jednym pliku w Downloads/GT. Przywróć go tutaj lub na innym telefonie.</string>
     <string name="backup_left_out">Nie ma w nim logowań ani kluczy API: po przywróceniu zaloguj się ponownie i dodaj klucze. Projekty są bez folderów kompilacji.</string>
     <string name="backup_now">Utwórz kopię teraz</string>
     <string name="backup_restore">Przywróć z kopii</string>
     <string name="backup_restore_title">Przywrócić tę kopię?</string>
-    <string name="backup_restore_text">Twoje czaty i ustawienia na tym telefonie zostaną zastąpione tymi z kopii. Na koniec Buddy uruchomi się ponownie.</string>
+    <string name="backup_restore_text">Twoje czaty i ustawienia na tym telefonie zostaną zastąpione tymi z kopii. Na koniec GT uruchomi się ponownie.</string>
     <string name="backup_making">Tworzę kopię… (projekty mogą chwilę potrwać)</string>
     <string name="backup_restoring">Przywracam…</string>
-    <string name="backup_made">Zapisano w Downloads/Buddy/%1$s.</string>
-    <string name="backup_restored">Przywrócono. Buddy uruchamia się ponownie.</string>
-    <string name="backup_restored_no_linux">Przywrócono twoje czaty i ustawienia. Część linuksowa (skille, projekty, zapisy agentów) wymaga Linuksa Buddy: skonfiguruj agenta i przywróć jeszcze raz. Buddy uruchamia się ponownie.</string>
+    <string name="backup_made">Zapisano w Downloads/GT/%1$s.</string>
+    <string name="backup_restored">Przywrócono. GT uruchamia się ponownie.</string>
+    <string name="backup_restored_no_linux">Przywrócono twoje czaty i ustawienia. Część linuksowa (skille, projekty, zapisy agentów) wymaga Linuksa GT: skonfiguruj agenta i przywróć jeszcze raz. GT uruchamia się ponownie.</string>
     <string name="backup_failed">Nie udało się: %1$s</string>
-    <string name="backup_not_one">Ten plik nie jest kopią Buddy.</string>
+    <string name="backup_not_one">Ten plik nie jest kopią GT.</string>
     <string name="chat_incognito">Incognito</string>
-    <string name="chat_incognito_info">Ten czat zostanie usunięty po ponownym uruchomieniu Buddy, razem z tym, co zachował z niego agent.</string>
+    <string name="chat_incognito_info">Ten czat zostanie usunięty po ponownym uruchomieniu GT, razem z tym, co zachował z niego agent.</string>
     <string name="chat_lite">Tryb lekki</string>
     <string name="chat_lite_info">Dla małych modeli: krótki start z kilkunastoma narzędziami telefonu, agent wczytuje więcej, gdy ich potrzebuje. Włącza się sam dla modelu na tym telefonie. Bez narzędzi Linux, gdy jest włączony.</string>
     <string name="api_keys_remove_title">Usunąć %1$s?</string>
@@ -1667,13 +1667,13 @@
     <string name="search_messages">Wiadomości: %1$d</string>
     <string name="mcp_title">Serwery MCP</string>
     <string name="mcp_row_none">Narzędzia z twoich własnych serwerów</string>
-    <string name="mcp_intro">Podłącz własne serwery MCP, a każdy agent dostanie ich narzędzia obok narzędzi telefonu. Z serwerem łączy się przez jego adres, przez internet lub twoją własną sieć. Klucze są przechowywane w postaci zaszyfrowanej na tym telefonie i nigdy nie trafiają do agentów: Buddy dodaje je do każdego wywołania.</string>
+    <string name="mcp_intro">Podłącz własne serwery MCP, a każdy agent dostanie ich narzędzia obok narzędzi telefonu. Z serwerem łączy się przez jego adres, przez internet lub twoją własną sieć. Klucze są przechowywane w postaci zaszyfrowanej na tym telefonie i nigdy nie trafiają do agentów: GT dodaje je do każdego wywołania.</string>
     <string name="mcp_none">Nie ma jeszcze serwerów.</string>
     <string name="mcp_add">Dodaj serwer</string>
     <string name="mcp_import">Importuj listę</string>
     <string name="mcp_export">Kopiuj listę</string>
     <string name="mcp_exported">Skopiowano, bez kluczy.</string>
-    <string name="mcp_note">Te narzędzia działają poza twoim telefonem, więc karty zatwierdzania Buddy\'ego ich nie obejmują: dodawaj tylko serwery, którym ufasz. Nie są używane, gdy działa reguła powiadomień.</string>
+    <string name="mcp_note">Te narzędzia działają poza twoim telefonem, więc karty zatwierdzania GT\'ego ich nie obejmują: dodawaj tylko serwery, którym ufasz. Nie są używane, gdy działa reguła powiadomień.</string>
     <string name="mcp_name_hint">Nazwa (litery i cyfry)</string>
     <string name="mcp_url_hint">Adres (https://…/mcp)</string>
     <string name="mcp_key_hint">Klucz lub token (opcjonalnie)</string>
@@ -1692,7 +1692,7 @@
     <string name="api_keys_models">%1$s · %2$d modeli</string>
     <string name="api_keys_add">Dodaj klucz API</string>
     <string name="api_keys_none">Brak kluczy API.</string>
-    <string name="api_keys_intro">Używaj modeli innych usług z Claude Code, Codex i OpenCode, obok swoich planów lub zamiast nich. Każdy czat wybiera model w swoim menu modeli. Użycie z kluczem jest rozliczane na koncie tego klucza. Klucze są szyfrowane na tym telefonie i nigdy nie trafiają do agentów: Buddy dodaje je do każdego żądania.</string>
+    <string name="api_keys_intro">Używaj modeli innych usług z Claude Code, Codex i OpenCode, obok swoich planów lub zamiast nich. Każdy czat wybiera model w swoim menu modeli. Użycie z kluczem jest rozliczane na koncie tego klucza. Klucze są szyfrowane na tym telefonie i nigdy nie trafiają do agentów: GT dodaje je do każdego żądania.</string>
     <string name="api_keys_row_none">Modele innych usług, z twoim kluczem</string>
     <string name="api_keys_title">Klucze API</string>
     <string name="signin_api_keys">Klucze API</string>
@@ -1706,7 +1706,7 @@
     <string name="hub_compacted">Rozmowa skompaktowana: %1$s → %2$s tokenów</string>
     <string name="signin_api_models_none">Usługa nie podała żadnych modeli.</string>
     <string name="setup_step_signin_api_key">Albo użyj klucza API: Ustawienia → Agenci i modele → Klucze API.</string>
-    <string name="setup_step_signin_others">%1$s to twój domyślny mózg, ale te są gotowe: %2$s. Ustaw jeden z nich jako domyślny, a Buddy zadziała od razu.</string>
+    <string name="setup_step_signin_others">%1$s to twój domyślny mózg, ale te są gotowe: %2$s. Ustaw jeden z nich jako domyślny, a GT zadziała od razu.</string>
     <string name="setup_switch_default">Zmień domyślny</string>
     <string name="setup_switch_default_title">Domyślny mózg</string>
     <string name="signin_api_key_on">%1$s działa na twoich kluczach API: wybierz model w menu modeli czatu albo domyślny w Kluczach API.</string>
@@ -1731,7 +1731,7 @@
     <string name="chat_rename_save">Zapisz</string>
     <string name="onphone_title">Modele na tym telefonie</string>
     <string name="onphone_row_none">Uruchom model na samym telefonie, offline</string>
-    <string name="onphone_intro">Pobierz model, a Buddy uruchomi go na samym telefonie: nic nie opuszcza telefonu i działa bez internetu. Małe modele radzą sobie z prostymi prośbami (bateria, minutnik, szybkie zajrzenie do aplikacji) i mylą się przy dłuższych zadaniach. Wybierz go w menu modeli czatu OpenCode, w sekcji „Na tym telefonie”; te czaty używają trybu lekkiego.</string>
+    <string name="onphone_intro">Pobierz model, a GT uruchomi go na samym telefonie: nic nie opuszcza telefonu i działa bez internetu. Małe modele radzą sobie z prostymi prośbami (bateria, minutnik, szybkie zajrzenie do aplikacji) i mylą się przy dłuższych zadaniach. Wybierz go w menu modeli czatu OpenCode, w sekcji „Na tym telefonie”; te czaty używają trybu lekkiego.</string>
     <string name="onphone_runs_on">Działa na</string>
     <string name="onphone_dev_auto">Auto</string>
     <string name="onphone_dev_npu">NPU</string>
@@ -1754,7 +1754,7 @@
     <string name="onphone_no_space">Za mało miejsca: potrzeba %1$s, wolne %2$s.</string>
     <string name="onphone_delete_title">Usunąć %s?</string>
     <string name="onphone_delete_text">Zostanie usunięty z telefonu. Możesz go pobrać ponownie w każdej chwili.</string>
-    <string name="onphone_source">Silnik to oficjalna wersja llama.cpp na Androida (%s) z GitHuba; modele pochodzą z Hugging Face. Buddy sprawdza każde pobranie sumą kontrolną.</string>
+    <string name="onphone_source">Silnik to oficjalna wersja llama.cpp na Androida (%s) z GitHuba; modele pochodzą z Hugging Face. GT sprawdza każde pobranie sumą kontrolną.</string>
     <string name="onphone_service">Na tym telefonie</string>
     <string name="onphone_note_gemma_e2b">Od Google. Szybki na NPU Snapdragon: do prostych próśb w jednym kroku.</string>
     <string name="onphone_note_gemma_e4b">Od Google. Większy i mniej więcej o połowę wolniejszy od E2B. Potrzebuje dużo wolnej pamięci.</string>
