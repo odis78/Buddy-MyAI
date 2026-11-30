@@ -444,6 +444,14 @@ jobs:
           # Install the wrapper as a regular file at that exact canonical path;
           # keep the vendor binary under a separate immutable filename.
           QEMU_BIN="$ANDROID_HOME/emulator/qemu/linux-aarch64/qemu-system-aarch64-headless"
+          echo "========== ORIGINAL QEMU PATH DIAGNOSTICS =========="
+          ls -l "$QEMU_BIN"
+          readlink -f "$QEMU_BIN" || true
+          file -L "$QEMU_BIN"
+          if file -L "$QEMU_BIN" | grep -qi 'script'; then
+            sed -n '1,100p' "$QEMU_BIN"
+          fi
+          find "$ANDROID_HOME/emulator/qemu" -maxdepth 4 -type f -o -type l | sort | head -n 100
           QEMU_VENDOR_BIN="${QEMU_BIN}.buddy-vendor.bin"
           QEMU_LAUNCHER_BIN="$RUNNER_TEMP/qemu-vendor-original-binary.bin"
           # The previous raw QEMU log proved the launcher bypassed the wrapper and
