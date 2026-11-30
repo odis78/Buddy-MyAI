@@ -119,10 +119,24 @@ app.post("/mcp", authenticate, async (req, res) => {
     if (!res.headersSent) {
       res.status(500).json({ error: "mcp_request_failed" });
     }
-    process.stderr.write(
-      `MCP request failed: ${error instanceof Error ? error.message : "unknown error"}\n`
-    );
+    // Do not log raw SDK/network errors: they may contain request metadata.
+    process.stderr.write("MCP request failed; details suppressed to protect request data.\n");
   }
+});
+
+app.use((error: unknown, _req: Request, res: Response, next: NextFunction) => {
+  if (res.headersSent) {
+    next(error);
+    return;
+  }
+  const status = typeof error === "object" && error !== null && "status" in error
+    ? (error as { status?: unknown }).status
+    : undefined;
+  if (status === 413) {
+    res.status(413).json({ error: "request_too_large" });
+    return;
+  }
+  res.status(400).json({ error: "invalid_request" });
 });
 
 app.listen(PORT, HOST, () => {
