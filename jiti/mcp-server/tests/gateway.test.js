@@ -45,7 +45,7 @@ test("gateway enforces local token and serves stateless MCP tools", async () => 
         throw new Error(`Gateway exited early: ${stderr}`);
       }
       try {
-        const response = await fetch(`${base}/healthz`);
+        const response = await fetch(`${base}/readyz`);
         if (response.ok) return;
       } catch {
         // The child may still be starting.
@@ -79,6 +79,21 @@ test("gateway enforces local token and serves stateless MCP tools", async () => 
 
   try {
     await waitForServer();
+
+    const liveness = await fetch(`${base}/healthz`);
+    assert.equal(liveness.status, 200);
+    assert.deepEqual(await liveness.json(), {
+      service: "jiti-mcp-gateway",
+      status: "alive"
+    });
+
+    const readiness = await fetch(`${base}/readyz`);
+    assert.equal(readiness.status, 200);
+    assert.deepEqual(await readiness.json(), {
+      service: "jiti-mcp-gateway",
+      status: "ready",
+      scope: "local_gateway_only"
+    });
 
     const malformed = await fetch(`${base}/mcp`, {
       method: "POST",
