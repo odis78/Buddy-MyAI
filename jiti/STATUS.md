@@ -12,19 +12,27 @@ Date: 2026-11-30
 - All Jiti application, gateway, tunnel and documentation files are under `jiti/`.
 - Independent Android application ID: `com.jiti.assistant`.
 - The MCP gateway registers only the harmless `jiti_status` tool.
-- Gateway defaults to loopback and requires a development bearer token.
+- Gateway defaults to loopback and requires a private `X-Jiti-Bridge-Token` for the local tunnel-client-to-gateway hop.
+- The local bridge token is separate from the MCP `Authorization` header reserved for future ChatGPT OAuth.
 - Stateless Streamable HTTP creates a fresh MCP server/transport per request.
 - A race-safe port-binding helper is present.
 - The original Buddy source was audited for MCP, phone tools, SSH, Tailscale, Linux, subagents and update behavior.
 - Observed Buddy constants: MCP 8766, SSH 8767. A 8765 documentation discrepancy is recorded for further tracing.
 - Official OpenAI Secure MCP Tunnel client is the preferred tunnel candidate; Jiti will not reimplement its queue protocol.
+- Linux ARM64 tunnel-client distributions exist, but execution inside the target Android PRoot image remains unverified.
 - Current ChatGPT client/plan restrictions and the distinction between ChatGPT custom MCP and Responses API are documented.
+
+## Validation state
+
+- GitHub branch and diff verified: all Jiti changes are additive; no pre-existing files were modified.
+- Local source checkout/build attempt was blocked because this execution environment could not resolve github.com. No local build result is claimed.
+- GitHub Actions workflow was added for independent TypeScript and Android builds; its run result has not yet been verified.
+- No APK has been built, signed, installed or released.
 
 ## Not yet verified
 
 - Android Gradle build.
 - TypeScript dependency installation and typecheck.
-- GitHub Actions CI result.
 - MCP initialize / tools/list / tools/call against a live client.
 - Official tunnel-client execution inside the target Android PRoot environment.
 - ChatGPT custom MCP OAuth connection and workspace association.
