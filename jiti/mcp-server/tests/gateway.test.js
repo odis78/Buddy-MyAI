@@ -105,6 +105,22 @@ test("gateway enforces local token and serves stateless MCP tools", async () => 
     });
     assert.equal(rejected.status, 413);
 
+    const oversizedBatch = Array.from({ length: 17 }, (_, index) => ({
+      jsonrpc: "2.0",
+      id: index + 10,
+      method: "ping",
+      params: {}
+    }));
+    const batchRejected = await fetch(`${base}/mcp`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-jiti-bridge-token": token
+      },
+      body: JSON.stringify(oversizedBatch)
+    });
+    assert.equal(batchRejected.status, 413);
+
     const initialized = await rpc(3, "initialize", {
       protocolVersion: "2025-03-26",
       capabilities: {},
