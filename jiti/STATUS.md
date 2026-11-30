@@ -44,7 +44,7 @@ Date: 2026-11-30
 - Official tunnel-client v0.0.21 release provenance, SHA256 manifest, full Linux ARM64 archive, narrow Linux ARM64 runtime archive, and matching SPDX sidecars were verified successfully in CI at commit `ab4d8b3ab49a099539440be145319efd0faa71d1`.
 - The matching Linux AMD64 full CLI passed `--version`, `help quickstart` and `profiles samples list` smoke tests in CI at the same commit.
 - The Android PRoot preflight script passed POSIX shell syntax validation in CI at commit `93c987070fb0e791652b6e9128307bc1f0282b6a`.
-- Latest complete GitHub Actions run 46438985112 (run #48) passed all three jobs at branch HEAD `c65e80bcdf4847cc4cb670823d3fc183c02f86f8`: gateway hardening (parser errors, request size, non-loopback bind rejection and MCP protocol/auth behavior), Android `assembleDebug` plus artifact upload, and official tunnel-client release verification.
+- Latest complete GitHub Actions run 46440364812 (run #54) passed all three jobs at branch HEAD `2e79a88672e04867a000c40fb8e331dc9121a987`: MCP gateway typecheck/build/integration tests including readiness semantics and security gates, Android `assembleDebug` plus temporary artifact upload, and official tunnel-client v0.0.21 provenance/checksum/ARM64 verification plus AMD64 CLI smoke tests.
 - MCP initialize / tools/list / tools/call against a real external tunnel client (automated gateway integration tests pass; live external client remains untested).
 - Official tunnel-client v0.0.21 execution inside the target Android PRoot environment.
 - Live Termux/PRoot preflight. The connected Termux diagnostic bridge currently returns HTTP 429; no phone, Termux process, resolver file or existing tunnel configuration was changed.
@@ -52,11 +52,11 @@ Date: 2026-11-30
 - End-to-end tunnel health and remote tool call.
 - Android Accessibility, Shizuku, ADB and Termux adapters.
 - APK signing, update and rollback behavior.
-- Latest readiness endpoint implementation and regression tests are awaiting the newest GitHub Actions run; do not claim these new tests passed until that run completes.
+- Latest readiness endpoint implementation and regression tests passed in GitHub Actions run #54.
 
 ## Next implementation order
 
-1. CI is fully green at run #48 / commit `c65e80bcdf4847cc4cb670823d3fc183c02f86f8` (all three jobs passed).
+1. CI is fully green at run #54 / commit `2e79a88672e04867a000c40fb8e331dc9121a987` (all three jobs passed).
 2. When the read-only Termux diagnostic bridge is reachable again, run `sh jiti/tunnel/preflight.sh` in the intended Jiti PRoot environment; do not alter existing tunnel profiles or DNS.
 3. Use the official full CLI to validate a Jiti-only profile and test the pinned v0.0.21 ARM64 binary; only then implement the supervisor and OAuth-compatible MCP authorization metadata.
 4. Add the Jiti tunnel supervisor and health proof state machine.
@@ -71,5 +71,5 @@ Date: 2026-11-30
 - Added explicit local gateway readiness semantics: `/healthz` reports process liveness; `/readyz` becomes ready only after the listener binds and returns `scope: local_gateway_only`.
 - Added integration assertions for both endpoints and documented that neither proves OpenAI tunnel connectivity.
 - Kept the MCP tool catalog status-only and retained loopback-only binding.
-- CI runs #51-#53 were triggered by these changes; the newest run is #53 for commit `e0d5565250600f1522e3fb434ecf4ea09638e734` and is queued at the time of this status update.
+- CI run #54 for commit `2e79a88672e04867a000c40fb8e331dc9121a987` completed successfully across all three jobs.
 - The Termux diagnostic bridge remains unavailable with HTTP 429; no existing phone or tunnel state was changed.
