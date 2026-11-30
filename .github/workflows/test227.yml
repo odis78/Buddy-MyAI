@@ -537,8 +537,8 @@ jobs:
             fi
           fi
           # Remove the probe output so the next file can only come from the real emulator QEMU launch.
-rm -f "$RUNNER_TEMP/qemu-effective-argv.txt"
-nohup "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel off -qemu -cpu cortex-a57 -machine type=virt,gic-version=2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          rm -f "$RUNNER_TEMP/qemu-effective-argv.txt"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel off -qemu -cpu cortex-a57 -machine type=virt,gic-version=2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           EMULATOR_PID=$!
           echo "ANDROID_EMULATOR_PID=$EMULATOR_PID"
           for i in $(seq 1 30); do
