@@ -449,7 +449,7 @@ jobs:
               shift
             fi
           done
-          printf '%s\n' "${args[@]}"" > "${RUNNER_TEMP:?}/qemu-effective-argv.txt"
+          printf '%s\n' "${args[@]}" > "${RUNNER_TEMP:?}/qemu-effective-argv.txt"
           exec "$REAL_QEMU" "${args[@]}"
           QEMU_WRAPPER
           chmod 0755 "${QEMU_BIN}.buddy-real.original"
