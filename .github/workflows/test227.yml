@@ -448,7 +448,7 @@ jobs:
               shift
             fi
           done
-          printf '%s\\n' "${args[@]}" > "${RUNNER_TEMP:?}/qemu-effective-argv.txt"
+          printf '%s\n' "${args[@]}" > "${RUNNER_TEMP:?}/qemu-effective-argv.txt"
           exec "$REAL_QEMU" "${args[@]}"
           QEMU_WRAPPER
           chmod 0755 "$QEMU_BIN"
@@ -463,7 +463,7 @@ jobs:
           # Exercise the exact executable path used by the emulator launcher.
           cat > "$RUNNER_TEMP/qemu-argv-probe" <<'QEMU_PROBE'
           #!/usr/bin/env bash
-          printf '%s\\n' "$@" > "$RUNNER_TEMP/qemu-probe-argv.txt"
+          printf '%s\n' "$@" > "$RUNNER_TEMP/qemu-probe-argv.txt"
           QEMU_PROBE
           chmod 0755 "$RUNNER_TEMP/qemu-argv-probe"
           export QEMU_REAL_BIN="$RUNNER_TEMP/qemu-argv-probe"
