@@ -5,6 +5,10 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 
 const HOST = process.env.JITI_MCP_HOST ?? "127.0.0.1";
 const PORT = Number.parseInt(process.env.JITI_MCP_PORT ?? "18000", 10);
+
+if (HOST !== "127.0.0.1" && HOST !== "::1") {
+  throw new Error("JITI_MCP_HOST must be a loopback address (127.0.0.1 or ::1)");
+}
 const TOKEN = process.env.JITI_MCP_TOKEN ?? "";
 
 if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) {
