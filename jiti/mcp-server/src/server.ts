@@ -153,7 +153,7 @@ app.use((error: unknown, _req: Request, res: Response, next: NextFunction) => {
 
 const listener = app.listen(PORT, HOST, () => {
   gatewayReady = true;
-  process.stdout.write(`Jiti MCP gateway listening on http://${HOST}:${PORT}/mcp\\n`);
+  process.stdout.write(`Jiti MCP gateway listening on http://${HOST}:${PORT}/mcp\n`);
 });
 listener.on("close", () => {
   gatewayReady = false;
