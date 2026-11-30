@@ -496,7 +496,10 @@ jobs:
             fi
           done
           printf '%s\n' "${args[@]}" > "${RUNNER_TEMP:?}/qemu-effective-argv.txt"
-          exec "$REAL_QEMU" "${args[@]}"
+          printf 'wrapper=%s argc=%s argv=%q\n' "$0" "$#" "$*" >> "$RUNNER_TEMP/qemu-wrapper-invocations.log"
+          # Android Emulator re-execs its QEMU engine through argv[0]. Preserve
+          # the wrapper path so the second-stage QEMU arguments pass through here too.
+          exec -a "$0" "$REAL_QEMU" "${args[@]}"
           QEMU_WRAPPER
             chmod 0755 "$QEMU_WRAPPER_BIN"
             test -x "$QEMU_WRAPPER_BIN"
@@ -558,7 +561,7 @@ jobs:
             fi
           fi
           # Remove the probe output so the next file can only come from the real emulator QEMU launch.
-          rm -f "$RUNNER_TEMP/qemu-effective-argv.txt" "$RUNNER_TEMP/emulator.exit-code" "$RUNNER_TEMP"/emulator.strace*
+          rm -f "$RUNNER_TEMP/qemu-effective-argv.txt" "$RUNNER_TEMP/qemu-wrapper-invocations.log" "$RUNNER_TEMP/emulator.exit-code" "$RUNNER_TEMP"/emulator.strace*
           {
             echo "LD_PRELOAD=${LD_PRELOAD:-<unset>}"
             echo "ANDROID_HOME=$ANDROID_HOME"
@@ -700,6 +703,7 @@ jobs:
           timeout 10 adb shell ps -A > "$RUNNER_TEMP/emulator-processes-failure.txt" 2>&1 || true
           cat "$RUNNER_TEMP/emulator.log" || true
           cat "$RUNNER_TEMP/emulator-runtime-inventory.txt" 2>/dev/null || true
+          cat "$RUNNER_TEMP/qemu-wrapper-invocations.log" 2>/dev/null || true
           cat "$RUNNER_TEMP/emulator.exit-code" 2>/dev/null || true
           for trace in "$RUNNER_TEMP"/emulator.strace*; do
             [ -f "$trace" ] && { echo "===== $trace ====="; tail -n 200 "$trace"; }
@@ -718,6 +722,7 @@ jobs:
             ${{ runner.temp }}/emulator.exit-code
             ${{ runner.temp }}/emulator.strace*
             ${{ runner.temp }}/qemu-effective-argv.txt
+            ${{ runner.temp }}/qemu-wrapper-invocations.log
           if-no-files-found: ignore
 
   release-gate:
