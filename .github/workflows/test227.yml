@@ -447,11 +447,11 @@ jobs:
           QEMU_VENDOR_BIN="${QEMU_BIN}.buddy-vendor.bin"
           QEMU_REAL_BIN="${QEMU_BIN}.buddy-vendor-real.bin"
           # Previous emulator logs proved that the launcher selects this exact temporary path.
-          QEMU_LAUNCHER_BIN="$RUNNER_TEMP/qemu-vendor-real.bin"
+          QEMU_LAUNCHER_BIN="$RUNNER_TEMP/qemu-vendor-original-real.bin"
           test -x "$QEMU_BIN"
           # Keep the vendor executable outside QEMU's discovery directory.
           # The launcher scans qemu-system-* names and otherwise bypasses wrappers.
-          BUDDY_QEMU_VENDOR_ORIGINAL="$RUNNER_TEMP/qemu-vendor-original-real.bin"
+          BUDDY_QEMU_VENDOR_ORIGINAL="$RUNNER_TEMP/qemu-vendor-original-binary.bin"
           mv "$QEMU_BIN" "$BUDDY_QEMU_VENDOR_ORIGINAL"
           export BUDDY_QEMU_VENDOR_ORIGINAL
           export QEMU_REAL_BIN
@@ -516,7 +516,7 @@ jobs:
           grep -Fx -- '-cpu' "$RUNNER_TEMP/qemu-probe-argv.txt"
           grep -Fx 'cortex-a57' "$RUNNER_TEMP/qemu-probe-argv.txt"
           ! grep -Fx 'host' "$RUNNER_TEMP/qemu-probe-argv.txt"
-          export BUDDY_QEMU_VENDOR_ORIGINAL="$RUNNER_TEMP/qemu-vendor-original-real.bin"
+          export BUDDY_QEMU_VENDOR_ORIGINAL="$RUNNER_TEMP/qemu-vendor-original-binary.bin"
           export QEMU_VENDOR_BINARY="$QEMU_LAUNCHER_BIN"
           export QEMU_REAL_BIN="$QEMU_LAUNCHER_BIN"
           export ANDROID_I_WANT_MY_TCG=yes
