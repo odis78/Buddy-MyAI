@@ -1,0 +1,111 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { createServer } from "node:net";
+
+async function freePort(): Promise<number> {
+  const probe = createServer();
+  await new Promise<void>((resolve, reject) => {
+    probe.once("error", reject);
+    probe.listen(0, "127.0.0.1", () => resolve());
+  });
+  const address = probe.address();
+  if (!address || typeof address === "string") {
+    throw new Error("Could not allocate a test port");
+  }
+  const port = address.port;
+  await new Promise<void>((resolve, reject) => {
+    probe.close((error) => error ? reject(error) : resolve());
+  });
+  return port;
+}
+
+test("gateway enforces local token and serves stateless MCP tools", async () => {
+  const port = await freePort();
+  const token = "test-token-that-is-at-least-32-characters-long";
+  const child = spawn(process.execPath, ["dist/server.js"], {
+    env: {
+      ...process.env,
+      JITI_MCP_HOST: "127.0.0.1",
+      JITI_MCP_PORT: String(port),
+      JITI_MCP_TOKEN: token
+    },
+    stdio: ["ignore", "pipe", "pipe"]
+  });
+
+  const base = `http://127.0.0.1:${port}`;
+  let stderr = "";
+  child.stderr.setEncoding("utf8");
+  child.stderr.on("data", (chunk: string) => { stderr += chunk; });
+
+  const waitForServer = async (): Promise<void> => {
+    const deadline = Date.now() + 10_000;
+    while (Date.now() < deadline) {
+      if (child.exitCode !== null) {
+        throw new Error(`Gateway exited early: ${stderr}`);
+      }
+      try {
+        const response = await fetch(`${base}/healthz`);
+        if (response.ok) return;
+      } catch {
+        // The child may still be starting.
+      }
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    throw new Error(`Gateway did not become ready: ${stderr}`);
+  };
+
+  const rpc = async (id: number, method: string, params: object = {}) => {
+    const response = await fetch(`${base}/mcp`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+        "x-jiti-bridge-token": token
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id, method, params })
+    });
+    assert.equal(response.status, 200, await response.text());
+    return response.json() as Promise<{
+      result?: { tools?: Array<{ name: string }>; content?: Array<{ text?: string }> };
+      error?: { message?: string };
+    }>;
+  };
+
+  try {
+    await waitForServer();
+
+    const denied = await fetch(`${base}/mcp`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} })
+    });
+    assert.equal(denied.status, 401);
+
+    const initialized = await rpc(2, "initialize", {
+      protocolVersion: "2025-03-26",
+      capabilities: {},
+      clientInfo: { name: "jiti-ci-test", version: "0.0.1" }
+    });
+    assert.ok(initialized.result);
+
+    const listed = await rpc(3, "tools/list");
+    assert.deepEqual(listed.result?.tools?.map((tool) => tool.name), ["jiti_status"]);
+
+    const called = await rpc(4, "tools/call", {
+      name: "jiti_status",
+      arguments: {}
+    });
+    assert.match(called.result?.content?.[0]?.text ?? "", /"capabilityLevel":"status-only"/);
+  } finally {
+    child.kill("SIGTERM");
+    await new Promise<void>((resolve) => {
+      if (child.exitCode !== null) return resolve();
+      child.once("exit", () => resolve());
+      setTimeout(() => {
+        child.kill("SIGKILL");
+        resolve();
+      }, 2_000);
+    });
+  }
+});
