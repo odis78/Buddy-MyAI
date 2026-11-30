@@ -426,34 +426,14 @@ jobs:
           test -s "$ANDROID_AVD_HOME/buddy-test227.ini"
           test -s "$ANDROID_AVD_HOME/buddy-test227.avd/config.ini"
           grep -Fx buddy-test227 < <("$AVDMANAGER" list avd -c)
-          QEMU_BIN="$ANDROID_HOME/emulator/qemu/linux-aarch64/qemu-system-aarch64-headless"
-          test -x "$QEMU_BIN"
-          # The ARM64 emulator package ships QEMU support libraries in its SDK tree.
-          # Export their actual locations before invoking QEMU or its CPU probe.
-          mapfile -t QEMU_LIB_DIRS < <(find "$ANDROID_HOME/emulator" -type f -name 'libtcmalloc_minimal.so*' -printf '%h\n' | sort -u)
-          test "${#QEMU_LIB_DIRS[@]}" -gt 0
-          QEMU_LIBRARY_PATH="$(IFS=:; echo "${QEMU_LIB_DIRS[*]}")"
-          export LD_LIBRARY_PATH="$QEMU_LIBRARY_PATH:$ANDROID_HOME/emulator/lib64:$ANDROID_HOME/emulator/lib64/qt/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-          echo "QEMU_LIBRARY_PATH=$LD_LIBRARY_PATH"
-          ldd "$QEMU_BIN" | tee "$RUNNER_TEMP/qemu-ldd.txt"
-          if grep -F 'not found' "$RUNNER_TEMP/qemu-ldd.txt"; then
-            echo "QEMU_SHARED_LIBRARY_DEPENDENCY=MISSING"
-            exit 1
-          fi
-          echo "========== QEMU TCG CPU MODELS =========="
-          CPU_HELP="$("$QEMU_BIN" -cpu help 2>&1 || true)"
-          printf '%s\\n' "$CPU_HELP"
-          if grep -Eq '(^|[[:space:]])max([[:space:]]|$)' <<<"$CPU_HELP"; then
-            TCG_CPU_MODEL=max
-          elif grep -Eq '(^|[[:space:]])cortex-a57([[:space:]]|$)' <<<"$CPU_HELP"; then
-            TCG_CPU_MODEL=cortex-a57
-          else
-            echo "No supported generic ARM64 TCG CPU model found"
-            exit 1
-          fi
-          echo "ANDROID_TCG_CPU_MODEL=$TCG_CPU_MODEL"
+          # The emulator launcher owns QEMU argument construction. Do not probe
+          # qemu-system-* directly: this ARM64 package's helper binary does not
+          # expose the full upstream QEMU CLI (notably, standalone -cpu help
+          # returns "unknown option"). Let the emulator select its TCG CPU.
+          export LD_LIBRARY_PATH="$ANDROID_HOME/emulator/lib64:$ANDROID_HOME/emulator/lib64/qt/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          echo "ANDROID_EMULATOR_LIBRARY_PATH=$LD_LIBRARY_PATH"
           export ANDROID_I_WANT_MY_TCG=yes
-          nohup "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel off -qemu -cpu "$TCG_CPU_MODEL" -machine type=virt,gic-version=2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel off -qemu -machine type=virt,gic-version=2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           EMULATOR_PID=$!
           echo "ANDROID_EMULATOR_PID=$EMULATOR_PID"
           for i in $(seq 1 30); do
