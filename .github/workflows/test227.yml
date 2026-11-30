@@ -426,10 +426,21 @@ jobs:
           test -s "$ANDROID_AVD_HOME/buddy-test227.ini"
           test -s "$ANDROID_AVD_HOME/buddy-test227.avd/config.ini"
           grep -Fx buddy-test227 < <("$AVDMANAGER" list avd -c)
+          # On an ARM64 Linux host, the emulator defaults an ARM64 guest to
+          # QEMU -cpu host, which requires KVM even when -accel off selects TCG.
+          # Pin a software-emulated ARM CPU model in this disposable AVD instead.
+          # The setting is experimental in the SDK but is the supported AVD
+          # hardware property; it avoids editing emulator/QEMU internals.
+          if grep -q '^hw.cpu.model=' "$ANDROID_AVD_HOME/buddy-test227.avd/config.ini"; then
+            sed -i 's/^hw.cpu.model=.*/hw.cpu.model=cortex-a57/' "$ANDROID_AVD_HOME/buddy-test227.avd/config.ini"
+          else
+            printf '\nhw.cpu.model=cortex-a57\n' >> "$ANDROID_AVD_HOME/buddy-test227.avd/config.ini"
+          fi
+          grep -Fx 'hw.cpu.model=cortex-a57' "$ANDROID_AVD_HOME/buddy-test227.avd/config.ini"
           # The emulator launcher owns QEMU argument construction. Do not probe
           # qemu-system-* directly: this ARM64 package's helper binary does not
           # expose the full upstream QEMU CLI (notably, standalone -cpu help
-          # returns "unknown option"). Let the emulator select its TCG CPU.
+          # returns "unknown option").
           export LD_LIBRARY_PATH="$ANDROID_HOME/emulator/lib64:$ANDROID_HOME/emulator/lib64/qt/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           echo "ANDROID_EMULATOR_LIBRARY_PATH=$LD_LIBRARY_PATH"
           export ANDROID_I_WANT_MY_TCG=yes
