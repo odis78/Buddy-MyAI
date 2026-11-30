@@ -87,17 +87,35 @@ test("gateway enforces local token and serves stateless MCP tools", async () => 
     });
     assert.equal(denied.status, 401);
 
-    const initialized = await rpc(2, "initialize", {
+    const oversizedShape = Object.fromEntries(
+      Array.from({ length: 129 }, (_, index) => [`field_${index}`, index])
+    );
+    const rejected = await fetch(`${base}/mcp`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-jiti-bridge-token": token
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 2,
+        method: "initialize",
+        params: oversizedShape
+      })
+    });
+    assert.equal(rejected.status, 413);
+
+    const initialized = await rpc(3, "initialize", {
       protocolVersion: "2025-03-26",
       capabilities: {},
       clientInfo: { name: "jiti-ci-test", version: "0.0.1" }
     });
     assert.ok(initialized.result);
 
-    const listed = await rpc(3, "tools/list");
+    const listed = await rpc(4, "tools/list");
     assert.deepEqual(listed.result?.tools?.map((tool) => tool.name), ["jiti_status"]);
 
-    const called = await rpc(4, "tools/call", {
+    const called = await rpc(5, "tools/call", {
       name: "jiti_status",
       arguments: {}
     });
