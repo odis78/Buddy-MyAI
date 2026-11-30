@@ -65,3 +65,89 @@ jobs:
           path: jiti/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
+
+  official-tunnel-client-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download pinned official v0.0.21 release evidence and ARM64 payloads
+        env:
+          RELEASE: v0.0.21
+          SOURCE_DIGEST: 714f2d67844b660af25754f1d19b0360b346b13b
+        run: |
+          set -euo pipefail
+          base="https://github.com/openai/tunnel-client/releases/download/${RELEASE}"
+          mkdir -p "$RUNNER_TEMP/tunnel-client-release"
+          cd "$RUNNER_TEMP/tunnel-client-release"
+          for name in \
+            SHA256SUMS.txt \
+            tunnel-client-${RELEASE}-provenance.sigstore.json \
+            tunnel-client-${RELEASE}-linux-arm64.zip \
+            tunnel-client-${RELEASE}-linux-arm64.spdx.json \
+            tunnel-client-runtime-${RELEASE}-linux-arm64.zip \
+            tunnel-client-runtime-${RELEASE}-linux-arm64.spdx.json \
+            tunnel-client-${RELEASE}-linux-amd64.zip \
+            tunnel-client-${RELEASE}-linux-amd64.spdx.json; do
+            curl --fail --location --silent --show-error "${base}/${name}" --output "${name}"
+          done
+          printf '%s\n' "$SOURCE_DIGEST" > source-digest.txt
+      - name: Verify Sigstore provenance for the official release checksum manifest
+        env:
+          RELEASE: v0.0.21
+          SOURCE_DIGEST: 714f2d67844b660af25754f1d19b0360b346b13b
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/tunnel-client-release"
+          gh attestation verify SHA256SUMS.txt \
+            --bundle "tunnel-client-${RELEASE}-provenance.sigstore.json" \
+            --repo openai/tunnel-client \
+            --signer-workflow openai/tunnel-client/.github/workflows/release.yml \
+            --source-ref "refs/tags/${RELEASE}" \
+            --source-digest "$SOURCE_DIGEST" \
+            --signer-digest "$SOURCE_DIGEST" \
+            --predicate-type https://slsa.dev/provenance/v1 \
+            --deny-self-hosted-runners
+      - name: Verify downloaded archive and SPDX payload checksums
+        env:
+          RELEASE: v0.0.21
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/tunnel-client-release"
+          sha256sum --ignore-missing --check SHA256SUMS.txt
+          commit="714f2d67844b660af25754f1d19b0360b346b13b"
+          curl --fail --location --silent --show-error \
+            "https://raw.githubusercontent.com/openai/tunnel-client/${commit}/scripts/verify_release_archive.sh" \
+            --output verify_release_archive.sh
+          curl --fail --location --silent --show-error \
+            "https://raw.githubusercontent.com/openai/tunnel-client/${commit}/scripts/verify_release_sbom.sh" \
+            --output verify_release_sbom.sh
+          chmod 700 verify_release_archive.sh verify_release_sbom.sh
+          ./verify_release_archive.sh \
+            --flavor client \
+            --archive "tunnel-client-${RELEASE}-linux-arm64.zip" \
+            --sbom "tunnel-client-${RELEASE}-linux-arm64.spdx.json" \
+            --checksums SHA256SUMS.txt
+          ./verify_release_archive.sh \
+            --flavor runtime \
+            --archive "tunnel-client-runtime-${RELEASE}-linux-arm64.zip" \
+            --sbom "tunnel-client-runtime-${RELEASE}-linux-arm64.spdx.json" \
+            --checksums SHA256SUMS.txt
+          ./verify_release_archive.sh \
+            --flavor client \
+            --archive "tunnel-client-${RELEASE}-linux-amd64.zip" \
+            --sbom "tunnel-client-${RELEASE}-linux-amd64.spdx.json" \
+            --checksums SHA256SUMS.txt
+      - name: Inspect ARM64 ELF and execute matching amd64 CLI smoke test
+        env:
+          RELEASE: v0.0.21
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/tunnel-client-release"
+          mkdir arm64 amd64
+          unzip -q "tunnel-client-${RELEASE}-linux-arm64.zip" -d arm64
+          unzip -q "tunnel-client-${RELEASE}-linux-amd64.zip" -d amd64
+          file arm64/tunnel-client
+          readelf -h arm64/tunnel-client | grep -E 'Class:|Machine:'
+          readelf -h arm64/tunnel-client | grep -q 'AArch64'
+          amd64/tunnel-client --version
+          amd64/tunnel-client help quickstart >/dev/null
+          amd64/tunnel-client profiles samples list >/dev/null
