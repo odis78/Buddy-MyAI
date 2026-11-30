@@ -65,7 +65,9 @@ test("gateway enforces local token and serves stateless MCP tools", async () => 
       },
       body: JSON.stringify({ jsonrpc: "2.0", id, method, params })
     });
-    assert.equal(response.status, 200, await response.text());
+    if (response.status !== 200) {
+      throw new Error(`Unexpected MCP HTTP status ${response.status}: ${await response.text()}`);
+    }
     return response.json() as Promise<{
       result?: { tools?: Array<{ name: string }>; content?: Array<{ text?: string }> };
       error?: { message?: string };
