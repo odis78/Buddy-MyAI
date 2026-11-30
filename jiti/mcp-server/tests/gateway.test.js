@@ -14,7 +14,7 @@ async function freePort() {
     throw new Error("Could not allocate a test port");
   }
   const port = address.port;
-  await new Promise<void>((resolve, reject) => {
+  await new Promise((resolve, reject) => {
     probe.close((error) => error ? reject(error) : resolve());
   });
   return port;
@@ -36,7 +36,7 @@ test("gateway enforces local token and serves stateless MCP tools", async () => 
   const base = `http://127.0.0.1:${port}`;
   let stderr = "";
   child.stderr.setEncoding("utf8");
-  child.stderr.on("data", (chunk: string) => { stderr += chunk; });
+  child.stderr.on("data", (chunk) => { stderr += chunk; });
 
   const waitForServer = async () => {
     const deadline = Date.now() + 10_000;
@@ -55,7 +55,7 @@ test("gateway enforces local token and serves stateless MCP tools", async () => 
     throw new Error(`Gateway did not become ready: ${stderr}`);
   };
 
-  const rpc = async (id: number, method: string, params: object = {}) => {
+  const rpc = async (id, method, params = {}) => {
     const response = await fetch(`${base}/mcp`, {
       method: "POST",
       headers: {
