@@ -533,8 +533,8 @@ jobs:
           printf '%s\n' "$@" > "$RUNNER_TEMP/qemu-probe-argv.txt"
           QEMU_PROBE
           chmod 0755 "$RUNNER_TEMP/qemu-argv-probe"
-          export BUDDY_QEMU_VENDOR_ELF="$RUNNER_TEMP/qemu-argv-probe"
-          "$QEMU_LAUNCHER_BIN" -cpu host -version
+          BUDDY_QEMU_VENDOR_ELF="$RUNNER_TEMP/qemu-argv-probe" \
+            "$QEMU_LAUNCHER_BIN" -cpu host -version
           grep -Fx -- '-cpu' "$RUNNER_TEMP/qemu-probe-argv.txt"
           grep -Fx 'cortex-a57' "$RUNNER_TEMP/qemu-probe-argv.txt"
           ! grep -Fx 'host' "$RUNNER_TEMP/qemu-probe-argv.txt"
