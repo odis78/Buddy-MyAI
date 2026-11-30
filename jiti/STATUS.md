@@ -18,7 +18,11 @@ Date: 2026-11-30
 - A race-safe port-binding helper is present.
 - The original Buddy source was audited for MCP, phone tools, SSH, Tailscale, Linux, subagents and update behavior.
 - Observed Buddy constants: MCP 8766, SSH 8767. A 8765 documentation discrepancy is recorded for further tracing.
-- Official OpenAI Secure MCP Tunnel client is the preferred tunnel candidate; Jiti will not reimplement its queue protocol.
+- Official OpenAI Secure MCP Tunnel client is the selected transport; Jiti will not reimplement its queue protocol.
+- Latest checked release is v0.0.21 (2026-11-30), with a published Linux ARM64 full CLI and narrow runtime.
+- The full CLI is selected for initial PRoot compatibility testing because the narrow runtime omits doctor and profile-management commands.
+- Official Android/Termux troubleshooting documents a cgo-disabled Linux DNS resolver risk when PRoot `/etc/resolv.conf` is missing; this is a known risk, not yet a confirmed device failure.
+- A read-only Jiti PRoot preflight script has been added; it does not install binaries, start tunnels, change DNS or read credentials.
 - Linux ARM64 tunnel-client distributions exist, but execution inside the target Android PRoot image remains unverified.
 - Current ChatGPT client/plan restrictions and the distinction between ChatGPT custom MCP and Responses API are documented.
 
@@ -39,7 +43,7 @@ Date: 2026-11-30
 - Latest Android Gradle build on the newest documentation-only branch commit (the Android source has not changed since the successful build).
 - Latest end-to-end CI after the artifact-upload and explicit npm audit-gate changes.
 - MCP initialize / tools/list / tools/call against a live client (the automated gateway integration test passed in CI; a real external tunnel client remains untested).
-- Official tunnel-client execution inside the target Android PRoot environment.
+- Official tunnel-client v0.0.21 execution inside the target Android PRoot environment.
 - ChatGPT custom MCP OAuth connection and workspace association.
 - End-to-end tunnel health and remote tool call.
 - Android Accessibility, Shizuku, ADB and Termux adapters.
