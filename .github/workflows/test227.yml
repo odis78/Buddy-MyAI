@@ -426,19 +426,18 @@ jobs:
           test -s "$ANDROID_AVD_HOME/buddy-test227.ini"
           test -s "$ANDROID_AVD_HOME/buddy-test227.avd/config.ini"
           grep -Fx buddy-test227 < <("$AVDMANAGER" list avd -c)
-          # The ARM64 emulator launcher resolves QEMU to the literal
-          # .buddy-real.original path (not .buddy-real). Put the wrapper at
-          # that exact path and preserve the vendor binary under a distinct
-          # suffix. Verify the wrapper rewrites -cpu before starting the AVD.
+          # The emulator launcher canonicalizes the QEMU executable path before exec.
+          # Install the wrapper as a regular file at that exact canonical path;
+          # keep the vendor binary under a separate immutable filename.
           QEMU_BIN="$ANDROID_HOME/emulator/qemu/linux-aarch64/qemu-system-aarch64-headless"
           test -x "$QEMU_BIN"
-          mv "$QEMU_BIN" "${QEMU_BIN}.buddy-real.original.bin"
-          export QEMU_REAL_BIN="${QEMU_BIN}.buddy-real.original.bin"
+          mv "$QEMU_BIN" "${QEMU_BIN}.buddy-vendor.bin"
+          export QEMU_REAL_BIN="${QEMU_BIN}.buddy-vendor.bin"
           test -x "$QEMU_REAL_BIN"
-          cat > "${QEMU_BIN}.buddy-real.original" <<'QEMU_WRAPPER'
+          cat > "$QEMU_BIN" <<'QEMU_WRAPPER'
           #!/usr/bin/env bash
           set -euo pipefail
-          REAL_QEMU="${QEMU_REAL_BIN:?QEMU_REAL_BIN must point to the preserved original binary}"
+          REAL_QEMU="${QEMU_REAL_BIN:?QEMU_REAL_BIN must point to the preserved vendor binary}"
           args=()
           while (($#)); do
             if [[ "$1" == "-cpu" && "${2:-}" == "host" ]]; then
@@ -449,34 +448,30 @@ jobs:
               shift
             fi
           done
-          printf '%s\n' "${args[@]}" > "${RUNNER_TEMP:?}/qemu-effective-argv.txt"
+          printf '%s\\n' "${args[@]}" > "${RUNNER_TEMP:?}/qemu-effective-argv.txt"
           exec "$REAL_QEMU" "${args[@]}"
           QEMU_WRAPPER
-          chmod 0755 "${QEMU_BIN}.buddy-real.original"
-          ln -s "${QEMU_BIN}.buddy-real.original" "$QEMU_BIN"
+          chmod 0755 "$QEMU_BIN"
           test -x "$QEMU_BIN"
-          test -x "${QEMU_BIN}.buddy-real.original"
-          test -x "${QEMU_BIN}.buddy-real.original.bin"
+          test -x "$QEMU_REAL_BIN"
           export LD_LIBRARY_PATH="$ANDROID_HOME/emulator/lib64:$ANDROID_HOME/emulator/lib64/qt/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           echo "ANDROID_EMULATOR_LIBRARY_PATH=$LD_LIBRARY_PATH"
           echo "========== QEMU EXECUTABLE IDENTITY =========="
           file "$QEMU_REAL_BIN"
           readlink -f "$QEMU_REAL_BIN" || true
           "$QEMU_REAL_BIN" -version
-          # Verify the wrapper's CPU rewrite independently. The emulator's
-          # packaged QEMU build may expose a restricted command-line frontend,
-          # so do not pass emulator-launcher-only flags to the binary preflight.
+          # Exercise the exact executable path used by the emulator launcher.
           cat > "$RUNNER_TEMP/qemu-argv-probe" <<'QEMU_PROBE'
           #!/usr/bin/env bash
-          printf '%s\n' "$@" > "$RUNNER_TEMP/qemu-probe-argv.txt"
+          printf '%s\\n' "$@" > "$RUNNER_TEMP/qemu-probe-argv.txt"
           QEMU_PROBE
           chmod 0755 "$RUNNER_TEMP/qemu-argv-probe"
           export QEMU_REAL_BIN="$RUNNER_TEMP/qemu-argv-probe"
-          "${QEMU_BIN}.buddy-real.original" -cpu host -version
+          "$QEMU_BIN" -cpu host -version
           grep -Fx -- '-cpu' "$RUNNER_TEMP/qemu-probe-argv.txt"
           grep -Fx 'cortex-a57' "$RUNNER_TEMP/qemu-probe-argv.txt"
           ! grep -Fx 'host' "$RUNNER_TEMP/qemu-probe-argv.txt"
-          export QEMU_REAL_BIN="${QEMU_BIN}.buddy-real.original.bin"
+          export QEMU_REAL_BIN="${QEMU_BIN}.buddy-vendor.bin"
           export ANDROID_I_WANT_MY_TCG=yes
           nohup "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel off -qemu -machine type=virt,gic-version=2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           EMULATOR_PID=$!
