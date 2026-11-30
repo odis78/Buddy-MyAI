@@ -84,7 +84,7 @@ Keep credentials in a private file or protected runtime secret store. The daemon
 
 ## Runtime configuration
 
-The eventual Jiti supervisor will own one dedicated profile and one active tunnel-client process for its tunnel ID. The local MCP binding should use the Jiti loopback endpoint. Use HTTP Streamable transport initially; keep the MCP server and tunnel-client inside the same Linux trust boundary.
+The eventual Jiti supervisor will own one dedicated profile and one active tunnel-client process for its tunnel ID. The local MCP binding should use the Jiti loopback endpoint. Use HTTP Streamable transport initially; keep the MCP server and tunnel-client inside the same Linux trust boundary. Configure the private bridge header with the official client's `MCP_EXTRA_HEADERS` / `mcp.extra_headers` mechanism and a `file:/...` secret reference, not a literal key in YAML or command history. The `X-Jiti-Bridge-Token` is sent only to the configured MCP server origin; do not assume it is forwarded to the control plane.
 
 The runtime must use the official CLI's current `help`, `profiles samples`, `doctor` and configuration reference. Do not guess sample names or write YAML from an old schema.
 
