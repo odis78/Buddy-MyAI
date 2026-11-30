@@ -21,8 +21,7 @@ function safeTokenEqual(actual: string, expected: string): boolean {
 }
 
 function authenticate(req: Request, res: Response, next: NextFunction): void {
-  const header = req.header("authorization") ?? "";
-  const supplied = header.startsWith("Bearer ") ? header.slice(7) : "";
+  const supplied = req.header("x-jiti-bridge-token") ?? "";
   if (!safeTokenEqual(supplied, TOKEN)) {
     res.status(401).json({ error: "unauthorized" });
     return;
