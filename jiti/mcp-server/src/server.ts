@@ -29,6 +29,26 @@ function authenticate(req: Request, res: Response, next: NextFunction): void {
   next();
 }
 
+function isWithinJsonBudget(
+  value: unknown,
+  budget: { nodes: number } = { nodes: 0 },
+  depth = 0
+): boolean {
+  budget.nodes += 1;
+  if (budget.nodes > 2048 || depth > 16) return false;
+  if (typeof value === "string") return value.length <= 16_384;
+  if (Array.isArray(value)) {
+    return value.length <= 64 && value.every((item) => isWithinJsonBudget(item, budget, depth + 1));
+  }
+  if (value !== null && typeof value === "object") {
+    const entries = Object.entries(value);
+    return entries.length <= 128 && entries.every(
+      ([key, item]) => key.length <= 256 && isWithinJsonBudget(item, budget, depth + 1)
+    );
+  }
+  return true;
+}
+
 function createMcpServer(): McpServer {
   const server = new McpServer({
     name: "jiti-mcp-gateway",
@@ -75,6 +95,11 @@ app.delete("/mcp", (_req, res) => {
 });
 
 app.post("/mcp", authenticate, async (req, res) => {
+  if (!isWithinJsonBudget(req.body)) {
+    res.status(413).json({ error: "request_complexity_limit_exceeded" });
+    return;
+  }
+
   const server = createMcpServer();
   // The SDK uses undefined to disable sessions. Its current declaration omits
   // undefined from this optional property, so isolate the compatibility cast here.
