@@ -426,7 +426,7 @@ jobs:
           readelf -h /usr/bin/adb | grep -E 'Class:.*ELF64|Machine:.*AArch64'
           /usr/bin/adb version
           ln -sfn /usr/bin/adb "$ANDROID_HOME/platform-tools/adb"
-          test "$(readlink -f "$ANDROID_HOME/platform-tools/adb")" = /usr/bin/adb
+          test "$(readlink -f "$ANDROID_HOME/platform-tools/adb")" = "$(readlink -f /usr/bin/adb)"
           file "$ANDROID_HOME/platform-tools/adb" | tee "$RUNNER_TEMP/sdk-adb-architecture.txt"
           readelf -h "$ANDROID_HOME/platform-tools/adb" | grep -E 'Class:.*ELF64|Machine:.*AArch64'
           "$ANDROID_HOME/platform-tools/adb" version
