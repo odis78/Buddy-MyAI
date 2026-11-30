@@ -459,10 +459,24 @@ jobs:
           test -x "${QEMU_BIN}.buddy-real.original.bin"
           export LD_LIBRARY_PATH="$ANDROID_HOME/emulator/lib64:$ANDROID_HOME/emulator/lib64/qt/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           echo "ANDROID_EMULATOR_LIBRARY_PATH=$LD_LIBRARY_PATH"
+          echo "========== QEMU EXECUTABLE IDENTITY =========="
+          file "$QEMU_REAL_BIN"
+          readlink -f "$QEMU_REAL_BIN" || true
+          "$QEMU_REAL_BIN" -version
+          # Verify the wrapper's CPU rewrite independently. The emulator's
+          # packaged QEMU build may expose a restricted command-line frontend,
+          # so do not pass emulator-launcher-only flags to the binary preflight.
+          cat > "$RUNNER_TEMP/qemu-argv-probe" <<'QEMU_PROBE'
+          #!/usr/bin/env bash
+          printf '%s\\n' "$@" > "$RUNNER_TEMP/qemu-probe-argv.txt"
+          QEMU_PROBE
+          chmod 0755 "$RUNNER_TEMP/qemu-argv-probe"
+          export QEMU_REAL_BIN="$RUNNER_TEMP/qemu-argv-probe"
           "${QEMU_BIN}.buddy-real.original" -cpu host -version
-          grep -Fx -- '-cpu' "$RUNNER_TEMP/qemu-effective-argv.txt"
-          grep -Fx 'cortex-a57' "$RUNNER_TEMP/qemu-effective-argv.txt"
-          ! grep -Fx 'host' "$RUNNER_TEMP/qemu-effective-argv.txt"
+          grep -Fx -- '-cpu' "$RUNNER_TEMP/qemu-probe-argv.txt"
+          grep -Fx 'cortex-a57' "$RUNNER_TEMP/qemu-probe-argv.txt"
+          ! grep -Fx 'host' "$RUNNER_TEMP/qemu-probe-argv.txt"
+          export QEMU_REAL_BIN="${QEMU_BIN}.buddy-real.original.bin"
           export ANDROID_I_WANT_MY_TCG=yes
           nohup "$ANDROID_HOME/emulator/emulator" -avd buddy-test227 -verbose -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel off -qemu -machine type=virt,gic-version=2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           EMULATOR_PID=$!
