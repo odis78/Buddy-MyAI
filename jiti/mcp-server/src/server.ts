@@ -76,9 +76,12 @@ app.delete("/mcp", (_req, res) => {
 
 app.post("/mcp", authenticate, async (req, res) => {
   const server = createMcpServer();
-  const transport = new StreamableHTTPServerTransport({
+  // The SDK uses undefined to disable sessions. Its current declaration omits
+  // undefined from this optional property, so isolate the compatibility cast here.
+  const transportOptions = {
     sessionIdGenerator: undefined
-  });
+  } as unknown as ConstructorParameters<typeof StreamableHTTPServerTransport>[0];
+  const transport = new StreamableHTTPServerTransport(transportOptions);
 
   try {
     await server.connect(transport);
