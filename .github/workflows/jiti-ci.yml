@@ -1,0 +1,52 @@
+name: Jiti isolated CI
+
+on:
+  push:
+    branches:
+      - feature/jiti-chatgpt-core
+    paths:
+      - "jiti/**"
+      - ".github/workflows/jiti-ci.yml"
+  pull_request:
+    branches:
+      - feature/jiti-chatgpt-core
+    paths:
+      - "jiti/**"
+      - ".github/workflows/jiti-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mcp-gateway:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: jiti/mcp-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Type-check
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+      - name: Assemble isolated Jiti debug APK
+        run: gradle -p jiti/android :app:assembleDebug
