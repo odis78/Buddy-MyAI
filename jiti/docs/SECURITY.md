@@ -31,3 +31,9 @@ A production APK update must preserve the installed package ID and signing certi
 ## Incident behavior
 
 On authentication failure, tunnel loss, permission revocation or policy uncertainty: fail closed, stop affected work, preserve diagnostic metadata and report a clear status.
+
+## MCP dependency and input limits
+
+- Pin the MCP TypeScript SDK to a release containing the 2026 HTTP transport and validation fixes (currently 1.32.2 or newer in the 1.x line).
+- The gateway rejects request bodies over 64 KiB and applies a second structural budget before the MCP SDK: maximum depth 16, 2,048 total JSON nodes, 128 object keys, 64 array items and 16 KiB per string.
+- The upstream Zod 3 dependency line has a separate high-severity oversized-collection advisory with no patched 3.x release. Do not expose this gateway to untrusted networks or declare it production-ready until the dependency tree is verified against a patched upstream release. The structural budget is defense-in-depth, not a substitute for dependency remediation.
