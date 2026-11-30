@@ -183,11 +183,14 @@ test("gateway refuses non-loopback bind addresses", async () => {
     stdio: ["ignore", "ignore", "pipe"]
   });
   const exitCode = await new Promise((resolve) => {
-    child.once("exit", (code) => resolve(code));
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       child.kill("SIGKILL");
       resolve(null);
     }, 3_000);
+    child.once("exit", (code) => {
+      clearTimeout(timer);
+      resolve(code);
+    });
   });
   assert.equal(exitCode, 1);
 });
