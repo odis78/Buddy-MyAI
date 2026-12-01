@@ -4,6 +4,10 @@
 
 Buddy's phone tools (read the screen, tap, type, scroll, open apps, screenshots, notifications, the background browser…) are an MCP server inside the Buddy app on your Android phone. This bridge speaks MCP over stdio and passes every request on to Buddy, for any MCP client that starts servers as a command. It has no dependencies (Node 18+).
 
+### Using GT (the Buddy-MyAI fork)
+
+GT keeps its phone MCP endpoint isolated on port `8766` (the original Buddy app uses `8765`). For a GT phone, set `BUDDY_URL` explicitly to `http://<phone's Tailscale address>:8766` in the computer setup above. On the phone itself, use `http://127.0.0.1:8766/mcp`. Do not change the default port below: it remains `8765` for the original Buddy app.
+
 ## From a computer (over Tailscale)
 
 With the phone and the computer on the same tailnet, switch on **Settings → Phone tools in your own sessions → Phone tools on Tailscale** in Buddy. It shows the phone's address. Then:
