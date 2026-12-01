@@ -30,7 +30,7 @@ Retain the original Buddy capabilities unless an audit proves a specific feature
 - Voice input/output, notification rules, background work, sub-agents, SSH/remote features where supported.
 - Onboarding, permissions guidance, settings, themes, localization, and update flow.
 
-Branding should become GT in user-visible names, icons, labels, and documentation. Package ID and signing continuity must be decided before the first installable migration build: changing either can prevent in-place updates and may create a second app installation. Do not silently change them.
+Branding should become GT in user-visible names, icons, labels, and documentation. The package identity decision for this isolated product branch is already made: release `app.buddy.myai.gt`; CI debug/test build `app.buddy.myai.gt.test`. This intentionally installs as a separate app and does not update the original Buddy package or protected Test220/Test224/Test225 builds. The release signing key and continuity are still unverified; do not claim update compatibility or publish an installable release until the same release key is confirmed. CI's automatically generated debug signature is not proof of stable signing continuity between workflow runs.
 
 ## ChatGPT integration: separate the two paths
 
@@ -43,7 +43,7 @@ The two paths may share the same guarded phone-tool implementation, but must not
 ## Tunnel and port architecture
 
 - Preserve the original local MCP listener's loopback-only security boundary.
-- Allocate and reserve GT-owned ports through a single allocator; do not assume old ports are free.
+- Historical port allocation is confirmed and must be preserved unless a measured conflict requires a new migration: original Buddy local MCP uses `127.0.0.1:8765`; Buddy-MyAI/GT local MCP uses `127.0.0.1:8766`. `linux/buddy-run` and `linux/codex-remote` must use the GT `8766` endpoint. The external `mcp-bridge` package retains `8765` as its default for original Buddy; its documentation now explicitly tells GT users to set `BUDDY_URL` to port `8766`. The previous `EADDRINUSE` incident was caused by both applications using `8765`; moving the fork to `8766` was the tested design correction. Do not move GT to `18768`/`18769` based on guesswork: those ports have not been established as free local MCP ports. Keep this reservation explicit and check socket ownership before future port changes.
 - Give GT its own config directory, credential files, PID/state directory, health endpoints, logs, and supervisor.
 - Bind admin/health interfaces to loopback only.
 - Never expose arbitrary shell, ADB, SSH, or unrestricted command execution through a public tunnel.
