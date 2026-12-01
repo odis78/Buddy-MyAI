@@ -440,7 +440,7 @@ final class McpServer {
                     JSONObject result = new JSONObject()
                             .put("protocolVersion", params.optString("protocolVersion", DEFAULT_PROTOCOL))
                             .put("capabilities", new JSONObject().put("tools", tools))
-                            .put("serverInfo", new JSONObject().put("name", "buddy-phone").put("version", BuildInfo.VERSION))
+                            .put("serverInfo", new JSONObject().put("name", "gt-phone").put("version", BuildInfo.VERSION))
                             .put("instructions", INSTRUCTIONS);
                     return res.put("result", result);
                 }
