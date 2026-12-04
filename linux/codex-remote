@@ -2,33 +2,72 @@
 # Run by the Buddy app inside its built-in Linux (Settings > Remote Control > Codex session): Codex's app-server with
 # remote control, so Codex here can be used from the ChatGPT app (Codex) on this phone or on a computer. Codex keeps
 # its own settings (each chat's permission is picked in ChatGPT); Buddy only adds the phone tools.
-#   codex-remote <token>
+#   codex-remote <token> [phone-mcp-port]
 # Once the server answers, it prints BUDDY_READY, then takes the app's commands on stdin, one per line:
 #   pair    prints "BUDDY_PAIR <json>" (a short-lived pairing code) or "BUDDY_PAIR_ERROR <message>"
 # Pairing runs here because it has to: the server's socket path is too long for Android, so proot moves the socket
 # somewhere only this proot knows (`codex remote-control pair` in Buddy's terminal can't reach it).
 export BUDDY_TOKEN=${1:-}
+MCP_PORT=${2:-8766}
+case "$MCP_PORT" in
+  ''|*[!0-9]*) echo "BUDDY_START_ERROR invalid-mcp-port" >&2; exit 2 ;;
+esac
+if [ "$MCP_PORT" -lt 1 ] || [ "$MCP_PORT" -gt 65535 ]; then
+  echo "BUDDY_START_ERROR invalid-mcp-port" >&2
+  exit 2
+fi
 export PATH=/root/.local/bin:/root/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+wait_for_codex_ready() {
+  server_pid=$1
+  timeout=${BUDDY_READY_TIMEOUT_SECONDS:-90}
+  retry_delay=${BUDDY_READY_RETRY_SECONDS:-1}
+  attempt=0
+  while [ "$attempt" -lt "$timeout" ]; do
+    if ! kill -0 "$server_pid" 2>/dev/null; then
+      echo "BUDDY_START_ERROR app-server-exited"
+      return 1
+    fi
+    if codex app-server proxy </dev/null >/dev/null 2>&1; then
+      return 0
+    fi
+    attempt=$((attempt + 1))
+    [ "$attempt" -ge "$timeout" ] || sleep "$retry_delay"
+  done
+  if ! kill -0 "$server_pid" 2>/dev/null; then
+    echo "BUDDY_START_ERROR app-server-exited"
+  else
+    echo "BUDDY_START_ERROR readiness-timeout"
+  fi
+  return 1
+}
+
+# A narrow entry point for deterministic shell tests. It does not start or stop any real process.
+if [ "${BUDDY_CODEX_REMOTE_TEST:-}" = readiness ]; then
+  if wait_for_codex_ready "${BUDDY_TEST_SERVER_PID:-$}"; then
+    echo BUDDY_READY
+    exit 0
+  fi
+  exit 1
+fi
 # status changes ("remote control handle status changed ... next_status=Connected") for the app's status line
 export RUST_LOG=warn,codex_app_server_transport::transport::remote_control=info NO_COLOR=1
 # one started by hand would hold the control socket and the same pairing
 pkill -f '[b]in/codex app-server --remote-control' 2>/dev/null && sleep 2
 mkdir -p /root/remote-codex && cd /root/remote-codex || exit 1
 codex app-server --remote-control --listen unix:// \
-  -c 'mcp_servers.phone.url="http://127.0.0.1:8766/mcp"' \
+  -c "mcp_servers.phone.url=\"http://127.0.0.1:${MCP_PORT}/mcp\"" \
   -c 'mcp_servers.phone.bearer_token_env_var="BUDDY_TOKEN"' \
   -c 'mcp_servers.phone.tool_timeout_sec=600' </dev/null &
 server=$!
 # the server stopping ends this script too, so the app sees it and starts it again
 ( while kill -0 $server 2>/dev/null; do sleep 3; done; kill $$ 2>/dev/null ) &
 
-i=0
-until codex app-server proxy </dev/null >/dev/null 2>&1; do
-  kill -0 $server 2>/dev/null || exit 1
-  i=$((i + 1))
-  [ $i -ge 90 ] && break
-  sleep 1
-done
+if ! wait_for_codex_ready "$server"; then
+  kill "$server" 2>/dev/null
+  wait "$server" 2>/dev/null
+  exit 1
+fi
 echo BUDDY_READY
 
 while IFS= read -r cmd; do
