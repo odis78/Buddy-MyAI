@@ -102,7 +102,9 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         super.onServiceConnected();
         Log.i(TAG, "SERVICE_CONNECTED_BEGIN package=" + getPackageName());
         instance = this;
-        Log.i(TAG, "SERVICE_INIT_STAGE theme");
+        String stage = "theme";
+        try {
+        Log.i(TAG, "SERVICE_INIT_STAGE " + stage);
         Theme.load(this);
         orientation = getResources().getConfiguration().orientation;
         Models.set("claude", Prefs.claudeModels(this));
@@ -111,7 +113,8 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         Models.set("opencode", Prefs.opencodeModels(this));
         Models.set("agy", Prefs.agyModels(this));
         Models.set("grok", Prefs.grokModels(this));
-        Log.i(TAG, "SERVICE_INIT_STAGE models");
+        stage = "models";
+        Log.i(TAG, "SERVICE_INIT_STAGE " + stage);
         new Thread(() -> Attachments.cleanup(this), "buddy-attachments-cleanup").start();
         new Thread(() -> { // API key services: the key saved per agent by earlier builds, then fresh model lists
             Providers.migrate(this);
@@ -121,7 +124,8 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
             McpServers.rewrite(this);
             Providers.refresh(this);
         }, "providers").start();
-        Log.i(TAG, "SERVICE_INIT_STAGE tools-and-ui");
+        stage = "tools-and-ui";
+        Log.i(TAG, "SERVICE_INIT_STAGE " + stage);
         tools = new Tools(this);
         autoPause = new AutoPause(this);
         marks = new Marks(this);
@@ -129,13 +133,16 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         control = new ControlIndicator(this);
         ChatHub.get(this).addListener(workNotice);
         workNotice.update(); // (clears one left by a process that was killed mid-run)
-        Log.i(TAG, "SERVICE_INIT_STAGE bubble-show");
+        stage = "bubble-show";
+        Log.i(TAG, "SERVICE_INIT_STAGE " + stage);
         bubble.show();
-        Log.i(TAG, "SERVICE_INIT_STAGE mcp-server");
+        stage = "mcp-server";
+        Log.i(TAG, "SERVICE_INIT_STAGE " + stage);
         McpServer.load(this); // the tokens of runs that outlived an earlier process of Buddy's
         server = new McpServer(Prefs.token(this), this);
         server.start();
-        Log.i(TAG, "SERVICE_INIT_STAGE receivers-and-scheduling");
+        stage = "receivers-and-scheduling";
+        Log.i(TAG, "SERVICE_INIT_STAGE " + stage);
 
         // Hide the bubble on the lock screen.
         IntentFilter f = new IntentFilter();
@@ -167,6 +174,11 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
                 }
             }
         }, 8000);
+        } catch (RuntimeException e) {
+            Log.e(TAG, "SERVICE_INIT_FAILED stage=" + stage, e);
+            instance = null;
+            throw e;
+        }
     }
 
     private final BroadcastReceiver lockReceiver = new BroadcastReceiver() {
@@ -325,6 +337,12 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
             }
         }
         return launchers.contains(pkg);
+    }
+
+    @Override
+    public boolean onUnbind(Intent intent) {
+        Log.w(TAG, "SERVICE_UNBIND");
+        return super.onUnbind(intent);
     }
 
     @Override
