@@ -2,6 +2,7 @@
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)
 TMP=$(mktemp -d)
+test_pid=$
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/bin"
 cat >"$TMP/bin/codex" <<'FAKE'
@@ -15,6 +16,7 @@ FAKE
 chmod +x "$TMP/bin/codex"
 run_probe() {
   BUDDY_CODEX_REMOTE_TEST=readiness \
+  BUDDY_TEST_SERVER_PID="$test_pid" \
   BUDDY_READY_TIMEOUT_SECONDS=2 \
   BUDDY_READY_RETRY_SECONDS=0 \
   BUDDY_TEST_PATH="$TMP/bin" \
