@@ -44,7 +44,10 @@ wait_for_codex_ready() {
 
 # A narrow entry point for deterministic shell tests. It does not start or stop any real process.
 if [ "${BUDDY_CODEX_REMOTE_TEST:-}" = readiness ]; then
-  if wait_for_codex_ready "${BUDDY_TEST_SERVER_PID:-$}"; then
+  if [ -n "${BUDDY_TEST_PATH:-}" ]; then PATH="${BUDDY_TEST_PATH}:$PATH"; export PATH; fi
+  test_server_pid=$
+  [ -n "${BUDDY_TEST_SERVER_PID:-}" ] && test_server_pid=$BUDDY_TEST_SERVER_PID
+  if wait_for_codex_ready "$test_server_pid"; then
     echo BUDDY_READY
     exit 0
   fi
