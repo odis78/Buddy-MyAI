@@ -9,6 +9,7 @@ import android.content.IntentFilter;
 import android.graphics.Rect;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityWindowInfo;
 
@@ -25,6 +26,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * and performs the screen actions the agent (Claude Code, Codex, OpenCode, Antigravity or Grok) asks for.
  */
 public class BuddyService extends AccessibilityService implements McpServer.Handler {
+    private static final String TAG = "BuddyService";
     private static volatile BuddyService instance;
 
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -98,7 +100,9 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
+        Log.i(TAG, "SERVICE_CONNECTED_BEGIN package=" + getPackageName());
         instance = this;
+        Log.i(TAG, "SERVICE_INIT_STAGE theme");
         Theme.load(this);
         orientation = getResources().getConfiguration().orientation;
         Models.set("claude", Prefs.claudeModels(this));
@@ -107,7 +111,8 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         Models.set("opencode", Prefs.opencodeModels(this));
         Models.set("agy", Prefs.agyModels(this));
         Models.set("grok", Prefs.grokModels(this));
-        new Thread(() -> Attachments.cleanup(this)).start();
+        Log.i(TAG, "SERVICE_INIT_STAGE models");
+        new Thread(() -> Attachments.cleanup(this), "buddy-attachments-cleanup").start();
         new Thread(() -> { // API key services: the key saved per agent by earlier builds, then fresh model lists
             Providers.migrate(this);
             Providers.rewrite(this); // fields added by this build, before any run reads them
@@ -116,6 +121,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
             McpServers.rewrite(this);
             Providers.refresh(this);
         }, "providers").start();
+        Log.i(TAG, "SERVICE_INIT_STAGE tools-and-ui");
         tools = new Tools(this);
         autoPause = new AutoPause(this);
         marks = new Marks(this);
@@ -123,10 +129,13 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         control = new ControlIndicator(this);
         ChatHub.get(this).addListener(workNotice);
         workNotice.update(); // (clears one left by a process that was killed mid-run)
+        Log.i(TAG, "SERVICE_INIT_STAGE bubble-show");
         bubble.show();
+        Log.i(TAG, "SERVICE_INIT_STAGE mcp-server");
         McpServer.load(this); // the tokens of runs that outlived an earlier process of Buddy's
         server = new McpServer(Prefs.token(this), this);
         server.start();
+        Log.i(TAG, "SERVICE_INIT_STAGE receivers-and-scheduling");
 
         // Hide the bubble on the lock screen.
         IntentFilter f = new IntentFilter();
@@ -148,6 +157,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         main.postDelayed(() -> CodexRemote.ensure(this), 4000);
         main.postDelayed(updateCheck, 20_000);
         Schedules.serviceStarted(this); // scheduled tasks' alarms, again after an update or a restart
+        Log.i(TAG, "SERVICE_CONNECTED_COMPLETE");
         // the helper's answer refreshes Codex's model list
         main.postDelayed(() -> {
             if (Linux.installed(this)) {
@@ -319,10 +329,12 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
 
     @Override
     public void onInterrupt() {
+        Log.w(TAG, "SERVICE_INTERRUPT");
     }
 
     @Override
     public void onDestroy() {
+        Log.i(TAG, "SERVICE_DESTROY_BEGIN");
         try {
             unregisterReceiver(lockReceiver);
             unregisterReceiver(cardReceiver);
