@@ -354,6 +354,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         if (bubble != null) bubble.remove();
         if (control != null) control.end();
         instance = null;
+        Log.i(TAG, "SERVICE_DESTROY_COMPLETE");
         super.onDestroy();
     }
 
