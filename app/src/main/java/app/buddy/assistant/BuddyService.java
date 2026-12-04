@@ -117,12 +117,16 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         Log.i(TAG, "SERVICE_INIT_STAGE " + stage);
         new Thread(() -> Attachments.cleanup(this), "buddy-attachments-cleanup").start();
         new Thread(() -> { // API key services: the key saved per agent by earlier builds, then fresh model lists
-            Providers.migrate(this);
-            Providers.rewrite(this); // fields added by this build, before any run reads them
-            OnPhone.sync(this); // models on this phone as this build lists them (a context size changed)
-            OnPhone.killOrphans(); // an engine left by Buddy's earlier process holds GBs
-            McpServers.rewrite(this);
-            Providers.refresh(this);
+            try {
+                Providers.migrate(this);
+                Providers.rewrite(this); // fields added by this build, before any run reads them
+                OnPhone.sync(this); // models on this phone as this build lists them (a context size changed)
+                OnPhone.killOrphans(); // an engine left by Buddy's earlier process holds GBs
+                McpServers.rewrite(this);
+                Providers.refresh(this);
+            } catch (RuntimeException e) {
+                Log.e(TAG, "SERVICE_BACKGROUND_INIT_FAILED stage=providers", e);
+            }
         }, "providers").start();
         stage = "tools-and-ui";
         Log.i(TAG, "SERVICE_INIT_STAGE " + stage);
