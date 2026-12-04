@@ -102,7 +102,7 @@ final class CodexRemote {
         String prev = "", last = ""; // its last two lines, for the error
         try {
             Helper.sync(app);
-            Process p = Linux.builder(app, "/bin/sh", "/root/bin/codex-remote", Prefs.token(app)).start();
+            Process p = Linux.builder(app, "/bin/sh", "/root/bin/codex-remote", Prefs.token(app), Integer.toString(McpServer.PORT)).start();
             synchronized (CodexRemote.class) {
                 starting = false;
                 if (!Prefs.codexRemote(app)) {
