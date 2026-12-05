@@ -870,15 +870,17 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
             LinearLayout cs = row(this);
             cs.setPaddingRelative(dp(this, 16), 0, dp(this, 16), dp(this, 14));
             CodexRemote.State cr = CodexRemote.state;
-            cs.addView(dot(this, cr == CodexRemote.State.ACTIVE ? OK : cr == CodexRemote.State.ERROR ? ERR : ACCENT, 8));
-            TextView cst = monoText(this, cr == CodexRemote.State.ACTIVE ? getString(R.string.setup_codex_active)
-                    : cr == CodexRemote.State.ERROR ? CodexRemote.detail
-                    : getString(cr == CodexRemote.State.STARTING ? R.string.setup_remote_starting : R.string.setup_remote_stopped),
+            cs.addView(dot(this, cr == CodexRemote.State.CONNECTED ? OK : cr == CodexRemote.State.ERROR ? ERR : ACCENT, 8));
+            int codexStatus = cr == CodexRemote.State.CONNECTED ? R.string.setup_codex_connected
+                    : cr == CodexRemote.State.LOCAL_READY ? R.string.setup_codex_local_ready
+                    : cr == CodexRemote.State.ERROR ? 0
+                    : cr == CodexRemote.State.STARTING ? R.string.setup_remote_starting : R.string.setup_remote_stopped;
+            TextView cst = monoText(this, cr == CodexRemote.State.ERROR ? CodexRemote.detail : getString(codexStatus),
                     12, cr == CodexRemote.State.ERROR ? ERR : MUTED);
             cst.setPaddingRelative(dp(this, 8), 0, 0, 0);
             cs.addView(cst, weight1());
             rcc.addView(cs, full());
-            if (cr == CodexRemote.State.ACTIVE) {
+            if (CodexRemoteState.canPair(cr)) {
                 Button pairBtn = button(this, getString(R.string.setup_codex_pair), false);
                 pairBtn.setOnClickListener(v -> codexPairSheet());
                 LinearLayout.LayoutParams pbp = wrap();
