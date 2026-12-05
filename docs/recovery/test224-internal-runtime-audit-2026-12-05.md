@@ -54,3 +54,33 @@ This is useful reusable work, but it is not safe to copy wholesale into Test224.
 - No runtime source files copied or modified in this recovery branch yet.
 - No APK assembled from this recovery branch.
 - No phone, Termux, REA, or tunnel state changed.
+
+
+## Follow-up audit: Codex Remote Control state semantics
+
+Date: 2026-12-05 (follow-up)
+
+### Confirmed source behavior
+
+Inspected `CodexRemote.java` and `linux/codex-remote` at this branch head.
+
+- `CodexRemote.run()` changes the app state to `ACTIVE` on either `BUDDY_READY` **or** a log line containing `next_status=Connected`.
+- The shell helper prints `BUDDY_READY` when `codex app-server proxy </dev/null` exits successfully.
+- The current readiness test stubs the `codex` executable and treats exit code 0 as success. It verifies timeout, process exit, port validation, and port wiring, but it does not exercise a JSON-RPC initialize exchange, remote pairing, or a successful phone-tool call.
+- Consequently, the current signal proves only that the local proxy command returned success. It does not independently prove a fully established Remote Control session or working MCP tool delivery.
+- `next_status=Connected` is a stronger signal for the remote-control transport, but it is a separate lifecycle event and must not be conflated with local app-server startup.
+
+### Why no speculative state patch was applied
+
+The existing `pair()` method currently requires `state == ACTIVE`. Simply changing `BUDDY_READY` to `STARTING` would prevent the pairing-code request from being issued and could create a startup deadlock. A correct fix needs an explicit state model that separates at least local server readiness, pairing availability, remote-control connection, and MCP tool health, plus a review of every UI consumer of these states.
+
+### Next implementation gate
+
+Before changing state semantics:
+
+1. Trace every `CodexRemote.state` and `CodexRemote.pair()` consumer in the Android UI.
+2. Define backward-compatible state transitions and the exact condition for enabling Pair.
+3. Add protocol-level fixtures for successful and failed JSON-RPC initialization, then separate tests for remote pairing and tool delivery.
+4. Keep UI labels honest: local process ready must not be shown as remotely connected.
+
+No app runtime, installed APK, phone setting, Termux process, REA directory, or tunnel was changed during this audit.
