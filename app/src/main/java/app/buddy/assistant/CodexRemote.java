@@ -23,7 +23,7 @@ import java.util.function.BiConsumer;
  * time, which Android hides), so Buddy runs the server itself and restarts it if it stops.
  */
 final class CodexRemote {
-    enum State { OFF, STARTING, ACTIVE, ERROR }
+    enum State { OFF, STARTING, LOCAL_READY, CONNECTED, ERROR }
 
     interface Listener {
         void onCodexRemoteChanged();
@@ -102,7 +102,7 @@ final class CodexRemote {
         String prev = "", last = ""; // its last two lines, for the error
         try {
             Helper.sync(app);
-            Process p = Linux.builder(app, "/bin/sh", "/root/bin/codex-remote", Prefs.token(app)).start();
+            Process p = Linux.builder(app, "/bin/sh", "/root/bin/codex-remote", Prefs.token(app), Integer.toString(McpServer.PORT)).start();
             synchronized (CodexRemote.class) {
                 starting = false;
                 if (!Prefs.codexRemote(app)) {
@@ -123,9 +123,14 @@ final class CodexRemote {
                         paired(line.substring(11), null);
                     } else if (line.startsWith("BUDDY_PAIR_ERROR ")) {
                         paired(null, line.substring(17));
-                    } else if (line.startsWith("BUDDY_READY") || line.contains("next_status=Connected")) {
+                    } else if (line.startsWith("BUDDY_READY")) {
                         quickFails = 0;
-                        if (state != State.ACTIVE) set(State.ACTIVE, "");
+                        set(CodexRemoteState.onLocalReady(state), "");
+                    } else if (line.contains("next_status=Connected")) {
+                        quickFails = 0;
+                        set(CodexRemoteState.onRemoteStatus(state, line), "");
+                    } else if (line.contains("next_status=Disconnected")) {
+                        set(CodexRemoteState.onRemoteStatus(state, line), "");
                     } else {
                         prev = last;
                         last = line;
@@ -163,7 +168,7 @@ final class CodexRemote {
         OutputStream o;
         synchronized (CodexRemote.class) {
             o = commands;
-            if (o == null || state != State.ACTIVE) {
+            if (o == null || !CodexRemoteState.canPair(state)) {
                 main.post(() -> done.accept(null, "not running"));
                 return;
             }

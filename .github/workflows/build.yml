@@ -20,6 +20,8 @@ jobs:
         run: node --test mcp-bridge/sse-response.test.mjs
       - name: Test the helper on recorded agent output
         run: bash linux/test/run.sh
+      - name: Test Codex Remote readiness and MCP port
+        run: sh linux/test/codex-remote-readiness.sh
 
   apk:
     # This isolated runtime candidate is built by autonomous-runtime-audit.yml, which embeds its pinned ARM64 payload.
@@ -45,6 +47,9 @@ jobs:
           ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION" native/build.sh
         env:
           NDK_VERSION: 27.2.12479018
+
+      - name: Run Android unit tests
+        run: ./gradlew --no-daemon testGithubDebugUnitTest
 
       # Release signing is optional: add the BUDDY_KEYSTORE_BASE64 and BUDDY_KEYSTORE_PASSWORD
       # repository secrets to get a signed APK; otherwise the APK is unsigned.
