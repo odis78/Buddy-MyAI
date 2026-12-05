@@ -84,3 +84,16 @@ Before changing state semantics:
 4. Keep UI labels honest: local process ready must not be shown as remotely connected.
 
 No app runtime, installed APK, phone setting, Termux process, REA directory, or tunnel was changed during this audit.
+
+
+### Follow-up: Android UI consumers traced
+
+Inspected `SetupActivity.java`, `Prefs.java`, and `BuddyService.java`.
+
+- The setup screen renders a green status dot and the localized `setup_codex_active` label whenever `CodexRemote.state == ACTIVE`.
+- The same state gates visibility of the Pair button. The pairing sheet then calls `CodexRemote.pair()`, which sends the `pair` command to the helper and waits for `BUDDY_PAIR` output.
+- `BuddyService` schedules `CodexRemote.ensure()` on service startup; the settings toggle also starts/stops the same process.
+- This confirms that `ACTIVE` currently combines two different meanings: local app-server readiness (needed to offer pairing) and a remote-control connection. The UI label can therefore overstate the connection state before pairing has completed.
+- A minimal rename of the status text alone would reduce the misleading signal, but the robust fix should introduce explicit local-ready / pairing / remotely-connected states while keeping Pair available as soon as the local server is ready. This needs coordinated changes to the enum, UI, pair preconditions, and tests.
+
+No production code changed in this follow-up. The audit document is the only file modified on this recovery branch so far.
