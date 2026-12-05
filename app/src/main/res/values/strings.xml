@@ -2437,4 +2437,7 @@
     <string name="runtime_api_key_copied">Saved API key copied to clipboard. Treat the clipboard as sensitive.</string>
     <string name="runtime_tunnel_id_copied">Tunnel ID copied.</string>
     <string name="runtime_test223_active">Test223 is still active on port 18767. Force-stop the Test223 app from Android Settings → Apps → Buddy Test223 before starting Test224. Do not use Test223 Stop runtime: it also stops Termux Bridge and DroidMCP.</string>
+    <!-- Codex Remote Control: local app-server readiness is not the same as a connected remote client. -->
+    <string name="setup_codex_local_ready">local server ready · pair a device</string>
+    <string name="setup_codex_connected">connected · “localhost” in ChatGPT</string>
 </resources>
