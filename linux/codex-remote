@@ -2,12 +2,35 @@
 # Run by the Buddy app inside its built-in Linux (Settings > Remote Control > Codex session): Codex's app-server with
 # remote control, so Codex here can be used from the ChatGPT app (Codex) on this phone or on a computer. Codex keeps
 # its own settings (each chat's permission is picked in ChatGPT); Buddy only adds the phone tools.
-#   codex-remote <token> [phone-mcp-port]
+#   codex-remote <private-token-file> [phone-mcp-port]
 # Once the server answers, it prints BUDDY_READY, then takes the app's commands on stdin, one per line:
 #   pair    prints "BUDDY_PAIR <json>" (a short-lived pairing code) or "BUDDY_PAIR_ERROR <message>"
 # Pairing runs here because it has to: the server's socket path is too long for Android, so proot moves the socket
 # somewhere only this proot knows (`codex remote-control pair` in Buddy's terminal can't reach it).
-export BUDDY_TOKEN=${1:-}
+TOKEN_FILE=${1:-}
+case "$TOKEN_FILE" in
+  /root/.cache/buddy/codex-token-*) ;;
+  *)
+    if [ -z "${BUDDY_CODEX_REMOTE_TEST:-}" ]; then
+      echo "BUDDY_START_ERROR invalid-token-file" >&2
+      exit 2
+    fi ;;
+esac
+if [ -z "$TOKEN_FILE" ] || [ ! -f "$TOKEN_FILE" ]; then
+  echo "BUDDY_START_ERROR missing-token-file" >&2
+  exit 2
+fi
+BUDDY_TOKEN=$(cat "$TOKEN_FILE" 2>/dev/null) || {
+  rm -f "$TOKEN_FILE"
+  echo "BUDDY_START_ERROR unreadable-token-file" >&2
+  exit 2
+}
+rm -f "$TOKEN_FILE"
+if [ -z "$BUDDY_TOKEN" ]; then
+  echo "BUDDY_START_ERROR empty-token" >&2
+  exit 2
+fi
+export BUDDY_TOKEN
 MCP_PORT=${2:-8766}
 case "$MCP_PORT" in
   ''|*[!0-9]*) echo "BUDDY_START_ERROR invalid-mcp-port" >&2; exit 2 ;;
