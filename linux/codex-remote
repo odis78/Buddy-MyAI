@@ -73,13 +73,12 @@ NODE
 wait_for_phone_mcp_ready() {
   timeout=${BUDDY_MCP_READY_TIMEOUT_SECONDS:-90}
   retry_delay=${BUDDY_MCP_READY_RETRY_SECONDS:-1}
-  attempt=0
-  while [ "$attempt" -lt "$timeout" ]; do
+  started_at=$(date +%s)
+  while [ "$(( $(date +%s) - started_at ))" -lt "$timeout" ]; do
     if phone_mcp_probe; then
       return 0
     fi
-    attempt=$((attempt + 1))
-    [ "$attempt" -ge "$timeout" ] || sleep "$retry_delay"
+    [ "$(( $(date +%s) - started_at ))" -ge "$timeout" ] || sleep "$retry_delay"
   done
   echo "BUDDY_START_ERROR phone-mcp-readiness-timeout"
   return 1
