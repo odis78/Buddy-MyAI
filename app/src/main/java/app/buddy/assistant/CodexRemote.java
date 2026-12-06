@@ -122,7 +122,7 @@ final class CodexRemote {
                 tokenFile.delete();
                 throw new IOException("Cannot secure private Codex token file", e);
             }
-            Process p = Linux.builder(app, "/bin/sh", "/root/bin/codex-remote", tokenFile.getAbsolutePath(), Integer.toString(McpServer.PORT)).start();
+            Process p = Linux.builder(app, "/bin/sh", "/root/bin/codex-remote", "/root/.cache/buddy/" + tokenFile.getName(), Integer.toString(McpServer.PORT)).start();
             synchronized (CodexRemote.class) {
                 starting = false;
                 if (!Prefs.codexRemote(app)) {
