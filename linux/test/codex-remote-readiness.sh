@@ -29,7 +29,9 @@ run_probe() {
   BUDDY_READY_RETRY_SECONDS=0 \
   BUDDY_TEST_PATH="$TMP/bin" \
   sh "$ROOT/linux/codex-remote" "$token_file" 18768
+  status=$?
   [ ! -e "$token_file" ] || { echo "FAIL token file not removed"; return 1; }
+  return "$status"
 }
 out=$(FAKE_PROXY_READY=1 run_probe)
 [ "$out" = BUDDY_READY ] || { echo "FAIL app-server readiness success: $out"; exit 1; }
@@ -105,7 +107,9 @@ mcp_probe() {
   BUDDY_MCP_READY_TIMEOUT_SECONDS=2 \
   BUDDY_MCP_READY_RETRY_SECONDS=0 \
   sh "$ROOT/linux/codex-remote" "$token_file" 18768
+  status=$?
   [ ! -e "$token_file" ] || { echo "FAIL MCP token file not removed"; return 1; }
+  return "$status"
 }
 out=$(mcp_probe test-token)
 [ "$out" = BUDDY_MCP_READY ] || { kill "$mock_pid" 2>/dev/null || true; echo "FAIL MCP handshake: $out"; exit 1; }
