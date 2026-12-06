@@ -21,12 +21,15 @@ FAKE
 chmod +x "$TMP/bin/codex"
 
 run_probe() {
+  token_file=$(mktemp "$TMP/codex-token.XXXXXX")
+  printf '%s' test-token > "$token_file"
   BUDDY_CODEX_REMOTE_TEST=readiness \
   BUDDY_TEST_SERVER_PID="$test_pid" \
   BUDDY_READY_TIMEOUT_SECONDS=2 \
   BUDDY_READY_RETRY_SECONDS=0 \
   BUDDY_TEST_PATH="$TMP/bin" \
-  sh "$ROOT/linux/codex-remote" test-token 18768
+  sh "$ROOT/linux/codex-remote" "$token_file" 18768
+  [ ! -e "$token_file" ] || { echo "FAIL token file not removed"; return 1; }
 }
 out=$(FAKE_PROXY_READY=1 run_probe)
 [ "$out" = BUDDY_READY ] || { echo "FAIL app-server readiness success: $out"; exit 1; }
@@ -96,10 +99,13 @@ MOCK
 mock_pid=$!
 sleep 0.2
 mcp_probe() {
+  token_file=$(mktemp "$TMP/codex-token.XXXXXX")
+  printf '%s' "$1" > "$token_file"
   BUDDY_CODEX_REMOTE_TEST=mcp-readiness \
   BUDDY_MCP_READY_TIMEOUT_SECONDS=2 \
   BUDDY_MCP_READY_RETRY_SECONDS=0 \
-  sh "$ROOT/linux/codex-remote" "$1" 18768
+  sh "$ROOT/linux/codex-remote" "$token_file" 18768
+  [ ! -e "$token_file" ] || { echo "FAIL MCP token file not removed"; return 1; }
 }
 out=$(mcp_probe test-token)
 [ "$out" = BUDDY_MCP_READY ] || { kill "$mock_pid" 2>/dev/null || true; echo "FAIL MCP handshake: $out"; exit 1; }
@@ -118,7 +124,9 @@ kill "$mock_pid" 2>/dev/null || true
 mock_pid=
 echo "ok   MCP authorization failure blocks startup"
 
-if BUDDY_CODEX_REMOTE_TEST=readiness sh "$ROOT/linux/codex-remote" token not-a-port >/dev/null 2>&1; then
+bad_token_file=$(mktemp "$TMP/codex-token.XXXXXX")
+printf '%s' test-token > "$bad_token_file"
+if BUDDY_CODEX_REMOTE_TEST=readiness sh "$ROOT/linux/codex-remote" "$bad_token_file" not-a-port >/dev/null 2>&1; then
   echo "FAIL invalid port accepted"
   exit 1
 fi
@@ -130,5 +138,8 @@ grep -Fq 'method: "initialize"' "$ROOT/linux/codex-remote"
 grep -Fq 'method: "tools/list"' "$ROOT/linux/codex-remote"
 grep -Fq 'mcp-protocol-version' "$ROOT/linux/codex-remote"
 grep -Fq 'names.includes("read_screen")' "$ROOT/linux/codex-remote"
+! grep -Fq 'export BUDDY_TOKEN=${1:-}' "$ROOT/linux/codex-remote"
+grep -Fq 'BUDDY_TOKEN=$(cat "$TOKEN_FILE")' "$ROOT/linux/codex-remote"
 echo "ok   MCP probe requires protocol initialization and phone tools"
-echo "7 checks, 0 failed"
+echo "ok   Codex token is read from a one-time private file, not argv"
+echo "8 checks, 0 failed"
