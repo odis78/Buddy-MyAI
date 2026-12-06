@@ -31,10 +31,12 @@ const headers = {
   "content-type": "application/json",
   "accept": "application/json, text/event-stream"
 };
-async function rpc(payload, expectedStatus = 200) {
+async function rpc(payload, expectedStatus = 200, protocolVersion = null) {
+  const requestHeaders = { ...headers };
+  if (protocolVersion) requestHeaders["mcp-protocol-version"] = protocolVersion;
   const response = await fetch(url, {
     method: "POST",
-    headers,
+    headers: requestHeaders,
     body: JSON.stringify(payload),
     signal: AbortSignal.timeout(2500)
   });
@@ -55,8 +57,8 @@ try {
     }
   });
   if (initialized?.result?.serverInfo?.name !== "buddy-phone") throw new Error("unexpected MCP server");
-  await rpc({ jsonrpc: "2.0", method: "notifications/initialized" }, 202);
-  const listing = await rpc({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+  await rpc({ jsonrpc: "2.0", method: "notifications/initialized" }, 202, "2025-06-18");
+  const listing = await rpc({ jsonrpc: "2.0", id: 2, method: "tools/list" }, 200, "2025-06-18");
   const names = (listing?.result?.tools || []).map(tool => tool.name);
   if (!names.includes("read_screen") || names.length < 1) throw new Error("phone tools unavailable");
   process.exit(0);
