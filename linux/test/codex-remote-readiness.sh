@@ -49,9 +49,11 @@ echo "ok   app-server readiness timeout"
 (sleep 0.1) &
 dead_pid=$!
 wait "$dead_pid"
+dead_token_file=$(mktemp "$TMP/codex-token.XXXXXX")
+printf '%s' test-token > "$dead_token_file"
 if out=$(BUDDY_CODEX_REMOTE_TEST=readiness BUDDY_TEST_SERVER_PID="$dead_pid" \
   BUDDY_READY_TIMEOUT_SECONDS=2 BUDDY_TEST_PATH="$TMP/bin" \
-  sh "$ROOT/linux/codex-remote" test-token 18768 2>&1); then
+  sh "$ROOT/linux/codex-remote" "$dead_token_file" 18768 2>&1); then
   echo "FAIL exited app-server unexpectedly succeeded: $out"
   exit 1
 fi
