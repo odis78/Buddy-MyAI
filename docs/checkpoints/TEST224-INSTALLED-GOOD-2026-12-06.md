@@ -8,7 +8,7 @@
 - Device baseline: Infinix NOTE 30 Pro (X678B), Android 14.
 - Repository: `odis78/Buddy-MyAI`
 - Source anchor commit: `8de6185c8d1cfa602aeb276059e4d16d765fbb0a`
-- Immutable recovery branch: `checkpoint/test224-installed-known-good-20261206`
+- Dedicated recovery branch: `checkpoint/test224-installed-known-good-20261206`
 
 ## Preservation rules
 
