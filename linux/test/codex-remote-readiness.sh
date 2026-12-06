@@ -13,11 +13,7 @@ if [ "$1" = app-server ] && [ "$2" = proxy ]; then
 fi
 exit 0
 FAKE
-cat >"$TMP/bin/node" <<'FAKE'
-#!/bin/sh
-[ "${FAKE_MCP_READY:-0}" = 1 ]
-FAKE
-chmod +x "$TMP/bin/codex" "$TMP/bin/node"
+chmod +x "$TMP/bin/codex"
 
 run_probe() {
   BUDDY_CODEX_REMOTE_TEST=readiness \
@@ -54,26 +50,62 @@ printf '%s\n' "$out" | grep -q '^BUDDY_START_ERROR app-server-exited$' || {
 }
 echo "ok   app-server exit detection"
 
+# Exercise the real embedded Node probe against a local mock of Buddy's Streamable HTTP endpoint.
+node - 18768 <<'MOCK' &
+const http = require("node:http");
+const server = http.createServer((req, res) => {
+  let body = "";
+  req.setEncoding("utf8");
+  req.on("data", chunk => body += chunk);
+  req.on("end", () => {
+    if (req.headers.authorization !== "Bearer test-token") {
+      res.writeHead(401).end();
+      return;
+    }
+    let rpc;
+    try { rpc = JSON.parse(body); } catch (_) { res.writeHead(400).end(); return; }
+    if (rpc.method === "notifications/initialized") {
+      res.writeHead(202).end();
+    } else if (rpc.method === "initialize") {
+      res.writeHead(200, {"content-type":"application/json"}).end(JSON.stringify({
+        jsonrpc:"2.0", id:rpc.id,
+        result:{serverInfo:{name:"buddy-phone",version:"test"},protocolVersion:"2025-06-18"}
+      }));
+    } else if (rpc.method === "tools/list") {
+      res.writeHead(200, {"content-type":"application/json"}).end(JSON.stringify({
+        jsonrpc:"2.0", id:rpc.id, result:{tools:[{name:"read_screen"}]}
+      }));
+    } else {
+      res.writeHead(404).end();
+    }
+  });
+});
+server.listen(Number(process.argv[2]), "127.0.0.1");
+MOCK
+mock_pid=$!
+sleep 0.2
 mcp_probe() {
   BUDDY_CODEX_REMOTE_TEST=mcp-readiness \
   BUDDY_MCP_READY_TIMEOUT_SECONDS=2 \
   BUDDY_MCP_READY_RETRY_SECONDS=0 \
-  BUDDY_TEST_PATH="$TMP/bin" \
-  BUDDY_TOKEN=test-token \
+  BUDDY_TOKEN="$1" \
   sh "$ROOT/linux/codex-remote" test-token 18768
 }
-out=$(FAKE_MCP_READY=1 mcp_probe)
-[ "$out" = BUDDY_MCP_READY ] || { echo "FAIL MCP probe success: $out"; exit 1; }
-echo "ok   Phone MCP readiness success"
+out=$(mcp_probe test-token)
+[ "$out" = BUDDY_MCP_READY ] || { kill "$mock_pid" 2>/dev/null || true; echo "FAIL MCP handshake: $out"; exit 1; }
+echo "ok   authenticated MCP initialize and tools/list"
 
-if out=$(FAKE_MCP_READY=0 mcp_probe 2>&1); then
-  echo "FAIL unavailable MCP unexpectedly succeeded: $out"
+if out=$(mcp_probe wrong-token 2>&1); then
+  kill "$mock_pid" 2>/dev/null || true
+  echo "FAIL unauthorized MCP unexpectedly succeeded: $out"
   exit 1
 fi
 printf '%s\n' "$out" | grep -q '^BUDDY_START_ERROR phone-mcp-readiness-timeout$' || {
-  echo "FAIL MCP timeout returned: $out"; exit 1;
+  kill "$mock_pid" 2>/dev/null || true
+  echo "FAIL MCP auth failure returned: $out"; exit 1;
 }
-echo "ok   Phone MCP readiness timeout"
+kill "$mock_pid" 2>/dev/null || true
+echo "ok   MCP authorization failure blocks startup"
 
 if BUDDY_CODEX_REMOTE_TEST=readiness sh "$ROOT/linux/codex-remote" token not-a-port >/dev/null 2>&1; then
   echo "FAIL invalid port accepted"
@@ -86,5 +118,5 @@ grep -Fq '127.0.0.1:${MCP_PORT}/mcp' "$ROOT/linux/codex-remote"
 grep -Fq 'method: "initialize"' "$ROOT/linux/codex-remote"
 grep -Fq 'method: "tools/list"' "$ROOT/linux/codex-remote"
 grep -Fq 'names.includes("read_screen")' "$ROOT/linux/codex-remote"
-echo "ok   authenticated MCP initialize and tool discovery are required"
+echo "ok   MCP probe requires protocol initialization and phone tools"
 echo "7 checks, 0 failed"
