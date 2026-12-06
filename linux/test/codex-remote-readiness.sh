@@ -36,7 +36,7 @@ if out=$(FAKE_PROXY_READY=0 run_probe 2>&1); then
   echo "FAIL app-server timeout unexpectedly succeeded: $out"
   exit 1
 fi
-printf '%s\n' "$out" | grep -q '^BUDDY_START_ERROR readiness-timeout$' || {
+printf '%s\\n' "$out" | grep -q '^BUDDY_START_ERROR readiness-timeout$' || {
   echo "FAIL app-server timeout returned: $out"; exit 1;
 }
 echo "ok   app-server readiness timeout"
@@ -50,7 +50,7 @@ if out=$(BUDDY_CODEX_REMOTE_TEST=readiness BUDDY_TEST_SERVER_PID="$dead_pid" \
   echo "FAIL exited app-server unexpectedly succeeded: $out"
   exit 1
 fi
-printf '%s\n' "$out" | grep -q '^BUDDY_START_ERROR app-server-exited$' || {
+printf '%s\\n' "$out" | grep -q '^BUDDY_START_ERROR app-server-exited$' || {
   echo "FAIL exited app-server returned: $out"; exit 1;
 }
 echo "ok   app-server exit detection"
@@ -99,8 +99,7 @@ mcp_probe() {
   BUDDY_CODEX_REMOTE_TEST=mcp-readiness \
   BUDDY_MCP_READY_TIMEOUT_SECONDS=2 \
   BUDDY_MCP_READY_RETRY_SECONDS=0 \
-  BUDDY_TOKEN="$1" \
-  sh "$ROOT/linux/codex-remote" test-token 18768
+  sh "$ROOT/linux/codex-remote" "$1" 18768
 }
 out=$(mcp_probe test-token)
 [ "$out" = BUDDY_MCP_READY ] || { kill "$mock_pid" 2>/dev/null || true; echo "FAIL MCP handshake: $out"; exit 1; }
@@ -111,7 +110,7 @@ if out=$(mcp_probe wrong-token 2>&1); then
   echo "FAIL unauthorized MCP unexpectedly succeeded: $out"
   exit 1
 fi
-printf '%s\n' "$out" | grep -q '^BUDDY_START_ERROR phone-mcp-readiness-timeout$' || {
+printf '%s\\n' "$out" | grep -q '^BUDDY_START_ERROR phone-mcp-readiness-timeout$' || {
   kill "$mock_pid" 2>/dev/null || true
   echo "FAIL MCP auth failure returned: $out"; exit 1;
 }
