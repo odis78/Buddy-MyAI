@@ -3,7 +3,12 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)
 TMP=$(mktemp -d)
 test_pid=$(sh -c 'echo "$PPID"')
-trap 'rm -rf "$TMP"' EXIT
+mock_pid=
+cleanup() {
+  [ -z "$mock_pid" ] || kill "$mock_pid" 2>/dev/null || true
+  rm -rf "$TMP"
+}
+trap cleanup EXIT
 mkdir -p "$TMP/bin"
 cat >"$TMP/bin/codex" <<'FAKE'
 #!/bin/sh
@@ -105,6 +110,7 @@ printf '%s\n' "$out" | grep -q '^BUDDY_START_ERROR phone-mcp-readiness-timeout$'
   echo "FAIL MCP auth failure returned: $out"; exit 1;
 }
 kill "$mock_pid" 2>/dev/null || true
+mock_pid=
 echo "ok   MCP authorization failure blocks startup"
 
 if BUDDY_CODEX_REMOTE_TEST=readiness sh "$ROOT/linux/codex-remote" token not-a-port >/dev/null 2>&1; then
