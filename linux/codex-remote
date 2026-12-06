@@ -42,6 +42,7 @@ async function rpc(payload, expectedStatus = 200) {
   if (expectedStatus === 202) return null;
   return response.json();
 }
+async function main() {
 try {
   const initialized = await rpc({
     jsonrpc: "2.0",
@@ -62,6 +63,8 @@ try {
 } catch (_) {
   process.exit(1);
 }
+}
+main();
 NODE
 }
 
