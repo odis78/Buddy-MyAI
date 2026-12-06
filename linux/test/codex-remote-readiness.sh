@@ -69,6 +69,12 @@ const server = http.createServer((req, res) => {
     }
     let rpc;
     try { rpc = JSON.parse(body); } catch (_) { res.writeHead(400).end(); return; }
+    if (rpc.method === "notifications/initialized" || rpc.method === "tools/list") {
+      if (req.headers["mcp-protocol-version"] !== "2025-06-18") {
+        res.writeHead(400).end();
+        return;
+      }
+    }
     if (rpc.method === "notifications/initialized") {
       res.writeHead(202).end();
     } else if (rpc.method === "initialize") {
@@ -123,6 +129,7 @@ grep -Fq '127.0.0.1:${MCP_PORT}/mcp' "$ROOT/linux/codex-remote"
 ! grep -Fq '127.0.0.1:8766/mcp' "$ROOT/linux/codex-remote"
 grep -Fq 'method: "initialize"' "$ROOT/linux/codex-remote"
 grep -Fq 'method: "tools/list"' "$ROOT/linux/codex-remote"
+grep -Fq 'mcp-protocol-version' "$ROOT/linux/codex-remote"
 grep -Fq 'names.includes("read_screen")' "$ROOT/linux/codex-remote"
 echo "ok   MCP probe requires protocol initialization and phone tools"
 echo "7 checks, 0 failed"
