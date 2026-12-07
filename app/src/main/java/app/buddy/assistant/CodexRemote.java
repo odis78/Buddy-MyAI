@@ -3,16 +3,20 @@ package app.buddy.assistant;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.system.Os;
 
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.BiConsumer;
 
 /**
@@ -100,9 +104,25 @@ final class CodexRemote {
 
     private static void run(Context app) {
         String prev = "", last = ""; // its last two lines, for the error
+        File tokenFile = null;
         try {
             Helper.sync(app);
-            Process p = Linux.builder(app, "/bin/sh", "/root/bin/codex-remote", Prefs.token(app), Integer.toString(McpServer.PORT)).start();
+            String token = Prefs.token(app);
+            if (token == null || token.isEmpty()) throw new IOException("Codex token unavailable");
+            File tokenDir = new File(Linux.root(app), "root/.cache/buddy");
+            if (!tokenDir.isDirectory() && !tokenDir.mkdirs()) throw new IOException("Cannot create private Codex token directory");
+            tokenFile = new File(tokenDir, "codex-token-" + UUID.randomUUID());
+            try (FileOutputStream out = new FileOutputStream(tokenFile)) {
+                out.write(token.getBytes(StandardCharsets.UTF_8));
+                out.getFD().sync();
+            }
+            try {
+                Os.chmod(tokenFile.getAbsolutePath(), 0600);
+            } catch (Exception e) {
+                tokenFile.delete();
+                throw new IOException("Cannot secure private Codex token file", e);
+            }
+            Process p = Linux.builder(app, "/bin/sh", "/root/bin/codex-remote", "/root/.cache/buddy/" + tokenFile.getName(), Integer.toString(McpServer.PORT)).start();
             synchronized (CodexRemote.class) {
                 starting = false;
                 if (!Prefs.codexRemote(app)) {
@@ -140,6 +160,8 @@ final class CodexRemote {
             p.waitFor();
         } catch (Exception e) {
             if (Prefs.codexRemote(app)) set(State.ERROR, app.getString(R.string.remote_start_failed, e.getMessage()));
+        } finally {
+            if (tokenFile != null) tokenFile.delete();
         }
         paired(null, (prev + " " + last).trim());
         boolean wanted;
