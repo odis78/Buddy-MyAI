@@ -94,12 +94,12 @@ NODE
 }
 
 existing_codex_app_server_pid() {
-  proc_root=\${BUDDY_PROC_ROOT:-/proc}
+  proc_root="${BUDDY_PROC_ROOT:-/proc}"
   for cmdline in "$proc_root"/[0-9]*/cmdline; do
     [ -r "$cmdline" ] || continue
-    pid=\${cmdline#"$proc_root"/}
-    pid=\${pid%%/*}
-    [ "$pid" = "$" ] && continue
+    pid=${cmdline#"$proc_root"/}
+    pid=${pid%%/*}
+    [ "$pid" = "$$" ] && continue
     if tr '\000' ' ' < "$cmdline" 2>/dev/null | grep -Fq 'codex app-server --remote-control'; then
       printf '%s\n' "$pid"
       return 0
@@ -147,7 +147,7 @@ wait_for_codex_ready() {
 }
 
 # Narrow entry points for deterministic shell tests. Neither starts nor stops a real process.
-if [ "\${BUDDY_CODEX_REMOTE_TEST:-}" = existing-server ]; then
+if [ "${BUDDY_CODEX_REMOTE_TEST:-}" = existing-server ]; then
   existing_pid=$(existing_codex_app_server_pid || true)
   if [ -n "$existing_pid" ]; then
     echo "BUDDY_EXISTING_APP_SERVER $existing_pid"
@@ -156,7 +156,7 @@ if [ "\${BUDDY_CODEX_REMOTE_TEST:-}" = existing-server ]; then
   fi
   exit 0
 fi
-if [ "\${BUDDY_CODEX_REMOTE_TEST:-}" = mcp-readiness ]; then
+if [ "${BUDDY_CODEX_REMOTE_TEST:-}" = mcp-readiness ]; then
   if [ -n "${BUDDY_TEST_PATH:-}" ]; then PATH="${BUDDY_TEST_PATH}:$PATH"; export PATH; fi
   if wait_for_phone_mcp_ready; then echo BUDDY_MCP_READY; exit 0; fi
   exit 1
@@ -186,7 +186,7 @@ fi
 
 # status changes ("remote control handle status changed ... next_status=Connected") for the app's status line
 export RUST_LOG=warn,codex_app_server_transport::transport::remote_control=info NO_COLOR=1
-# one started by hand would hold the control socket and the same pairing
+# The existing App Server check above prevents taking over a live process.
 
 mkdir -p /root/remote-codex && cd /root/remote-codex || exit 1
 codex app-server --remote-control --listen unix:// \
