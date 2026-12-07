@@ -62,6 +62,27 @@ printf '%s\n' "$out" | grep -q '^BUDDY_START_ERROR app-server-exited$' || {
 }
 echo "ok   app-server exit detection"
 
+# Verify existing App Server processes are detected without signalling them.
+mock_proc="$TMP/mock-proc"
+mkdir -p "$mock_proc/4242"
+printf 'codex\000app-server\000--remote-control\000' > "$mock_proc/4242/cmdline"
+token_file=$(mktemp "$TMP/codex-token.XXXXXX")
+printf '%s' test-token > "$token_file"
+out=$(BUDDY_CODEX_REMOTE_TEST=existing-server BUDDY_PROC_ROOT="$mock_proc" \
+  sh "$ROOT/linux/codex-remote" "$token_file" 18768)
+[ "$out" = "BUDDY_EXISTING_APP_SERVER 4242" ] || { echo "FAIL existing app-server detection: $out"; exit 1; }
+[ ! -e "$token_file" ] || { echo "FAIL existing-server token file not removed"; exit 1; }
+echo "ok   existing Codex App Server is detected without termination"
+
+rm -rf "$mock_proc/4242"
+token_file=$(mktemp "$TMP/codex-token.XXXXXX")
+printf '%s' test-token > "$token_file"
+out=$(BUDDY_CODEX_REMOTE_TEST=existing-server BUDDY_PROC_ROOT="$mock_proc" \
+  sh "$ROOT/linux/codex-remote" "$token_file" 18768)
+[ "$out" = "BUDDY_NO_EXISTING_APP_SERVER" ] || { echo "FAIL no-existing-server detection: $out"; exit 1; }
+[ ! -e "$token_file" ] || { echo "FAIL no-existing-server token file not removed"; exit 1; }
+echo "ok   new Codex session may proceed when no existing server is present"
+
 # Exercise the real embedded Node probe against a local mock of Buddy's Streamable HTTP endpoint.
 node - 18768 <<'MOCK' &
 const http = require("node:http");
@@ -152,7 +173,10 @@ grep -Fq '"/root/.cache/buddy/" + tokenFile.getName()' "$ROOT/app/src/main/java/
 grep -Fq "mcp_servers.phone.required=true" "$ROOT/linux/codex-remote"
 grep -Fq "mcp_servers.phone.startup_timeout_sec=90" "$ROOT/linux/codex-remote"
 grep -Fq "mcp_optional_startup_grace_ms=0" "$ROOT/linux/codex-remote"
+! grep -Fq "pkill -f" "$ROOT/linux/codex-remote"
+grep -Fq "BUDDY_START_ERROR existing-app-server" "$ROOT/linux/codex-remote"
 echo "ok   MCP probe requires protocol initialization and phone tools"
 echo "ok   Codex token is read from a one-time private file, not argv"
 echo "ok   Codex thread startup requires Phone MCP readiness"
-echo "9 checks, 0 failed"
+echo "ok   existing Codex process is never force-killed"
+echo "12 checks, 0 failed"
