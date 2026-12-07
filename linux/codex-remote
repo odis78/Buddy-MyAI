@@ -93,6 +93,21 @@ main();
 NODE
 }
 
+existing_codex_app_server_pid() {
+  proc_root=\${BUDDY_PROC_ROOT:-/proc}
+  for cmdline in "$proc_root"/[0-9]*/cmdline; do
+    [ -r "$cmdline" ] || continue
+    pid=\${cmdline#"$proc_root"/}
+    pid=\${pid%%/*}
+    [ "$pid" = "$" ] && continue
+    if tr '\000' ' ' < "$cmdline" 2>/dev/null | grep -Fq 'codex app-server --remote-control'; then
+      printf '%s\n' "$pid"
+      return 0
+    fi
+  done
+  return 1
+}
+
 wait_for_phone_mcp_ready() {
   timeout=${BUDDY_MCP_READY_TIMEOUT_SECONDS:-90}
   retry_delay=${BUDDY_MCP_READY_RETRY_SECONDS:-1}
@@ -132,7 +147,16 @@ wait_for_codex_ready() {
 }
 
 # Narrow entry points for deterministic shell tests. Neither starts nor stops a real process.
-if [ "${BUDDY_CODEX_REMOTE_TEST:-}" = mcp-readiness ]; then
+if [ "\${BUDDY_CODEX_REMOTE_TEST:-}" = existing-server ]; then
+  existing_pid=$(existing_codex_app_server_pid || true)
+  if [ -n "$existing_pid" ]; then
+    echo "BUDDY_EXISTING_APP_SERVER $existing_pid"
+  else
+    echo "BUDDY_NO_EXISTING_APP_SERVER"
+  fi
+  exit 0
+fi
+if [ "\${BUDDY_CODEX_REMOTE_TEST:-}" = mcp-readiness ]; then
   if [ -n "${BUDDY_TEST_PATH:-}" ]; then PATH="${BUDDY_TEST_PATH}:$PATH"; export PATH; fi
   if wait_for_phone_mcp_ready; then echo BUDDY_MCP_READY; exit 0; fi
   exit 1
@@ -148,6 +172,13 @@ if [ "${BUDDY_CODEX_REMOTE_TEST:-}" = readiness ]; then
   exit 1
 fi
 
+# Never kill or take over an already running Codex App Server. Fail safely and leave it untouched.
+existing_pid=$(existing_codex_app_server_pid || true)
+if [ -n "$existing_pid" ]; then
+  echo "BUDDY_START_ERROR existing-app-server pid=$existing_pid" >&2
+  exit 1
+fi
+
 # Do not start Codex while its phone MCP dependency is unavailable.
 if ! wait_for_phone_mcp_ready; then
   exit 1
@@ -156,7 +187,7 @@ fi
 # status changes ("remote control handle status changed ... next_status=Connected") for the app's status line
 export RUST_LOG=warn,codex_app_server_transport::transport::remote_control=info NO_COLOR=1
 # one started by hand would hold the control socket and the same pairing
-pkill -f '[b]in/codex app-server --remote-control' 2>/dev/null && sleep 2
+
 mkdir -p /root/remote-codex && cd /root/remote-codex || exit 1
 codex app-server --remote-control --listen unix:// \
   -c "mcp_servers.phone.url=\"http://127.0.0.1:${MCP_PORT}/mcp\"" \
