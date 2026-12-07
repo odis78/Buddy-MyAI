@@ -327,12 +327,12 @@ jobs:
           unzip -Z1 "$APK" | grep -Fx 'assets/runtime/buddy-termux-tunnels.sh'
           mkdir -p dist
           cp "$APK" dist/buddy-runtimefix-test224fix-debug.apk
-          sha256sum dist/buddy-runtimefix-test224-debug.apk | tee dist/apk-sha256.txt
+          sha256sum dist/buddy-runtimefix-test224fix-debug.apk | tee dist/apk-sha256.txt
       - name: Record isolated candidate signing identity
         shell: bash
         run: |
           set -euo pipefail
-          APK='dist/buddy-runtimefix-test224-debug.apk'
+          APK='dist/buddy-runtimefix-test224fix-debug.apk'
           test -s "$APK"
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
           test -n "$BUILD_TOOLS" && test -x "$BUILD_TOOLS/apksigner"
@@ -344,7 +344,7 @@ jobs:
         with:
           name: buddy-runtimefix-test224fix-debug
           path: |
-            dist/buddy-runtimefix-test224-debug.apk
+            dist/buddy-runtimefix-test224fix-debug.apk
             dist/apk-signature-verification.txt
             dist/apk-signing-identity.txt
             dist/apk-sha256.txt
