@@ -57,9 +57,9 @@ android {
 
     buildTypes {
         debug {
-            // Keep this test build beside both the installed release and the previous test APK.
-            applicationIdSuffix = ".test224"
-            versionNameSuffix = "-test224"
+            // Keep this candidate isolated from the installed Test224 package and previous test APKs.
+            applicationIdSuffix = ".test224fix"
+            versionNameSuffix = "-test224fix"
             // Upgrade Test223 in place to preserve its encrypted API key and preferences.
             buildConfigField("int", "MCP_PORT", "18768")
         }

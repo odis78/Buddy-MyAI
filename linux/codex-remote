@@ -2,12 +2,35 @@
 # Run by the Buddy app inside its built-in Linux (Settings > Remote Control > Codex session): Codex's app-server with
 # remote control, so Codex here can be used from the ChatGPT app (Codex) on this phone or on a computer. Codex keeps
 # its own settings (each chat's permission is picked in ChatGPT); Buddy only adds the phone tools.
-#   codex-remote <token> [phone-mcp-port]
+#   codex-remote <private-token-file> [phone-mcp-port]
 # Once the server answers, it prints BUDDY_READY, then takes the app's commands on stdin, one per line:
 #   pair    prints "BUDDY_PAIR <json>" (a short-lived pairing code) or "BUDDY_PAIR_ERROR <message>"
 # Pairing runs here because it has to: the server's socket path is too long for Android, so proot moves the socket
 # somewhere only this proot knows (`codex remote-control pair` in Buddy's terminal can't reach it).
-export BUDDY_TOKEN=${1:-}
+TOKEN_FILE=${1:-}
+case "$TOKEN_FILE" in
+  /root/.cache/buddy/codex-token-*) ;;
+  *)
+    if [ -z "${BUDDY_CODEX_REMOTE_TEST:-}" ]; then
+      echo "BUDDY_START_ERROR invalid-token-file" >&2
+      exit 2
+    fi ;;
+esac
+if [ -z "$TOKEN_FILE" ] || [ ! -f "$TOKEN_FILE" ]; then
+  echo "BUDDY_START_ERROR missing-token-file" >&2
+  exit 2
+fi
+BUDDY_TOKEN=$(cat "$TOKEN_FILE" 2>/dev/null) || {
+  rm -f "$TOKEN_FILE"
+  echo "BUDDY_START_ERROR unreadable-token-file" >&2
+  exit 2
+}
+rm -f "$TOKEN_FILE"
+if [ -z "$BUDDY_TOKEN" ]; then
+  echo "BUDDY_START_ERROR empty-token" >&2
+  exit 2
+fi
+export BUDDY_TOKEN
 MCP_PORT=${2:-8766}
 case "$MCP_PORT" in
   ''|*[!0-9]*) echo "BUDDY_START_ERROR invalid-mcp-port" >&2; exit 2 ;;
@@ -17,6 +40,87 @@ if [ "$MCP_PORT" -lt 1 ] || [ "$MCP_PORT" -gt 65535 ]; then
   exit 2
 fi
 export PATH=/root/.local/bin:/root/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Verify the actual Phone MCP endpoint before starting Codex. A successful local app-server proxy
+# check alone does not prove that the phone server is accepting authenticated MCP requests.
+phone_mcp_probe() {
+  node - "$MCP_PORT" <<'NODE'
+const port = Number(process.argv[2]);
+const token = process.env.BUDDY_TOKEN || "";
+if (!Number.isInteger(port) || port < 1 || port > 65535 || !token) process.exit(1);
+const url = `http://127.0.0.1:${port}/mcp`;
+const headers = {
+  "authorization": `Bearer ${token}`,
+  "content-type": "application/json",
+  "accept": "application/json, text/event-stream"
+};
+async function rpc(payload, expectedStatus = 200, protocolVersion = null) {
+  const requestHeaders = { ...headers };
+  if (protocolVersion) requestHeaders["mcp-protocol-version"] = protocolVersion;
+  const response = await fetch(url, {
+    method: "POST",
+    headers: requestHeaders,
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(2500)
+  });
+  if (response.status !== expectedStatus) throw new Error(`HTTP ${response.status}`);
+  if (expectedStatus === 202) return null;
+  return response.json();
+}
+async function main() {
+try {
+  const initialized = await rpc({
+    jsonrpc: "2.0",
+    id: 1,
+    method: "initialize",
+    params: {
+      protocolVersion: "2025-06-18",
+      capabilities: {},
+      clientInfo: { name: "buddy-codex-readiness", version: "1.0" }
+    }
+  });
+  if (initialized?.result?.serverInfo?.name !== "buddy-phone") throw new Error("unexpected MCP server");
+  await rpc({ jsonrpc: "2.0", method: "notifications/initialized" }, 202, "2025-06-18");
+  const listing = await rpc({ jsonrpc: "2.0", id: 2, method: "tools/list" }, 200, "2025-06-18");
+  const names = (listing?.result?.tools || []).map(tool => tool.name);
+  if (!names.includes("read_screen") || names.length < 1) throw new Error("phone tools unavailable");
+  process.exit(0);
+} catch (_) {
+  process.exit(1);
+}
+}
+main();
+NODE
+}
+
+existing_codex_app_server_pid() {
+  proc_root="${BUDDY_PROC_ROOT:-/proc}"
+  for cmdline in "$proc_root"/[0-9]*/cmdline; do
+    [ -r "$cmdline" ] || continue
+    pid=${cmdline#"$proc_root"/}
+    pid=${pid%%/*}
+    [ "$pid" = "$$" ] && continue
+    if tr '\000' ' ' < "$cmdline" 2>/dev/null | grep -Fq 'codex app-server --remote-control'; then
+      printf '%s\n' "$pid"
+      return 0
+    fi
+  done
+  return 1
+}
+
+wait_for_phone_mcp_ready() {
+  timeout=${BUDDY_MCP_READY_TIMEOUT_SECONDS:-90}
+  retry_delay=${BUDDY_MCP_READY_RETRY_SECONDS:-1}
+  started_at=$(date +%s)
+  while [ "$(( $(date +%s) - started_at ))" -lt "$timeout" ]; do
+    if phone_mcp_probe; then
+      return 0
+    fi
+    [ "$(( $(date +%s) - started_at ))" -ge "$timeout" ] || sleep "$retry_delay"
+  done
+  echo "BUDDY_START_ERROR phone-mcp-readiness-timeout"
+  return 1
+}
 
 wait_for_codex_ready() {
   server_pid=$1
@@ -42,7 +146,21 @@ wait_for_codex_ready() {
   return 1
 }
 
-# A narrow entry point for deterministic shell tests. It does not start or stop any real process.
+# Narrow entry points for deterministic shell tests. Neither starts nor stops a real process.
+if [ "${BUDDY_CODEX_REMOTE_TEST:-}" = existing-server ]; then
+  existing_pid=$(existing_codex_app_server_pid || true)
+  if [ -n "$existing_pid" ]; then
+    echo "BUDDY_EXISTING_APP_SERVER $existing_pid"
+  else
+    echo "BUDDY_NO_EXISTING_APP_SERVER"
+  fi
+  exit 0
+fi
+if [ "${BUDDY_CODEX_REMOTE_TEST:-}" = mcp-readiness ]; then
+  if [ -n "${BUDDY_TEST_PATH:-}" ]; then PATH="${BUDDY_TEST_PATH}:$PATH"; export PATH; fi
+  if wait_for_phone_mcp_ready; then echo BUDDY_MCP_READY; exit 0; fi
+  exit 1
+fi
 if [ "${BUDDY_CODEX_REMOTE_TEST:-}" = readiness ]; then
   if [ -n "${BUDDY_TEST_PATH:-}" ]; then PATH="${BUDDY_TEST_PATH}:$PATH"; export PATH; fi
   test_server_pid=${BUDDY_TEST_SERVER_PID:-1}
@@ -53,15 +171,31 @@ if [ "${BUDDY_CODEX_REMOTE_TEST:-}" = readiness ]; then
   fi
   exit 1
 fi
+
+# Never kill or take over an already running Codex App Server. Fail safely and leave it untouched.
+existing_pid=$(existing_codex_app_server_pid || true)
+if [ -n "$existing_pid" ]; then
+  echo "BUDDY_START_ERROR existing-app-server pid=$existing_pid" >&2
+  exit 1
+fi
+
+# Do not start Codex while its phone MCP dependency is unavailable.
+if ! wait_for_phone_mcp_ready; then
+  exit 1
+fi
+
 # status changes ("remote control handle status changed ... next_status=Connected") for the app's status line
 export RUST_LOG=warn,codex_app_server_transport::transport::remote_control=info NO_COLOR=1
-# one started by hand would hold the control socket and the same pairing
-pkill -f '[b]in/codex app-server --remote-control' 2>/dev/null && sleep 2
+# The existing App Server check above prevents taking over a live process.
+
 mkdir -p /root/remote-codex && cd /root/remote-codex || exit 1
 codex app-server --remote-control --listen unix:// \
   -c "mcp_servers.phone.url=\"http://127.0.0.1:${MCP_PORT}/mcp\"" \
   -c 'mcp_servers.phone.bearer_token_env_var="BUDDY_TOKEN"' \
-  -c 'mcp_servers.phone.tool_timeout_sec=600' </dev/null &
+  -c 'mcp_servers.phone.tool_timeout_sec=600' \
+  -c 'mcp_servers.phone.required=true' \
+  -c 'mcp_servers.phone.startup_timeout_sec=90' \
+  -c 'mcp_optional_startup_grace_ms=0' </dev/null &
 server=$!
 # the server stopping ends this script too, so the app sees it and starts it again
 ( while kill -0 $server 2>/dev/null; do sleep 3; done; kill $$ 2>/dev/null ) &

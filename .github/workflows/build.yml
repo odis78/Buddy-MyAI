@@ -21,7 +21,9 @@ jobs:
       - name: Test the helper on recorded agent output
         run: bash linux/test/run.sh
       - name: Test Codex Remote readiness and MCP port
-        run: sh linux/test/codex-remote-readiness.sh
+        run: |
+          sh linux/test/codex-remote-readiness.sh
+          sh linux/test/test224-candidate-isolation.sh
 
   apk:
     # This isolated runtime candidate is built by autonomous-runtime-audit.yml, which embeds its pinned ARM64 payload.
@@ -95,7 +97,7 @@ jobs:
           test_apk=dist/buddy-myai-test.apk
           export PATH="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1):$PATH"
           apksigner verify --verbose "$test_apk"
-          aapt dump badging "$test_apk" | grep -F "package: name='app.buddy.myai.gt.test224'"
+          aapt dump badging "$test_apk" | grep -F "package: name='app.buddy.myai.gt.test224fix'"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
