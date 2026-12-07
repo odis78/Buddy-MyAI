@@ -41,7 +41,9 @@ jobs:
       - name: MCP SSE parser tests
         run: node --test mcp-bridge/sse-response.test.mjs
       - name: Recorded agent output tests
-        run: bash linux/test/run.sh
+        run: |
+          bash linux/test/run.sh
+          sh linux/test/test224-candidate-isolation.sh
       - name: Termux tunnel manager syntax and lifecycle tests
         run: |
           bash -n app/src/main/assets/runtime/buddy-termux-tunnels.sh
@@ -294,7 +296,7 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.2.12479018" >/dev/null
           ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018" native/build.sh
-      - name: Assemble isolated side-by-side Test224 debug APK
+      - name: Assemble isolated Test224Fix debug APK
         run: ./gradlew --no-daemon assembleGithubDebug
       - name: Verify APK signature and package metadata
         shell: bash
@@ -306,9 +308,9 @@ jobs:
           test -n "$BUILD_TOOLS" && test -x "$BUILD_TOOLS/apksigner" && test -x "$BUILD_TOOLS/aapt"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" | tee dist/apk-signature-verification.txt
           BADGING="$("$BUILD_TOOLS/aapt" dump badging "$APK")"
-          printf '%s\n' "$BADGING" | grep -F "package: name='app.buddy.myai.gt.test224'"
+          printf '%s\n' "$BADGING" | grep -F "package: name='app.buddy.myai.gt.test224fix'"
           printf '%s\n' "$BADGING" | grep -F "versionCode='224'"
-          printf '%s\n' "$BADGING" | grep -F "versionName='2.3.24-GT.2-test224'"
+          printf '%s\n' "$BADGING" | grep -F "versionName='2.3.24-GT.2-test224fix'"
           unzip -Z1 "$APK" | grep -Fx 'lib/arm64-v8a/libtunnel-client.so'
           unzip -Z1 "$APK" | grep -Fx 'assets/runtime/rea-agents-6.5.0.tgz'
           REA_SHA="$(unzip -p "$APK" assets/runtime/rea-agents-6.5.0.tgz | sha256sum | cut -d ' ' -f1)"
@@ -324,7 +326,7 @@ jobs:
           bash scripts/test_buddy_termux_manager.sh
           unzip -Z1 "$APK" | grep -Fx 'assets/runtime/buddy-termux-tunnels.sh'
           mkdir -p dist
-          cp "$APK" dist/buddy-runtimefix-test224-debug.apk
+          cp "$APK" dist/buddy-runtimefix-test224fix-debug.apk
           sha256sum dist/buddy-runtimefix-test224-debug.apk | tee dist/apk-sha256.txt
       - name: Record isolated candidate signing identity
         shell: bash
@@ -336,11 +338,11 @@ jobs:
           test -n "$BUILD_TOOLS" && test -x "$BUILD_TOOLS/apksigner"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" | tee dist/apk-signing-identity.txt
           grep -Eq 'certificate SHA-256 digest: [0-9a-fA-F]{64}' dist/apk-signing-identity.txt
-          echo "PACKAGE_ISOLATION=app.buddy.myai.gt.test224" >> "$GITHUB_STEP_SUMMARY"
-          echo "Test224 is installed side-by-side. Test220, Test223, and the production package remain installed and untouched." >> "$GITHUB_STEP_SUMMARY"
+          echo "PACKAGE_ISOLATION=app.buddy.myai.gt.test224fix" >> "$GITHUB_STEP_SUMMARY"
+          echo "Candidate package app.buddy.myai.gt.test224fix is separate from installed Test224. Test224 remains unchanged and untouched." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: buddy-runtimefix-test224-debug
+          name: buddy-runtimefix-test224fix-debug
           path: |
             dist/buddy-runtimefix-test224-debug.apk
             dist/apk-signature-verification.txt
