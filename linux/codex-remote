@@ -161,7 +161,10 @@ mkdir -p /root/remote-codex && cd /root/remote-codex || exit 1
 codex app-server --remote-control --listen unix:// \
   -c "mcp_servers.phone.url=\"http://127.0.0.1:${MCP_PORT}/mcp\"" \
   -c 'mcp_servers.phone.bearer_token_env_var="BUDDY_TOKEN"' \
-  -c 'mcp_servers.phone.tool_timeout_sec=600' </dev/null &
+  -c 'mcp_servers.phone.tool_timeout_sec=600' \
+  -c 'mcp_servers.phone.required=true' \
+  -c 'mcp_servers.phone.startup_timeout_sec=90' \
+  -c 'mcp_optional_startup_grace_ms=0' </dev/null &
 server=$!
 # the server stopping ends this script too, so the app sees it and starts it again
 ( while kill -0 $server 2>/dev/null; do sleep 3; done; kill $$ 2>/dev/null ) &
