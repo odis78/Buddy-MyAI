@@ -14,6 +14,22 @@ This proves that the local Phone MCP endpoint is alive, accepts the Codex proces
 
 **It does not prove that the Codex agent's own app-server session registered the Phone MCP server or invoked its tools itself.** The successful MCP requests in this audit were issued by a separate `curl` client using the token obtained from Codex's environment.
 
+## REA 6.5.0 installed runtime validation
+
+Today's installed REA check reported a healthy base MCP runtime:
+
+- REA package: `rea-agents@6.5.0`.
+- Doctor: **207/207 tools healthy**.
+- Prompt catalogue: **6/6 prompts available**.
+- Catalogue SHA-256: `907376832cac5bf268cd9d5ca63c98ec8f42509977d0b1461f9d911ba7bffc15`.
+- `binary_session`: passed.
+- The base MCP runtime works without the five optional external submodules (Binwalk, Unblob, JADX headless MCP, Ghidra NativeAOT, and Wakaru). Keep those optional and do not make them a prerequisite for the base build.
+- The installed REA runtime is a protected working component. Do not restart, replace, or modify it as part of this candidate build.
+
+The separate `/root/rea-source` checkout is not a healthy source worktree: its optional submodule directories are empty/no-`.git`, and its Git worktree reports `fatal: bad object HEAD`. This source-checkout problem does not invalidate the already installed and validated REA 6.5.0 runtime. Preserve it for separate source recovery; do not repair it in place.
+
+The candidate CI independently rebuilds and smoke-tests the pinned REA 6.5.0 package on Alpine ARM64 before embedding it in the candidate APK. This CI smoke test does not restart or replace the installed phone runtime.
+
 ## Confirmed runtime state
 
 At the latest Android process audit:
